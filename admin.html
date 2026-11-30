@@ -416,16 +416,15 @@ tr:nth-child(even) td{background:var(--panel2)}
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tiptap/core@2.4.0/dist/index.umd.min.js"></script>
+<script>
+window.tiptap = window.Core || window.tiptap || window.Tiptap || window["@tiptap/core"];
+if(window.Core) window.Core = undefined;
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.4.0/dist/index.umd.min.js"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-
-// Simple fallback editor functions (no custom Tiptap extensions needed)
-function insertImage(url){document.execCommand("insertImage",false,url)}
-function insertLink(url){document.execCommand("createLink",false,url)}
-function setTextAlign(align){document.execCommand("justify"+align.charAt(0).toUpperCase()+align.slice(1),false,null)}
-function toggleUnderline(){document.execCommand("underline",false,null)}
 </script>
 
 var DEFAULTS={
@@ -767,11 +766,15 @@ function handleToolbarClick(btn){
 
 function addLink(){
   var url=prompt("Enter URL:");if(!url)return;
-  blogEditor.chain().focus().extendMarkRange("link").setLink({href:url}).run();
+  document.execCommand("createLink",false,url);
 }
 function addImage(){
   var url=prompt("Enter image URL:");if(!url)return;
-  blogEditor.chain().focus().setImage({src:url}).run();
+  document.execCommand("insertImage",false,url);
+}
+
+function setTextAlign(align){
+  document.execCommand("justify"+align.charAt(0).toUpperCase()+align.slice(1),false,null);
 }
 
 function updateToolbarState(){
