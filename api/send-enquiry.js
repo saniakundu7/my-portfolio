@@ -3,11 +3,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const BREVO_API_KEY = process.env.BREVO_API_KEY;
   const TO_EMAIL = process.env.TO_EMAIL || "saniakundu7@gmail.com";
-  const FROM_EMAIL = process.env.FROM_EMAIL || "onboarding@resend.dev";
+  const FROM_EMAIL = process.env.FROM_EMAIL || "noreply@yourdomain.com";
+  const FROM_NAME = process.env.FROM_NAME || "Portfolio";
 
-  if (!RESEND_API_KEY) {
+  if (!BREVO_API_KEY) {
     return res.status(500).json({ ok: false, error: "Email service not configured" });
   }
 
@@ -26,29 +27,30 @@ export default async function handler(req, res) {
       <p><strong>Message:</strong><br>${message}</p>
     `;
 
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + RESEND_API_KEY,
+        "api-key": BREVO_API_KEY,
+        "Accept": "application/json",
       },
       body: JSON.stringify({
-        from: "Portfolio <" + FROM_EMAIL + ">",
-        to: [TO_EMAIL],
+        sender: { name: FROM_NAME, email: FROM_EMAIL },
+        to: [{ email: TO_EMAIL }],
         subject: "New Enquiry from " + name,
-        html: emailHtml,
-        reply_to: email,
+        htmlContent: emailHtml,
+        replyTo: { email: email, name: name },
       }),
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Resend error:", data);
+      console.error("Brevo error:", data);
       return res.status(response.status).json({ ok: false, error: data.message || "Email send failed" });
     }
 
-    return res.status(200).json({ ok: true, id: data.id });
+    return res.status(200).json({ ok: true, id: data.messageId });
   } catch (err) {
     console.error("Email error:", err);
     return res.status(500).json({ ok: false, error: "Internal server error" });

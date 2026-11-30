@@ -5,8 +5,14 @@ Personal portfolio: AI, digital marketing and web projects (Disha Institute, Bra
 ## Files
 
 - `index.html` – public portfolio. Loads saved content from Supabase `site_content`.
-- `admin.html` – admin panel: login, content editor, enquiry inbox.
+- `blog.html` – blog listing page with featured post, category filter, search, pagination.
+- `blog-post.html` – single blog post with hero image, table of contents, reading time, share buttons, tags, related posts, prev/next navigation.
+- `admin.html` – admin panel: login, content editor, enquiry inbox, blog management with Tiptap rich text editor, AI assistance, auto-save, live preview.
+- `api/ai.js` – Vercel serverless function for AI features (Groq API).
+- `api/send-enquiry.js` – Vercel serverless function for sending enquiry emails via Resend.
+- `api/cron.js` – Vercel serverless function for cron health checks.
 - `supabase-rls.sql` – database tables, security policies and starter content.
+- `vercel.json` – Vercel configuration with clean URLs and rewrites.
 
 ## Setup
 
@@ -15,20 +21,61 @@ Personal portfolio: AI, digital marketing and web projects (Disha Institute, Bra
 3. Open `admin.html`, sign in, edit a section and press Save.
 4. Open `index.html` to see the changes.
 
+### Environment Variables (Vercel)
+
+Add these in Vercel Project Settings → Environment Variables:
+
+- `BREVO_API_KEY` – for sending enquiry emails (get from brevo.com, formerly Sendinblue)
+- `TO_EMAIL` – where to send enquiries (default: saniakundu7@gmail.com)
+- `FROM_EMAIL` – sender email (must be a verified sender in Brevo, e.g., noreply@yourdomain.com)
+- `FROM_NAME` – sender name (default: "Portfolio")
+- `GROQ_API_KEY` – **required for AI features** in admin panel (get from console.groq.com)
+- `CRON_SECRET` – secret for cron health check endpoint
+- `SITE_URL` – your production URL (e.g., https://saniakundu.vercel.app)
+
 Enquiries from the website contact form are stored in the `enquiries` table. The admin panel can search, edit, delete and export them as CSV.
+
+## Blog Features
+
+### Public Pages
+- **Blog listing** (`/blog`): Featured hero post, responsive grid, category filter, search, pagination
+- **Single post** (`/blog/:slug`): Hero image, readable typography, auto-generated table of contents, reading time, share buttons (WhatsApp, LinkedIn, X, copy link), tags, related posts, previous/next navigation
+- **SEO**: Meta tags, Open Graph, Twitter cards, JSON-LD BlogPosting schema, sitemap.xml
+
+### Admin Panel
+- **Tiptap rich text editor** with: Bold, Italic, Underline, Strikethrough, Headings 1-3, Bullet/Numbered lists, Quote, Code block, Link, Image upload, Text alignment, Undo/Redo, Clear formatting
+- **Dark theme** editor matching the portfolio design
+- **Auto-save draft** (2s debounce) with last-saved indicator
+- **Live preview** toggle
+- **Duplicate slug check** with real-time validation
+- **Search & filter** posts by title, slug, category, status
+- **Post actions**: Edit, Duplicate, Delete (with confirmation)
+- **AI Assistance** (Groq llama-3.3-70b-versatile, server-side only):
+  - Generate 5 title options from topic/content
+  - Generate 6-8 relevant tags
+  - Generate SEO meta title (max 60 chars) with live character counter
+  - Generate SEO meta description (max 155 chars) with live character counter
+  - Generate excerpt/summary
+- **SEO fields**: Meta title, meta description with character counters
 
 ## Deploy
 
-### Vercel (frontend)
+### Vercel (frontend + API)
 
 1. Go to `vercel.com/new` and import the `saniakundu7/my-portfolio` repository.
 2. Framework Preset: **Other**. Build Command: leave empty. Output Directory: `.`
-3. Deploy. The site opens at `https://<project>.vercel.app` and the admin at `/admin.html`.
+3. Add environment variables (see above).
+4. Deploy. The site opens at `https://<project>.vercel.app`, blog at `/blog`, admin at `/admin.html`.
 
 ### Backend
 
-Supabase is the backend (auth, database and enquiries), so no separate server is required. If a custom API is needed later, it can be added as a separate Render service.
+Supabase is the backend (auth, database, storage and enquiries), so no separate server is required. Vercel serverless functions handle AI and email.
 
 ### GitHub Pages
 
 Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+Note: API routes and AI features require Vercel.
+
+## Supabase Storage
+
+The `portfolio` bucket is created by `supabase-rls.sql`. Images uploaded via admin panel are stored here and served publicly.

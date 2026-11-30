@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://saniakundu.vercel.app/blog">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blog | Sania Kundu, Web Developer">
+<meta property="og:description" content="Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal.">
+<meta property="og:url" content="https://saniakundu.vercel.app/blog">
+<meta property="og:image" content="https://saniakundu.vercel.app/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sania Kundu blog">
+<meta property="og:locale" content="en_IN">
+<meta property="og:site_name" content="Sania Kundu Portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blog | Sania Kundu, Web Developer">
+<meta name="twitter:description" content="Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal.">
+<meta name="twitter:image" content="https://saniakundu.vercel.app/og-cover.jpg">
+<meta name="twitter:image:alt" content="Sania Kundu blog">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Sania Kundu Blog","url":"https://saniakundu.vercel.app/blog","description":"Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal.","inLanguage":"en"}
+</script>
+<title>Blog | Sania Kundu, Web Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,700&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;--bad:#ff8f8f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Outfit,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:"Exo 2",Outfit,system-ui,sans-serif;margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:12px 14px}
+nav{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px;padding:0 14px 0 20px;border:1px solid var(--line);border-radius:16px;background:rgba(16,21,28,.88);backdrop-filter:blur(12px)}
+.logo{font-weight:700;font-size:20px;white-space:nowrap}.logo b{color:var(--cyan)}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav li a{display:block;padding:7px 12px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap}
+nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
+.section{padding:80px 0 10px}
+.head{text-align:center;margin-bottom:46px}
+.tag{display:inline-block;padding:4px 16px;border:1px solid rgba(108,196,212,.4);border-radius:99px;color:var(--cyan);font-size:14px;font-weight:600;margin-bottom:14px}
+h2{font-size:clamp(38px,7.5vw,66px);line-height:1.1}h2 span{color:var(--cyan)}
+.blog-toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:28px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.search-wrap{flex:1;min-width:240px;position:relative}
+.search-wrap input{width:100%;padding:12px 16px 12px 44px;border:1px solid var(--line);border-radius:99px;background:#0b0f15;color:var(--text);font:inherit}
+.search-wrap input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(108,196,212,.18)}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--mute);pointer-events:none}
+.filter-wrap{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.filter-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.filter-btn.active{background:var(--cyan);color:#0b1a1f;border-color:var(--cyan)}
+.blog-featured{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:30px;border:1px solid var(--line);border-radius:24px;background:var(--panel);margin-bottom:30px}
+.blog-feat-img{border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--panel2)}
+.blog-feat-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.blog-featured:hover .blog-feat-img img{transform:scale(1.03)}
+.blog-feat-text{}
+.blog-feat-cat{font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:8px}
+.blog-feat-title{font:700 34px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 10px;line-height:1.2}
+.blog-feat-date{font-size:13px;color:var(--mute);margin-bottom:14px;display:block}
+.blog-feat-excerpt{font-size:17px;line-height:1.7;color:#cdd6e2;margin:0 0 18px}
+.blog-feat-link{display:inline-block;padding:10px 22px;border:1px solid var(--cyan);border-radius:99px;color:var(--cyan);font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.blog-feat-link:hover{background:var(--cyan);color:#0b1a1f}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.blog-card{border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;display:flex;flex-direction:column}
+.blog-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.3);border-color:rgba(108,196,212,.4)}
+.blog-card-img{aspect-ratio:16/9;overflow:hidden;position:relative}
+.blog-card-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.blog-card:hover .blog-card-img img{transform:scale(1.05)}
+.blog-card-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.blog-card-cat{font-size:11px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:8px}
+.blog-card-title{font:700 22px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 6px;line-height:1.3;display:block;transition:color .2s}
+.blog-card-title:hover{color:var(--cyan)}
+.blog-card-meta{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+.blog-card-excerpt{font-size:15px;line-height:1.6;color:#cdd6e2;margin:0 0 14px;flex:1}
+.blog-card-link{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:99px;color:var(--text);font-weight:600;font-size:13px;align-self:flex-start;transition:border-color .2s,color .2s}
+.blog-card-link:hover{border-color:var(--cyan);color:var(--cyan)}
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.page-btn{padding:10px 16px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.page-btn:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+.page-btn.active{background:var(--cyan);color:#0b1a1f;border-color:var(--cyan)}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.skeleton{background:linear-gradient(90deg,var(--panel2) 25%,var(--panel) 50%,var(--panel2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.skeleton-card{border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
+.skeleton-img{aspect-ratio:16/9}
+.skeleton-body{padding:20px}
+.skeleton-line{height:16px;border-radius:4px;margin-bottom:10px}
+.skeleton-line.short{width:60%}
+.skeleton-line.med{width:80%}
+.blog-empty{text-align:center;padding:60px 20px;color:var(--mute)}
+.blog-empty svg{width:80px;height:80px;margin-bottom:16px;opacity:.5}
+@media(max-width:760px){
+  .blog-featured{grid-template-columns:1fr;gap:20px;padding:20px}
+  .blog-toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap{min-width:0}
+  .filter-wrap{justify-content:center}
+  .blog-grid{grid-template-columns:1fr}
+  .blog-feat-title{font-size:clamp(28px,6vw,34px)}
+}
+::selection{background:rgba(108,196,212,.3);color:#fff}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="logo" href="index.html"><b><</b> Sania <b>/></b></a>
+<ul>
+<li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#services">Services</a></li><li><a class="on" href="blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li>
+</ul></nav></header>
+
+<main>
+<div class="wrap">
+<section class="section" id="blog">
+<div class="head"><span class="tag">Latest posts</span><h2>My <span>Blog</span></h2></div>
+
+<div class="blog-toolbar" id="blogToolbar">
+<div class="search-wrap">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+<input type="search" id="blogSearch" placeholder="Search posts..." aria-label="Search blog posts" autocomplete="off">
+</div>
+<div class="filter-wrap" id="categoryFilter" role="group" aria-label="Filter by category"></div>
+</div>
+
+<div id="blogFeatured" class="blog-featured hidden"></div>
+
+<div class="blog-grid" id="blogGrid" role="list" aria-label="Blog posts"></div>
+
+<div class="pagination" id="pagination" aria-label="Pagination"></div>
+
+<div class="blog-empty hidden" id="blogEmpty">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+<p>No blog posts found.</p>
+</div>
+</section>
+</div>
+</main>
+
+<footer style="border-top:1px solid var(--line);padding:22px 0;text-align:center;color:var(--mute);font-size:14px">© 2026 Sania Kundu</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+var POSTS_PER_PAGE=6;
+var state={posts:[],filteredPosts:[],categories:[],currentCategory:"",searchQuery:"",currentPage:1};
+
+function $(id){return document.getElementById(id)}
+function show(el){el.classList.remove("hidden")}
+function hide(el){el.classList.add("hidden")}
+
+function fmtDate(d){if(!d)return "";var dt=new Date(d);return isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
+function readingTime(text){var words=(text||"").trim().split(/\s+/).length;var mins=Math.max(1,Math.ceil(words/200));return mins+" min read"}
+function slugify(text){return text.toLowerCase().trim().replace(/[^\w\s-]/g,"").replace(/[\s_-]+/g,"-").replace(/^-+|-+$/g,"")}
+
+async function loadPosts(){
+  var res=await sb.from("site_content").select("content").eq("section","blog").single();
+  if(res.error||!res.data||!res.data.content){return []}
+  try{
+    var data=JSON.parse(res.data.content);
+    return Array.isArray(data.items)?data.items.filter(function(p){return p&&p.title}):[];
+  }catch(e){return []}
+}
+
+function extractCategories(posts){
+  var cats={};
+  posts.forEach(function(p){
+    if(Array.isArray(p.categories)){
+      p.categories.forEach(function(c){if(c)cats[c]=true});
+    }
+  });
+  return Object.keys(cats).sort();
+}
+
+function renderCategories(){
+  var wrap=$("categoryFilter");
+  wrap.innerHTML="";
+  var allBtn=document.createElement("button");
+  allBtn.className="filter-btn"+(state.currentCategory===""?" active":"");
+  allBtn.textContent="All";
+  allBtn.onclick=function(){setCategory("")};
+  wrap.appendChild(allBtn);
+  state.categories.forEach(function(cat){
+    var btn=document.createElement("button");
+    btn.className="filter-btn"+(state.currentCategory===cat?" active":"");
+    btn.textContent=cat;
+    btn.onclick=function(){setCategory(cat)};
+    wrap.appendChild(btn);
+  });
+}
+
+function setCategory(cat){
+  state.currentCategory=cat;
+  state.currentPage=1;
+  applyFilters();
+  renderCategories();
+}
+
+function applyFilters(){
+  var q=state.searchQuery.toLowerCase();
+  state.filteredPosts=state.posts.filter(function(p){
+    if(state.currentCategory&&(!p.categories||p.categories.indexOf(state.currentCategory)<0))return false;
+    if(q){
+      var hay=(p.title||"")+(p.excerpt||"")+(p.content||"")+(p.categories||[]).join(" ");
+      if(hay.toLowerCase().indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  state.filteredPosts.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+  renderPosts();
+  renderPagination();
+}
+
+function renderPosts(){
+  var grid=$("blogGrid"),featured=$("blogFeatured"),empty=$("blogEmpty");
+  grid.innerHTML="";
+  featured.innerHTML="";
+  hide(featured);
+  hide(empty);
+
+  var start=(state.currentPage-1)*POSTS_PER_PAGE;
+  var pagePosts=state.filteredPosts.slice(start,start+POSTS_PER_PAGE);
+
+  if(pagePosts.length===0){
+    show(empty);
+    return;
+  }
+
+  var first=pagePosts[0];
+  if(state.currentPage===1&&state.filteredPosts.length>1){
+    renderFeatured(first);
+    pagePosts=pagePosts.slice(1);
+  }
+
+  pagePosts.forEach(function(p){grid.appendChild(createCard(p))});
+}
+
+function renderFeatured(p){
+  var featured=$("blogFeatured");
+  featured.innerHTML="";
+  var imgDiv=document.createElement("div");imgDiv.className="blog-feat-img";
+  if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Blog post";im.loading="lazy";imgDiv.appendChild(im)}else{imgDiv.textContent="No image"}
+  var textDiv=document.createElement("div");textDiv.className="blog-feat-text";
+  if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("div");cat.className="blog-feat-cat";cat.textContent=p.categories.join(" · ");textDiv.appendChild(cat)}
+  var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="blog-feat-title";a.textContent=p.title||"Blog post";textDiv.appendChild(a);
+  var date=document.createElement("span");date.className="blog-feat-date";date.textContent=fmtDate(p.date);textDiv.appendChild(date);
+  if(p.excerpt){var ex=document.createElement("p");ex.className="blog-feat-excerpt";ex.textContent=p.excerpt;textDiv.appendChild(ex)}
+  var lnk=document.createElement("a");lnk.href="blog-post.html?slug="+encodeURIComponent(p.slug);lnk.className="blog-feat-link";lnk.textContent="Read post";textDiv.appendChild(lnk);
+  featured.appendChild(imgDiv);featured.appendChild(textDiv);
+  show(featured);
+}
+
+function createCard(p){
+  var card=document.createElement("article");card.className="blog-card";card.setAttribute("role","listitem");
+  var imgDiv=document.createElement("div");imgDiv.className="blog-card-img";
+  if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Blog post";im.loading="lazy";imgDiv.appendChild(im)}else{imgDiv.textContent="No image"}
+  var body=document.createElement("div");body.className="blog-card-body";
+  if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("div");cat.className="blog-card-cat";cat.textContent=p.categories.join(" · ");body.appendChild(cat)}
+  var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="blog-card-title";a.textContent=p.title||"Blog post";body.appendChild(a);
+  var meta=document.createElement("div");meta.className="blog-card-meta";
+  if(p.date){var dt=document.createElement("span");dt.textContent=fmtDate(p.date);meta.appendChild(dt)}
+  var rt=document.createElement("span");rt.textContent=readingTime(p.content);meta.appendChild(rt);
+  body.appendChild(meta);
+  if(p.excerpt){var ex=document.createElement("p");ex.className="blog-card-excerpt";ex.textContent=p.excerpt;body.appendChild(ex)}
+  var lnk=document.createElement("a");lnk.href="blog-post.html?slug="+encodeURIComponent(p.slug);lnk.className="blog-card-link";lnk.textContent="Read post";body.appendChild(lnk);
+  card.appendChild(imgDiv);card.appendChild(body);
+  return card;
+}
+
+function renderPagination(){
+  var wrap=$("pagination");
+  wrap.innerHTML="";
+  var totalPages=Math.ceil(state.filteredPosts.length/POSTS_PER_PAGE);
+  if(totalPages<=1)return;
+  var maxVisible=5;
+  var start=Math.max(1,state.currentPage-Math.floor(maxVisible/2));
+  var end=Math.min(totalPages,start+maxVisible-1);
+  if(end-start+1<maxVisible){start=Math.max(1,end-maxVisible+1)}
+
+  if(state.currentPage>1){
+    var prev=document.createElement("button");prev.className="page-btn";prev.textContent="← Prev";prev.onclick=function(){goToPage(state.currentPage-1)};wrap.appendChild(prev);
+  }
+
+  for(var i=start;i<=end;i++){
+    var btn=document.createElement("button");btn.className="page-btn"+(i===state.currentPage?" active":"");btn.textContent=i;btn.onclick=function(p){return function(){goToPage(p)}}(i);wrap.appendChild(btn);
+  }
+
+  if(state.currentPage<totalPages){
+    var next=document.createElement("button");next.className="page-btn";next.textContent="Next →";next.onclick=function(){goToPage(state.currentPage+1)};wrap.appendChild(next);
+  }
+}
+
+function goToPage(page){
+  state.currentPage=page;
+  renderPosts();
+  renderPagination();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showSkeletons(){
+  var grid=$("blogGrid"),featured=$("blogFeatured");
+  grid.innerHTML="";
+  featured.innerHTML="";
+  for(var i=0;i<POSTS_PER_PAGE;i++){
+    var sk=document.createElement("div");sk.className="skeleton skeleton-card";
+    sk.innerHTML='<div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-line short"></div><div class="skeleton skeleton-line med"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div><div class="skeleton skeleton-line"></div></div>';
+    grid.appendChild(sk);
+  }
+}
+
+$("blogSearch").addEventListener("input",function(e){
+  state.searchQuery=e.target.value.trim();
+  state.currentPage=1;
+  applyFilters();
+});
+
+async function init(){
+  showSkeletons();
+  state.posts=await loadPosts();
+  state.categories=extractCategories(state.posts);
+  renderCategories();
+  applyFilters();
+}
+
+init();
+</script>
+<script>
+(function(){
+var DEFAULT_TITLE="Blog | Sania Kundu, Web Developer";
+var DEFAULT_DESC="Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal.";
+var META={blog:{t:DEFAULT_TITLE,d:DEFAULT_DESC}};
+function set(m){document.title=m.t;var md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",m.d);var ogd=document.querySelector('meta[property="og:title"]');if(ogd)ogd.setAttribute("content",m.t);var ogdesc=document.querySelector('meta[property="og:description"]');if(ogdesc)ogdesc.setAttribute("content",m.d);}
+set(META.blog);
+})();
+</script>
+</body>
+</html>
