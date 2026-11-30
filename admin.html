@@ -417,13 +417,14 @@ tr:nth-child(even) td{background:var(--panel2)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/core@2.4.0/dist/index.umd.min.js"></script>
+<script>window.tiptap = window.Core; window.Core = undefined;</script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.4.0/dist/index.umd.min.js"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 // Custom extensions using Tiptap core (avoid UMD peer dep issues)
-var tiptapCore = window.Core || window.tiptap || {};
+var tiptapCore = window.tiptap || {};
 var Extension = tiptapCore.Extension;
 var Node = tiptapCore.Node;
 var Mark = tiptapCore.Mark;
@@ -517,7 +518,7 @@ var Placeholder = Extension.create({
     return [new window.ProseMirrorState.Plugin({
       props: {
         decorations: function(state) {
-          var doc = state.doc, plugin = _this.editor.plugins.find(function(p) {return p.key === "placeholder"});
+          var doc = state.doc;
           if(!doc.textContent && _this.options.placeholder) {
             var deco = window.ProseMirrorView.Decoration.node(0, doc.nodeSize, {class: _this.options.emptyEditorClass, "data-placeholder": _this.options.placeholder});
             return window.ProseMirrorView.DecorationSet.create(doc, [deco])
