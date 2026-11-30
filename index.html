@@ -152,7 +152,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <header><nav>
 <a class="logo" href="#home"><b>&lt;</b> Sania <b>/&gt;</b></a>
 <ul>
-<li><a class="on" href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#services">Services</a></li><li><a href="#contact">Contact</a></li>
+<li><a class="on" href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#services">Services</a></li><li><a href="#blog">Blog</a></li><li><a href="#contact">Contact</a></li>
 </ul></nav></header>
 
 <main>
@@ -242,6 +242,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <div class="card"><h3>Games &amp; mini apps</h3><p>Simple, fun apps that work well on phones.</p></div>
 
 </div></div></section>
+
+<section id="blog"><div class="wrap">
+<div class="head"><span class="tag">Latest posts</span><h2>My <span>Blog</span></h2></div>
+<div class="grid" id="blogGrid"></div>
+<p class="dh" id="blogEmpty">No blog posts yet. Add one from the admin panel.</p>
+</div></section>
 </main>
 
 <div class="wrap contact" id="contact">
@@ -425,18 +431,36 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
     });
    }
   }
-  var ct=c.contact;
-  if(ct){
-   if(typeof ct.email==="string"&&ct.email){
-    var em=document.querySelector('a[href^="mailto:"]');
-    if(em){em.href="mailto:"+ct.email;em.textContent=ct.email}
-   }
-   if(typeof ct.github==="string"&&ct.github){
-    var gh=document.querySelector('.contact a[href*="github.com"]');
-    if(gh){gh.href=ct.github;gh.textContent="GitHub: "+ct.github.replace(/\/+$/,"").split("/").pop()}
-   }
-  }
+var ct=c.contact;
+if(ct){
+ if(typeof ct.email==="string"&&ct.email){
+  var em=document.querySelector('a[href^="mailto:"]');
+  if(em){em.href="mailto:"+ct.email;em.textContent=ct.email}
  }
+ if(typeof ct.github==="string"&&ct.github){
+  var gh=document.querySelector('.contact a[href*="github.com"]');
+  if(gh){gh.href=ct.github;gh.textContent="GitHub: "+ct.github.replace(/\/+$/,"").split("/").pop()}
+ }
+}
+var bl=c.blog;
+if(bl&&Array.isArray(bl.items)){
+ var bg=document.getElementById("blogGrid"),be=document.getElementById("blogEmpty");
+ if(bg){
+  bg.textContent="";
+   bl.items.forEach(function(p){
+    if(!p)return;
+    var d=document.createElement("div");d.className="card";
+    if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Blog post";im.style.width="100%";im.style.height="160px";im.style.objectFit="cover";im.style.borderRadius="12px";im.style.display="block";im.style.marginBottom="8px";d.appendChild(im)}
+    var h=document.createElement("a");h.href=p.slug?"#blog/"+p.slug:"#blog";h.textContent=p.title||"Blog post";h.style.display="block";h.style.fontSize="20px";h.style.fontWeight="700";h.style.marginBottom="4px";h.style.color="#eef2f7";d.appendChild(h);
+    if(Array.isArray(p.categories)&&p.categories.length){var cd=document.createElement("div");cd.style.fontSize="12px";cd.style.color="#6cc4d4";cd.style.marginBottom="6px";cd.textContent=p.categories.join(" · ");d.appendChild(cd)}
+    var dt=document.createElement("div");dt.className="muted";dt.style.fontSize="13px";dt.style.marginBottom="8px";dt.textContent=p.date||"";d.appendChild(dt);
+    var ex=document.createElement("p");ex.textContent=p.excerpt||"";d.appendChild(ex);
+    if(p.content){var ct2=document.createElement("div");ct2.style.marginTop="10px";ct2.style.borderTop="1px solid var(--line)";ct2.style.paddingTop="10px";ct2.textContent=p.content;d.appendChild(ct2)}
+    bg.appendChild(d);
+   });
+  if(be)be.style.display=bl.items.length?"none":"";
+ }
+}
  if(!window.sb)return;
  window.sb.from("site_content").select("section,content").then(function(res){
   if(res.error||!res.data)return;
@@ -459,7 +483,8 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
   skills:{t:"Skills & Tools | Sania Kundu, Web Developer",d:"Tools Sania Kundu uses: AI prompting, OpenAI GPT, Claude and digital marketing with AI."},
   projects:{t:"Projects | Sania Kundu, Web Developer",d:"Projects by Sania Kundu: Disha Institute website and Brain Buzz puzzle game."},
   services:{t:"Services | Sania Kundu, Web Developer",d:"AI digital marketing, mobile-friendly websites and mini apps by Sania Kundu, Kaithal."},
-  contact:{t:"Contact | Sania Kundu, Web Developer",d:"Get in touch with Sania Kundu for websites, AI chatbots and digital marketing. Email saniakundu7@gmail.com."}
+  contact:{t:"Contact | Sania Kundu, Web Developer",d:"Get in touch with Sania Kundu for websites, AI chatbots and digital marketing. Email saniakundu7@gmail.com."},
+blog:{t:"Blog | Sania Kundu, Web Developer",d:"Thoughts on web development, AI and digital marketing by Sania Kundu, Kaithal."}
  };
  function set(id){
   var m=META[id]||META.home;

@@ -119,6 +119,7 @@ tr:nth-child(even) td{background:var(--panel2)}
       <button class="tabBtn" data-tab="tools">Tools</button>
       <button class="tabBtn" data-tab="projects">Projects</button>
       <button class="tabBtn" data-tab="services">Services</button>
+      <button class="tabBtn" data-tab="blog">Blog</button>
       <button class="tabBtn" data-tab="contact">Contact</button>
       <button class="tabBtn" data-tab="enquiries">Enquiries <span id="enqCount" class="badge">0</span></button>
     </nav>
@@ -133,7 +134,7 @@ tr:nth-child(even) td{background:var(--panel2)}
       <div class="pageHead"><div><h2>Dashboard</h2><p class="muted small" style="margin:0">Portfolio content and enquiry overview.</p></div><div class="row"><button class="main" id="publishAll">Publish all sections</button><button id="dashRefresh">Refresh data</button></div></div>
       <div class="stats">
         <div class="stat"><span>Signed in</span><b class="small" id="dashEmail">–</b></div>
-        <div class="stat"><span>Content sections saved</span><b id="dashSections">0 / 7</b></div>
+        <div class="stat"><span>Content sections saved</span><b id="dashSections">0 / 8</b></div>
         <div class="stat"><span>Last content update</span><b class="small" id="dashUpdated">–</b></div>
         <div class="stat"><span>Total enquiries</span><b id="dashEnq">0</b></div>
       </div>
@@ -227,6 +228,15 @@ tr:nth-child(even) td{background:var(--panel2)}
       </div>
     </div>
 
+    <div id="tab-blog" class="panel hidden">
+      <div class="pageHead"><div><h2>Blog</h2><p class="muted small" style="margin:0">Blog posts shown on the homepage. Images upload to your Supabase bucket.</p></div></div>
+      <div class="card">
+        <div id="blogRows"></div>
+        <button id="addBlog" class="tiny" type="button">+ Add blog post</button>
+        <div class="row" style="margin-top:16px"><button class="main" data-save="blog">Save blog</button><button data-reset="blog">Reset to default</button><span class="status" id="status-blog" role="status"></span></div>
+      </div>
+    </div>
+
     <div id="tab-enquiries" class="panel hidden">
       <div class="pageHead"><div><h2>Enquiries</h2><p class="muted small" style="margin:0">Messages sent through the website contact form.</p></div></div>
       <div class="card">
@@ -278,10 +288,11 @@ var DEFAULTS={
   {tag:"Project 02",title:"Brain Buzz",desc:"A puzzle game with hand-drawn brain teasers, built in Google AI Studio.",points:["200 adventure puzzles on a levels map","Daily puzzle with free coins, streak and badges","Detective ranks and easy keyboard shortcuts"],link:"https://brain-buzz-1.ai.studio/",code:"https://github.com/saniakundu7/Brain-buzz",image:""}
  ]},
  services:{items:[{title:"AI digital marketing",desc:"Post ideas, captions and promotion plans for local businesses, made with AI."},{title:"Websites",desc:"Clean, mobile-friendly sites for businesses and institutes."},{title:"Games & mini apps",desc:"Simple, fun apps that work well on phones."}]},
- contact:{email:"saniakundu7@gmail.com",github:"https://github.com/saniakundu7"}
+ contact:{email:"saniakundu7@gmail.com",github:"https://github.com/saniakundu7"},
+ blog:{items:[{title:"My first blog post",slug:"my-first-blog-post",categories:["Web Development","AI"],date:"2026-11-30",excerpt:"Sharing my thoughts on web development, AI tools and digital marketing from Kaithal.",content":"Welcome to my blog! In this first post I share my journey as a web developer and AI digital marketer. I build modern websites, AI chatbots and web apps, and I love sharing what I learn along the way. Stay tuned for more posts about web development, AI prompting and digital marketing tips for local businesses.",image:""}]}
 };
-var SECTIONS=["hero","about","skills","projects","services","contact"];
-var SECTION_LABELS={hero:"Hero",about:"About",skills:"Tools",projects:"Projects",services:"Services",contact:"Contact"};
+var SECTIONS=["hero","about","skills","projects","services","contact","blog"];
+var SECTION_LABELS={hero:"Hero",about:"About",skills:"Tools",projects:"Projects",services:"Services",contact:"Contact",blog:"Blog"};
 var state={content:{},updated:{},enquiries:[],user:null,userId:null,enqError:"",ready:false};
 var editing=null,profilePhotoData="";
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -326,7 +337,7 @@ function projectImageField(card,image){
  var clear=document.createElement("button");clear.type="button";clear.className="tiny";clear.textContent="Use default / remove";
  var preview=document.createElement("img");preview.className="imgPreview"+(image?"":" hidden");preview.alt="Project screenshot preview";if(image)preview.src=image;
  var hint=document.createElement("span");hint.className="muted small";hint.textContent="Leave empty to keep the current default screenshot. Images are auto-compressed.";
- file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}compressImage(f,function(data){card.dataset.image=data;preview.src=data;preview.classList.remove("hidden");toast("Image ready. Save projects to apply.")})};
+ file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}compressImage(f,async function(data){var blob=await fetch(data).then(function(r){return r.blob()});var url=await uploadToStorage(blob,"projects");if(!url)return;card.dataset.image=url;preview.src=url;preview.classList.remove("hidden");toast("Project image uploaded to bucket.")})};
  clear.onclick=function(){card.dataset.image="";preview.removeAttribute("src");preview.classList.add("hidden");file.value=""};
  row.appendChild(file);row.appendChild(clear);wrap.appendChild(row);wrap.appendChild(preview);wrap.appendChild(hint);
  return wrap;
@@ -351,17 +362,29 @@ function compressImage(file,done){
  reader.onerror=function(){toast("Could not read file",true)};
  reader.readAsDataURL(file);
 }
-function setupProfilePhoto(){
- var input=$("aboutPhoto"),preview=$("aboutPhotoPreview");
- input.onchange=function(){
-  var f=input.files&&input.files[0];if(!f)return;
-  if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
-  compressImage(f,function(data){profilePhotoData=data;preview.src=data;preview.classList.remove("hidden");toast("Profile photo ready. Save about to apply.")})
- };
-}
+ async function uploadToStorage(file,folder){
+  if(!state.user){toast("Sign in to upload images",true);return null}
+  var ext=file.name.split(".").pop();
+  var path=folder+"/"+state.user.id+"-"+Date.now()+"."+ext;
+  var res=await sb.storage.from("portfolio").upload(path,file,{cacheControl:"3600",upsert:true});
+  if(res.error){toast(res.error.message,true);return null}
+  var pub=sb.storage.from("portfolio").getPublicUrl(path);
+  return pub.data.publicUrl;
+ }
+ function setupProfilePhoto(){
+  var input=$("aboutPhoto"),preview=$("aboutPhotoPreview");
+  input.onchange=function(){
+   var f=input.files&&input.files[0];if(!f)return;
+   if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
+   compressImage(f,async function(data){var blob=await fetch(data).then(function(r){return r.blob()});var url=await uploadToStorage(blob,"profile");if(!url)return;profilePhotoData=url;preview.src=url;preview.classList.remove("hidden");toast("Profile photo uploaded to bucket.")})
+  };
+ }
 function field(label,cls,val){var l=document.createElement("label");l.textContent=label;var i=document.createElement("input");i.className=cls;i.value=val;l.appendChild(i);return l}
 function fieldArea(label,cls,val,rows){var l=document.createElement("label");l.textContent=label;var t=document.createElement("textarea");t.className=cls;t.rows=rows;t.value=val;l.appendChild(t);return l}
 function collectProjects(){var out=[];[].forEach.call(document.querySelectorAll("#projectRows .itemCard"),function(card){var title=card.querySelector(".pTitle").value.trim();var tag=card.querySelector(".pTag").value.trim();var desc=card.querySelector(".pDesc").value.trim();var points=card.querySelector(".pPoints").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);var link=card.querySelector(".pLink").value.trim();var code=card.querySelector(".pCode").value.trim();var image=card.dataset.image||"";if(title||desc||link)out.push({tag:tag,title:title,desc:desc,points:points,link:link,code:code,image:image})});return out}
+function addBlogRow(p){p=p||{};var box=$("blogRows"),row=document.createElement("div");row.className="itemCard";row.dataset.image=p.image||"";var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=p.title||"New post";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){row.remove()};top.appendChild(h);top.appendChild(rm);row.appendChild(top);row.appendChild(field("Title","bTitle",p.title||""));row.appendChild(field("URL slug","bSlug",p.slug||""));row.appendChild(field("Categories (comma separated)","bCat",(Array.isArray(p.categories)?p.categories.join(", "):"")||""));row.appendChild(field("Date","bDate",p.date||""));row.appendChild(fieldArea("Excerpt","bExcerpt",p.excerpt||"",2));row.appendChild(fieldArea("Content","bContent",p.content||"",4));var imgBox=document.createElement("div");imgBox.style.margin="10px 0";imgBox.innerHTML='<label style="display:block;margin-bottom:6px">Featured image</label><input type="url" class="bImgUrl" placeholder="Image URL (optional)" style="max-width:260px"><input type="file" accept="image/*" class="bImageFile" style="max-width:260px;margin-top:6px"><img class="imgPreview'+(p.image?"":" hidden")+'" alt="Blog post preview" style="display:block;max-width:100%;max-height:190px;border-radius:10px;border:1px solid var(--line);margin-top:8px;object-fit:cover">';var furl=imgBox.querySelector(".bImgUrl"),ffile=imgBox.querySelector(".bImageFile"),fpv=imgBox.querySelector("img");if(p.image){furl.value=p.image;fpv.src=p.image;fpv.classList.remove("hidden")}furl.oninput=function(){fpv.src=furl.value||"";fpv.classList.remove("hidden");row.dataset.image=furl.value||"";};ffile.onchange=function(){var f=ffile.files&&ffile.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}compressImage(f,async function(data){var blob=await fetch(data).then(function(r){return r.blob()});var url=await uploadToStorage(blob,"blog");if(!url)return;row.dataset.image=url;fpv.src=url;fpv.classList.remove("hidden");furl.value=url;toast("Blog image uploaded to bucket.")})};row.appendChild(imgBox);box.appendChild(row)}
+function fillBlog(){var box=$("blogRows"),items=state.content.blog.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addBlogRow)}
+function collectBlog(){var out=[];[].forEach.call(document.querySelectorAll("#blogRows .itemCard"),function(card){var title=card.querySelector(".bTitle").value.trim();var slug=card.querySelector(".bSlug").value.trim();var cat=card.querySelector(".bCat").value.trim();var date=card.querySelector(".bDate").value.trim();var excerpt=card.querySelector(".bExcerpt").value.trim();var content=card.querySelector(".bContent").value.trim();var img=card.dataset.image||"";if(title||content)out.push({title:title,slug:slug,categories:cat?cat.split(",").map(function(s){return s.trim()}).filter(Boolean):[],date:date,excerpt:excerpt,content:content,image:img})});return out}
 function fillServices(){var box=$("serviceRows"),items=state.content.services.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addServiceRow)}
 function addServiceRow(s){s=s||{};var box=$("serviceRows"),card=document.createElement("div");card.className="itemCard";
  var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=s.title||"New service";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
@@ -379,6 +402,7 @@ function fillSection(name){
  else if(name==="projects")fillProjects();
  else if(name==="services")fillServices();
  else if(name==="contact")fillContact();
+ else if(name==="blog")fillBlog();
 }
 function fillForms(){SECTIONS.forEach(fillSection)}
 function collect(name){
@@ -388,6 +412,7 @@ function collect(name){
  if(name==="projects")return {items:collectProjects()};
  if(name==="services")return {items:collectServices()};
  if(name==="contact")return {email:$("contactEmail").value.trim(),github:$("contactGithub").value.trim()};
+ if(name==="blog")return {items:collectBlog()};
  return null;
 }
 async function saveSection(name,btn){
@@ -511,6 +536,7 @@ $("addJourney").onclick=function(){addJourneyRow("","")};
 setupProfilePhoto();
 $("addProject").onclick=function(){addProjectRow({})};
 $("addService").onclick=function(){addServiceRow({})};
+$("addBlog").onclick=function(){addBlogRow({})};
 $("search").oninput=renderEnquiries;
 $("serviceFilter").onchange=renderEnquiries;
 $("refreshBtn").onclick=function(){loadContent();loadEnquiries();toast("Refreshed")};
