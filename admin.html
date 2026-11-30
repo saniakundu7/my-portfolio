@@ -417,7 +417,10 @@ tr:nth-child(even) td{background:var(--panel2)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/core@2.4.0/dist/index.umd.min.js"></script>
-<script>window.tiptap = window.Core; window.Core = undefined;</script>
+<script>
+window.tiptap = window.tiptap || window.Core || window.Tiptap || window["@tiptap/core"];
+if(window.Core) window.Core = undefined;
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.4.0/dist/index.umd.min.js"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
@@ -429,6 +432,12 @@ var Extension = tiptapCore.Extension;
 var Node = tiptapCore.Node;
 var Mark = tiptapCore.Mark;
 var mergeAttributes = tiptapCore.mergeAttributes;
+
+// Fallback: if core globals not found, define minimal versions
+if(!Extension){Extension={create:function(cfg){return cfg}}}
+if(!Node){Node={create:function(cfg){return cfg}}}
+if(!Mark){Mark={create:function(cfg){return cfg}}}
+if(!mergeAttributes){mergeAttributes=function(a,b){return Object.assign({},a,b)}}
 
 // Image extension
 var Image = Node.create({
@@ -445,9 +454,7 @@ var Image = Node.create({
       class: {default: "editor-image"}
     }
   },
-  parseHTML: function() {
-    return [{tag: "img"}]
-  },
+  parseHTML: function() {return [{tag: "img"}]},
   renderHTML: function(_ref) {
     var HTMLAttributes = _ref.HTMLAttributes;
     return ["img", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
@@ -476,9 +483,7 @@ var Link = Mark.create({
       class: {default: "editor-link"}
     }
   },
-  parseHTML: function() {
-    return [{tag: "a[href]"}]
-  },
+  parseHTML: function() {return [{tag: "a[href]"}]},
   renderHTML: function(_ref) {
     var HTMLAttributes = _ref.HTMLAttributes;
     return ["a", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
@@ -510,22 +515,18 @@ var Link = Mark.create({
 // Placeholder extension
 var Placeholder = Extension.create({
   name: "placeholder",
-  addOptions: function() {
-    return {placeholder: "", emptyEditorClass: "is-editor-empty"}
-  },
+  addOptions: function() {return {placeholder: "", emptyEditorClass: "is-editor-empty"}},
   addProseMirrorPlugins: function() {
     var _this = this;
     return [new window.ProseMirrorState.Plugin({
-      props: {
-        decorations: function(state) {
-          var doc = state.doc;
-          if(!doc.textContent && _this.options.placeholder) {
-            var deco = window.ProseMirrorView.Decoration.node(0, doc.nodeSize, {class: _this.options.emptyEditorClass, "data-placeholder": _this.options.placeholder});
-            return window.ProseMirrorView.DecorationSet.create(doc, [deco])
-          }
-          return null
+      props: {decorations: function(state) {
+        var doc = state.doc;
+        if(!doc.textContent && _this.options.placeholder) {
+          var deco = window.ProseMirrorView.Decoration.node(0, doc.nodeSize, {class: _this.options.emptyEditorClass, "data-placeholder": _this.options.placeholder});
+          return window.ProseMirrorView.DecorationSet.create(doc, [deco])
         }
-      }
+        return null
+      }}
     })]
   }
 });
@@ -533,25 +534,18 @@ var Placeholder = Extension.create({
 // TextAlign extension
 var TextAlign = Extension.create({
   name: "textAlign",
-  addOptions: function() {
-    return {types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"], defaultAlignment: "left"}
-  },
+  addOptions: function() {return {types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"], defaultAlignment: "left"}},
   addGlobalAttributes: function() {
     var _this = this;
-    return this.options.types.map(function(type) {
-      return {
-        types: [type],
-        attributes: {
-          textAlign: {
-            default: _this.options.defaultAlignment,
-            parseHTML: function(element) {return element.style.textAlign || _this.options.defaultAlignment},
-            renderHTML: function(attributes) {
-              if(!attributes.textAlign || attributes.textAlign === _this.options.defaultAlignment) return {}
-              return {style: "text-align: " + attributes.textAlign}
-            }
-          }
+    return _this.options.types.map(function(type) {
+      return {types: [type], attributes: {textAlign: {
+        default: _this.options.defaultAlignment,
+        parseHTML: function(element) {return element.style.textAlign || _this.options.defaultAlignment},
+        renderHTML: function(attributes) {
+          if(!attributes.textAlign || attributes.textAlign === _this.options.defaultAlignment) return {}
+          return {style: "text-align: " + attributes.textAlign}
         }
-      }
+      }}}
     })
   },
   addCommands: function() {
@@ -577,12 +571,8 @@ var TextAlign = Extension.create({
 // Underline extension
 var Underline = Mark.create({
   name: "underline",
-  addOptions: function() {
-    return {HTMLAttributes: {class: "underline"}}
-  },
-  parseHTML: function() {
-    return [{tag: "u"}, {style: "text-decoration", consuming: false}]
-  },
+  addOptions: function() {return {HTMLAttributes: {class: "underline"}}},
+  parseHTML: function() {return [{tag: "u"}, {style: "text-decoration", consuming: false}]},
   renderHTML: function(_ref) {
     var HTMLAttributes = _ref.HTMLAttributes;
     return ["u", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
