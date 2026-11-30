@@ -567,8 +567,14 @@ function handleSession(session){
 $("loginForm").onsubmit=async function(e){
  e.preventDefault();
  var btn=$("authBtn"),st=$("loginStatus"),isUp=$("authMode").textContent==="Create account";
+ if(!btn||!st){st&&(st.textContent="Form error: elements missing");return}
  btn.disabled=true;st.textContent=isUp?"Creating account…":"Signing in…";st.className="status";
- var res=isUp?await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(!window.sb){st.textContent="Supabase client not loaded. Refresh the page.";st.className="status err";btn.disabled=false;return}
+ try{
+  var res=isUp?await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ }catch(err){
+  st.textContent=err&&err.message?err.message:"Auth error. Check console.";st.className="status err";btn.disabled=false;return
+ }
  btn.disabled=false;
  if(res.error){st.textContent=res.error.message;st.className="status err";return}
  st.textContent=isUp?"Account created. Please sign in.":"Signed in";st.className="status ok";
