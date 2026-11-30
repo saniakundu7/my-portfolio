@@ -416,168 +416,16 @@ tr:nth-child(even) td{background:var(--panel2)}
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tiptap/core@2.4.0/dist/index.umd.min.js"></script>
-<script>
-window.tiptap = window.tiptap || window.Core || window.Tiptap || window["@tiptap/core"];
-if(window.Core) window.Core = undefined;
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.4.0/dist/index.umd.min.js"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-// Custom extensions using Tiptap core (avoid UMD peer dep issues)
-var tiptapCore = window.tiptap || {};
-var Extension = tiptapCore.Extension;
-var Node = tiptapCore.Node;
-var Mark = tiptapCore.Mark;
-var mergeAttributes = tiptapCore.mergeAttributes;
-
-// Fallback: if core globals not found, define minimal versions
-if(!Extension){Extension={create:function(cfg){return cfg}}}
-if(!Node){Node={create:function(cfg){return cfg}}}
-if(!Mark){Mark={create:function(cfg){return cfg}}}
-if(!mergeAttributes){mergeAttributes=function(a,b){return Object.assign({},a,b)}}
-
-// Image extension
-var Image = Node.create({
-  name: "image",
-  group: "block",
-  draggable: true,
-  addAttributes: function() {
-    return {
-      src: {default: null},
-      alt: {default: null},
-      title: {default: null},
-      width: {default: null},
-      height: {default: null},
-      class: {default: "editor-image"}
-    }
-  },
-  parseHTML: function() {return [{tag: "img"}]},
-  renderHTML: function(_ref) {
-    var HTMLAttributes = _ref.HTMLAttributes;
-    return ["img", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
-  },
-  addCommands: function() {
-    return {
-      setImage: function(options) {
-        return function(_ref2) {
-          var commands = _ref2.commands;
-          return commands.insertContent({type: this.name, attrs: options})
-        }
-      }
-    }
-  }
-});
-
-// Link extension
-var Link = Mark.create({
-  name: "link",
-  inclusive: false,
-  addAttributes: function() {
-    return {
-      href: {default: null},
-      target: {default: "_blank"},
-      rel: {default: "noopener noreferrer"},
-      class: {default: "editor-link"}
-    }
-  },
-  parseHTML: function() {return [{tag: "a[href]"}]},
-  renderHTML: function(_ref) {
-    var HTMLAttributes = _ref.HTMLAttributes;
-    return ["a", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
-  },
-  addCommands: function() {
-    return {
-      setLink: function(options) {
-        return function(_ref2) {
-          var commands = _ref2.commands;
-          return commands.setMark(this.name, options)
-        }
-      },
-      toggleLink: function(options) {
-        return function(_ref2) {
-          var commands = _ref2.commands;
-          return commands.toggleMark(this.name, options)
-        }
-      },
-      unsetLink: function() {
-        return function(_ref2) {
-          var commands = _ref2.commands;
-          return commands.unsetMark(this.name)
-        }
-      }
-    }
-  }
-});
-
-// Placeholder extension
-var Placeholder = Extension.create({
-  name: "placeholder",
-  addOptions: function() {return {placeholder: "", emptyEditorClass: "is-editor-empty"}},
-  addProseMirrorPlugins: function() {
-    var _this = this;
-    return [new window.ProseMirrorState.Plugin({
-      props: {decorations: function(state) {
-        var doc = state.doc;
-        if(!doc.textContent && _this.options.placeholder) {
-          var deco = window.ProseMirrorView.Decoration.node(0, doc.nodeSize, {class: _this.options.emptyEditorClass, "data-placeholder": _this.options.placeholder});
-          return window.ProseMirrorView.DecorationSet.create(doc, [deco])
-        }
-        return null
-      }}
-    })]
-  }
-});
-
-// TextAlign extension
-var TextAlign = Extension.create({
-  name: "textAlign",
-  addOptions: function() {return {types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"], defaultAlignment: "left"}},
-  addGlobalAttributes: function() {
-    var _this = this;
-    return _this.options.types.map(function(type) {
-      return {types: [type], attributes: {textAlign: {
-        default: _this.options.defaultAlignment,
-        parseHTML: function(element) {return element.style.textAlign || _this.options.defaultAlignment},
-        renderHTML: function(attributes) {
-          if(!attributes.textAlign || attributes.textAlign === _this.options.defaultAlignment) return {}
-          return {style: "text-align: " + attributes.textAlign}
-        }
-      }}}
-    })
-  },
-  addCommands: function() {
-    var _this = this;
-    return {
-      setTextAlign: function(alignment) {
-        return function(_ref) {
-          var commands = _ref.commands;
-          if(!_this.options.alignments.includes(alignment)) return false
-          return _this.options.types.every(function(type) {return commands.updateAttributes(type, {textAlign: alignment})})
-        }
-      },
-      unsetTextAlign: function() {
-        return function(_ref) {
-          var commands = _ref.commands;
-          return _this.options.types.every(function(type) {return commands.resetAttributes(type, "textAlign")})
-        }
-      }
-    }
-  }
-});
-
-// Underline extension
-var Underline = Mark.create({
-  name: "underline",
-  addOptions: function() {return {HTMLAttributes: {class: "underline"}}},
-  parseHTML: function() {return [{tag: "u"}, {style: "text-decoration", consuming: false}]},
-  renderHTML: function(_ref) {
-    var HTMLAttributes = _ref.HTMLAttributes;
-    return ["u", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
-  }
-});
+// Simple fallback editor functions (no custom Tiptap extensions needed)
+function insertImage(url){document.execCommand("insertImage",false,url)}
+function insertLink(url){document.execCommand("createLink",false,url)}
+function setTextAlign(align){document.execCommand("justify"+align.charAt(0).toUpperCase()+align.slice(1),false,null)}
+function toggleUnderline(){document.execCommand("underline",false,null)}
 </script>
 
 var DEFAULTS={
@@ -829,7 +677,7 @@ function exportCsv(){
   a.href=url;a.download="enquiries.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 
-// Blog Editor with Tiptap
+// Blog Editor with Tiptap (StarterKit only - avoids UMD peer dep issues)
 function initTiptap(){
   if(typeof window.StarterKit==="undefined"){setTimeout(initTiptap,100);return}
   var StarterKit=window.StarterKit;
@@ -837,12 +685,7 @@ function initTiptap(){
   blogEditor=new window.tiptap.Editor({
     element:document.querySelector("#editorContent"),
     extensions:[
-      StarterKit.configure({heading:{levels:[1,2,3]}}),
-      Image.configure({HTMLAttributes:{class:"editor-image"}}),
-      Link.configure({openOnClick:false,HTMLAttributes:{class:"editor-link",rel:"noopener noreferrer",target:"_blank"}}),
-      Placeholder.configure({placeholder:"Start writing your blog post...",emptyEditorClass:"is-editor-empty"}),
-      TextAlign.configure({types:["heading","paragraph"]}),
-      Underline
+      StarterKit.configure({heading:{levels:[1,2,3]}})
     ],
     content:"",
     editorProps:{attributes:{class:"prose-editor",spellcheck:"true"}},
@@ -914,7 +757,7 @@ function handleToolbarClick(btn){
     case"codeBlock":editor.chain().focus().toggleCodeBlock().run();break;
     case"link":addLink();break;
     case"image":addImage();break;
-    case"textAlign":editor.chain().focus().setTextAlign(btn.align).run();break;
+    case"textAlign":setTextAlign(btn.align);break;
     case"undo":editor.chain().focus().undo().run();break;
     case"redo":editor.chain().focus().redo().run();break;
     case"clearFormatting":editor.chain().focus().clearNodes().run();break;
