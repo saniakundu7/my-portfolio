@@ -167,9 +167,10 @@ tr:nth-child(even) td{background:var(--panel2)}
       <div class="pageHead"><div><h2>About section</h2><p class="muted small" style="margin:0">Your intro, story and call to action.</p></div></div>
       <div class="card">
         <div class="grid2">
-          <label>Highlighted title<input id="aboutHi" placeholder="Digital marketing & AI learner"></label>
+          <label>Highlighted title<input id="aboutHi" placeholder="Web developer & AI digital marketer"></label>
           <label>Title suffix<input id="aboutRest" placeholder="from Kaithal, Haryana"></label>
         </div>
+        <label>Profile photo<input type="file" id="aboutPhoto" accept="image/*" style="max-width:260px"><img id="aboutPhotoPreview" class="imgPreview hidden" alt="Profile photo preview"><span class="muted small">Upload a profile photo. Leave empty to use default.</span></label>
         <label>Paragraph 1<textarea id="aboutP1" rows="3"></textarea></label>
         <label>Paragraph 2<textarea id="aboutP2" rows="3"></textarea></label>
         <label>Paragraph 3<textarea id="aboutP3" rows="3"></textarea></label>
@@ -262,15 +263,15 @@ var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="s
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 var DEFAULTS={
  hero:{status:"Available for freelance projects & collaborations",heading:"Growing ideas with AI and digital marketing",lead:"I’m Sania Kundu from Kaithal, Haryana. I use AI tools to create marketing content, websites and games."},
- about:{titleHighlight:"Digital marketing & AI learner",titleRest:"from Kaithal, Haryana",
+ about:{titleHighlight:"Web developer & AI digital marketer",titleRest:"from Kaithal, Haryana",photo:"",
   p1:"I’m a vibe coder and a normal coder. I describe an idea to AI and shape the result, and I also write and fix code by hand.",
-  p2:"I’m learning digital marketing with AI: writing posts, captions and promotion ideas with AI tools, so the things I build can also reach people.",
+  p2:"I build websites and run AI-powered digital marketing: writing posts, captions and promotion ideas with AI tools, so the things I build can also reach people.",
   p3:"I care about building things people in my city can really use, like a website for a coaching institute.",
   cta:"Have an idea? Let’s build something useful together.",
   story1:"I learn by building real projects, one problem at a time.",
   story2:"I handle each project step by step: the idea, the design, the code and the AI tools.",
   story3:"My goal is simple: keep learning, keep building, and make things that help people.",
-  journey:[{year:"2022",text:"Completed 10th grade (CBSE) at Balvikas Global School."},{year:"2024",text:"Completed 12th grade (CBSE) at Balvikas Global School."},{year:"2025-26",text:"Completed O Level."},{year:"Now",text:"Learning digital marketing with AI and exploring 50+ AI tools."},{year:"Building",text:"The Disha Institute website and the puzzle game Brain Buzz."}]},
+  journey:[{year:"2022",text:"Completed 10th grade (CBSE) at Balvikas Global School."},{year:"2024",text:"Completed 12th grade (CBSE) at Balvikas Global School."},{year:"2025-26",text:"Completed O Level."},{year:"Now",text:"Working as a web developer and AI digital marketer, building projects with AI."},{year:"Building",text:"The Disha Institute website and the puzzle game Brain Buzz."}]},
  skills:{items:["Digital marketing with AI","HTML & CSS","JavaScript","Google AI Studio","AI prompting","OpenAI GPT","Claude AI","Deepgram","Vercel","Render","VS Code","Git & GitHub"]},
  projects:{items:[
   {tag:"Project 01",title:"Disha Institute, Kaithal",desc:"A website for Disha Institute, a coaching institute in Kaithal for NEET, JEE, NDA, Sainik School, Olympiad and School Foundation.",points:["DSAT Scholarship and admissions section","Courses, gallery and contact pages","AI Assistant, plus WhatsApp and call buttons for enquiries"],link:"https://disha-institute.vercel.app/",code:"",image:""},
@@ -282,7 +283,7 @@ var DEFAULTS={
 var SECTIONS=["hero","about","skills","projects","services","contact"];
 var SECTION_LABELS={hero:"Hero",about:"About",skills:"Tools",projects:"Projects",services:"Services",contact:"Contact"};
 var state={content:{},updated:{},enquiries:[],user:null,userId:null,enqError:"",ready:false};
-var editing=null;
+var editing=null,profilePhotoData="";
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function $(id){return document.getElementById(id)}
 function show(id){$(id).classList.remove("hidden")}
@@ -295,7 +296,7 @@ function merge(name,parsed){var def=clone(DEFAULTS[name]);if(!parsed||typeof par
 function escapeCsv(v){v=v==null?"":String(v);return '"'+v.replace(/"/g,'""')+'"'}
 
 function fillHero(){var d=state.content.hero;$("heroStatus").value=d.status||"";$("heroHeading").value=d.heading||"";$("heroLead").value=d.lead||""}
-function fillAbout(){var d=state.content.about;$("aboutHi").value=d.titleHighlight||"";$("aboutRest").value=d.titleRest||"";$("aboutP1").value=d.p1||"";$("aboutP2").value=d.p2||"";$("aboutP3").value=d.p3||"";$("aboutCta").value=d.cta||"";$("storyP1").value=d.story1||"";$("storyP2").value=d.story2||"";$("storyP3").value=d.story3||"";fillJourney()}
+function fillAbout(){var d=state.content.about;$("aboutHi").value=d.titleHighlight||"";$("aboutRest").value=d.titleRest||"";$("aboutP1").value=d.p1||"";$("aboutP2").value=d.p2||"";$("aboutP3").value=d.p3||"";$("aboutCta").value=d.cta||"";$("storyP1").value=d.story1||"";$("storyP2").value=d.story2||"";$("storyP3").value=d.story3||"";fillJourney();profilePhotoData=d.photo||"";var preview=$("aboutPhotoPreview");if(d.photo){preview.src=d.photo;preview.classList.remove("hidden")}else{preview.classList.add("hidden")}}
 function fillJourney(){var box=$("journeyRows"),items=state.content.about.journey;box.textContent="";if(!Array.isArray(items))return;items.forEach(function(j){addJourneyRow(j.year,j.text)})}
 function addJourneyRow(year,text){var box=$("journeyRows"),row=document.createElement("div");row.className="repeatRow";
  var y=document.createElement("input");y.className="jYear";y.placeholder="Year";y.value=year||"";
@@ -350,6 +351,14 @@ function compressImage(file,done){
  reader.onerror=function(){toast("Could not read file",true)};
  reader.readAsDataURL(file);
 }
+function setupProfilePhoto(){
+ var input=$("aboutPhoto"),preview=$("aboutPhotoPreview");
+ input.onchange=function(){
+  var f=input.files&&input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
+  compressImage(f,function(data){profilePhotoData=data;preview.src=data;preview.classList.remove("hidden");toast("Profile photo ready. Save about to apply.")})
+ };
+}
 function field(label,cls,val){var l=document.createElement("label");l.textContent=label;var i=document.createElement("input");i.className=cls;i.value=val;l.appendChild(i);return l}
 function fieldArea(label,cls,val,rows){var l=document.createElement("label");l.textContent=label;var t=document.createElement("textarea");t.className=cls;t.rows=rows;t.value=val;l.appendChild(t);return l}
 function collectProjects(){var out=[];[].forEach.call(document.querySelectorAll("#projectRows .itemCard"),function(card){var title=card.querySelector(".pTitle").value.trim();var tag=card.querySelector(".pTag").value.trim();var desc=card.querySelector(".pDesc").value.trim();var points=card.querySelector(".pPoints").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);var link=card.querySelector(".pLink").value.trim();var code=card.querySelector(".pCode").value.trim();var image=card.dataset.image||"";if(title||desc||link)out.push({tag:tag,title:title,desc:desc,points:points,link:link,code:code,image:image})});return out}
@@ -374,7 +383,7 @@ function fillSection(name){
 function fillForms(){SECTIONS.forEach(fillSection)}
 function collect(name){
  if(name==="hero")return {status:$("heroStatus").value.trim(),heading:$("heroHeading").value.trim(),lead:$("heroLead").value.trim()};
- if(name==="about")return {titleHighlight:$("aboutHi").value.trim(),titleRest:$("aboutRest").value.trim(),p1:$("aboutP1").value.trim(),p2:$("aboutP2").value.trim(),p3:$("aboutP3").value.trim(),cta:$("aboutCta").value.trim(),story1:$("storyP1").value.trim(),story2:$("storyP2").value.trim(),story3:$("storyP3").value.trim(),journey:collectJourney()};
+  if(name==="about")return {titleHighlight:$("aboutHi").value.trim(),titleRest:$("aboutRest").value.trim(),photo:profilePhotoData,p1:$("aboutP1").value.trim(),p2:$("aboutP2").value.trim(),p3:$("aboutP3").value.trim(),cta:$("aboutCta").value.trim(),story1:$("storyP1").value.trim(),story2:$("storyP2").value.trim(),story3:$("storyP3").value.trim(),journey:collectJourney()};
  if(name==="skills")return {items:$("skillsText").value.split("\n").map(function(s){return s.trim()}).filter(Boolean)};
  if(name==="projects")return {items:collectProjects()};
  if(name==="services")return {items:collectServices()};
@@ -499,6 +508,7 @@ document.querySelectorAll(".tabBtn").forEach(function(btn){
 document.querySelectorAll("[data-save]").forEach(function(btn){btn.onclick=function(){saveSection(btn.dataset.save,btn)}});
 document.querySelectorAll("[data-reset]").forEach(function(btn){btn.onclick=function(){resetSection(btn.dataset.reset)}});
 $("addJourney").onclick=function(){addJourneyRow("","")};
+setupProfilePhoto();
 $("addProject").onclick=function(){addProjectRow({})};
 $("addService").onclick=function(){addServiceRow({})};
 $("search").oninput=renderEnquiries;

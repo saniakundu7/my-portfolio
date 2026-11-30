@@ -166,7 +166,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 </div>
 <div class="stage">
 <div class="orbit"></div>
-<div class="ring"><label class="photo" title="Click to add your photo" id="ph">SK<small id="hint">Click to add photo</small><input type="file" accept="image/*" id="file" hidden></label></div>
+<div class="ring"><label class="photo" title="Click to change your photo" id="ph"><img src="profile.webp" alt="Profile photo"><input type="file" accept="image/*" id="file" hidden></label></div>
 <div class="spin"><span class="ico t">✦</span><span class="ico l">🎙️</span><span class="ico r">🤖</span><span class="ico b">🧠</span></div>
 <div class="chip a"><b>Brain Buzz</b>Puzzle game</div>
 <div class="chip c"><b>Digital marketing</b>Made faster with AI</div>
@@ -179,9 +179,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <div class="head"><span class="tag">About Sania</span><h2>About <span>Me</span></h2></div>
 <div class="about">
 <div>
-<h3><span id="aboutHi">Digital marketing &amp; AI learner</span> <span id="aboutRest" style="color:inherit">from Kaithal, Haryana</span></h3>
+<h3><span id="aboutHi">Web developer &amp; AI digital marketer</span> <span id="aboutRest" style="color:inherit">from Kaithal, Haryana</span></h3>
 <p id="aboutP1">I’m a vibe coder and a normal coder. I describe an idea to AI and shape the result, and I also write and fix code by hand.</p>
-<p id="aboutP2">I’m learning digital marketing with AI: writing posts, captions and promotion ideas with AI tools, so the things I build can also reach people.</p>
+<p id="aboutP2">I build websites and run AI-powered digital marketing: writing posts, captions and promotion ideas with AI tools, so the things I build can also reach people.</p>
 <p id="aboutP3">I care about building things people in my city can really use, like a website for a coaching institute.</p>
 <p class="cta" id="aboutCta">Have an idea? Let’s build something useful together.</p>
 </div>
@@ -196,7 +196,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <div><b>2022</b><span>Completed 10th grade (CBSE) at Balvikas Global School.</span></div>
 <div><b>2024</b><span>Completed 12th grade (CBSE) at Balvikas Global School.</span></div>
 <div><b>2025-26</b><span>Completed O Level.</span></div>
-<div><b>Now</b><span>Learning digital marketing with AI and exploring 50+ AI tools.</span></div>
+<div><b>Now</b><span>Working as a web developer and AI digital marketer, building projects with AI.</span></div>
 <div><b>Building</b><span>The Disha Institute website and the puzzle game Brain Buzz.</span></div>
 </div>
 </div></section>
@@ -348,6 +348,12 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
    text("aboutHi",about.titleHighlight);text("aboutRest",about.titleRest);
    text("aboutP1",about.p1);text("aboutP2",about.p2);text("aboutP3",about.p3);text("aboutCta",about.cta);
    text("storyP1",about.story1);text("storyP2",about.story2);text("storyP3",about.story3);
+   if(about.photo){
+    var ph=document.getElementById("ph"),ap=document.getElementById("ap"),im=ph.querySelector("img");
+    if(!im){im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";ph.appendChild(im)}
+    im.src=about.photo;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
+    if(ap)ap.style.backgroundImage="url("+about.photo+")";
+   }
    if(Array.isArray(about.journey)){
     var tl=document.querySelector(".tl");
     if(tl){tl.textContent="";about.journey.forEach(function(j){
