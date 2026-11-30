@@ -284,8 +284,9 @@ var fm=document.getElementById("enq"),st=document.getElementById("enqs");
 fm.addEventListener("submit",function(e){e.preventDefault();
  var d=new FormData(fm),btn=fm.querySelector("button");btn.disabled=true;st.textContent="Sending…";
  sb.from("enquiries").insert({name:d.get("n"),email:d.get("e"),service:d.get("s"),message:d.get("m")})
- .then(function(r){if(r.error)throw r.error;fm.reset();st.textContent="Thank you! Your enquiry has been sent. I will reply soon."})
- .catch(function(){st.textContent="Could not send. Please email saniakundu7@gmail.com directly."}).then(function(){btn.disabled=false});
+  .then(function(r){if(r.error)throw r.error;return fetch("/api/send-enquiry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.get("n"),email:d.get("e"),service:d.get("s"),message:d.get("m")})})})
+  .then(function(r){if(!r.ok)throw new Error("Email notify failed");fm.reset();st.textContent="Thank you! Your enquiry has been sent. I will reply soon."})
+  .catch(function(){st.textContent="Could not send. Please email saniakundu7@gmail.com directly."}).then(function(){btn.disabled=false});
 });
 (function(){var s=document.getElementById("hs"),down=false,sx=0,sl=0,mv=0;
 s.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"||e.button!==0)return;down=true;mv=0;sx=e.clientX;sl=s.scrollLeft;s.classList.add("drag")});
