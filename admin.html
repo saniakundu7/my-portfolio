@@ -98,11 +98,12 @@ tr:nth-child(even) td{background:var(--panel2)}
 <div id="loginScreen" class="loginScreen">
   <form id="loginForm" class="card login">
     <div class="logo">Admin <b>·</b> Panel</div>
-    <h2>Sign in</h2>
+    <h2 id="authMode">Sign in</h2>
     <p class="muted small" style="margin:0 0 18px">Use your Supabase admin account to manage the portfolio.</p>
     <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
     <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Password"></label>
-    <button class="main" id="loginBtn" type="submit">Sign in</button>
+    <button class="main" id="authBtn" type="submit">Sign in</button>
+    <p class="muted small" style="margin-top:10px">Don't have an account? <button type="button" id="toggleAuth" style="background:none;border:none;color:var(--cyan);cursor:pointer;text-decoration:underline">Create account</button></p>
     <p class="status" id="loginStatus" role="status"></p>
   </form>
 </div>
@@ -565,13 +566,21 @@ function handleSession(session){
 }
 $("loginForm").onsubmit=async function(e){
  e.preventDefault();
- var btn=$("loginBtn"),st=$("loginStatus");
- btn.disabled=true;st.textContent="Signing in…";st.className="status";
- var res=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ var btn=$("authBtn"),st=$("loginStatus"),isUp=$("authMode").textContent==="Create account";
+ btn.disabled=true;st.textContent=isUp?"Creating account…":"Signing in…";st.className="status";
+ var res=isUp?await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
  btn.disabled=false;
  if(res.error){st.textContent=res.error.message;st.className="status err";return}
- st.textContent="";$("password").value="";
+ st.textContent=isUp?"Account created. Please sign in.":"Signed in";st.className="status ok";
+ if(isUp){$("authMode").textContent="Sign in";$("authBtn").textContent="Sign in";$("toggleAuth").textContent="Create account";}
 };
+$("toggleAuth").onclick=function(){
+ var isUp=$("authMode").textContent==="Sign in";
+ $("authMode").textContent=isUp?"Create account":"Sign in";
+ $("authBtn").textContent=isUp?"Create account":"Sign in";
+ $("toggleAuth").textContent=isUp?"Already have an account? Sign in":"Create account";
+};
+$("logoutBtn").onclick=async function(){await sb.auth.signOut();toast("Signed out")};
 sb.auth.getSession().then(function(res){handleSession(res.data?res.data.session:null)});
 sb.auth.onAuthStateChange(function(_event,session){handleSession(session)});
 </script>
