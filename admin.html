@@ -1176,7 +1176,6 @@ function handleSession(session){
 }
 $("loginForm").onsubmit=async function(e){
   e.preventDefault();
-  return false;
   var btn=$("authBtn"),st=$("loginStatus"),isUp=$("authMode").textContent==="Create account";
   if(!btn||!st){st&&(st.textContent="Form error: elements missing");return}
   btn.disabled=true;st.textContent=isUp?"Creating account…":"Signing in…";st.className="status";
