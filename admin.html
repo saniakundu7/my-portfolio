@@ -1,4 +1,15 @@
-<!DOCTYPE html>
+mujhe link <html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=
+  
+  , initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  
+</body>
+</html><!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,6 +17,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Sania Kundu · Admin Panel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700&family=Outfit:wght@400;500;600&display=swap">
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 <style>
 :root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;--bad:#ff8f8f}
 *{box-sizing:border-box}
@@ -148,6 +160,20 @@ tr:nth-child(even) td{background:var(--panel2)}
   .blog-post-row .post-meta-cell{flex-wrap:wrap}
   .blog-post-row .post-actions{flex-wrap:wrap}
 }
+
+/* Quill dark theme */
+.ql-container.ql-snow{background:#0b0f15;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.ql-container.ql-snow .ql-editor{color:var(--text);min-height:300px}
+.ql-toolbar.ql-snow{background:#141a22;border:1px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;color:var(--text)}
+.ql-toolbar.ql-snow .ql-stroke{stroke:var(--text)}
+.ql-toolbar.ql-snow button.ql-active,.ql-toolbar.ql-snow button.ql-active{color:var(--cyan)}
+.ql-toolbar.ql-snow button:hover{color:var(--cyan)}
+.ql-toolbar.ql-snow .ql-picker-label{color:var(--text)}
+.ql-toolbar.ql-snow .ql-picker-options{background:#141a22;border:1px solid var(--line)}
+.ql-toolbar.ql-snow .ql-picker-item{color:var(--text)}
+.ql-toolbar.ql-snow .ql-picker-item.ql-selected{background:var(--panel2);color:var(--cyan)}
+.ql-snow .ql-tooltip{background:#141a22;border:1px solid var(--line);color:var(--text)}
+.ql-snow .ql-tooltip input{background:#0b0f15;color:var(--text);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -330,9 +356,8 @@ tr:nth-child(even) td{background:var(--panel2)}
           </div>
         </div>
         
-        <label style="margin-bottom:6px">Content</label>
-        <div class="editor-toolbar" id="editorToolbar" role="toolbar" aria-label="Editor formatting tools"></div>
-        <div class="editor-content" id="editorContent" contenteditable="true" data-placeholder="Start writing your blog post..."></div>
+<label style="margin-bottom:6px">Content</label>
+<div id="editor"></div>
         
         <div class="row" style="margin-top:12px;gap:16px;flex-wrap:wrap">
           <button type="button" class="ai-btn" id="aiExcerptBtn">✨ Generate excerpt with AI</button>
@@ -416,12 +441,7 @@ tr:nth-child(even) td{background:var(--panel2)}
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tiptap/core@2.4.0/dist/index.umd.min.js"></script>
-<script>
-window.tiptap = window.Core || window.tiptap || window.Tiptap || window["@tiptap/core"];
-if(window.Core) window.Core = undefined;
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.4.0/dist/index.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -452,7 +472,7 @@ var SECTIONS=["hero","about","skills","projects","services","contact","blog"];
 var SECTION_LABELS={hero:"Hero",about:"About",skills:"Tools",projects:"Projects",services:"Services",contact:"Contact",blog:"Blog"};
 var state={content:{},updated:{},enquiries:[],user:null,userId:null,enqError:"",ready:false};
 var editing=null,profilePhotoData="";
-var blogEditor=null,editingPostId=null,autoSaveEnabled=true,autoSaveTimer=null,previewMode=false;
+var quill=null,editingPostId=null,autoSaveEnabled=true,autoSaveTimer=null,previewMode=false;
 var aiTitleSelected=null;
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -676,126 +696,62 @@ function exportCsv(){
   a.href=url;a.download="enquiries.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 
-// Blog Editor with Tiptap (StarterKit only - avoids UMD peer dep issues)
-function initTiptap(){
-  if(typeof window.StarterKit==="undefined"){setTimeout(initTiptap,100);return}
-  var StarterKit=window.StarterKit;
+// Blog Editor with Quill
 
-  blogEditor=new window.tiptap.Editor({
-    element:document.querySelector("#editorContent"),
-    extensions:[
-      StarterKit.configure({heading:{levels:[1,2,3]}})
-    ],
-    content:"",
-    editorProps:{attributes:{class:"prose-editor",spellcheck:"true"}},
-    onUpdate:function({editor}){
-      updatePreview();
-      updateCharCounters();
-      if(autoSaveEnabled)scheduleAutoSave();
+function initQuill(){
+  if(typeof Quill==="undefined"){setTimeout(initQuill,100);return}
+  quill=new Quill("#editor",{
+    theme:"snow",
+    modules:{
+      toolbar:{
+        container:[
+          [{header:[1,2,3,false]}],
+          ["bold","italic","underline","strike"],
+          [{list:"ordered"},{list:"bullet"}],
+          ["blockquote","code-block"],
+          ["link","image"],
+          [{align:[]}],
+          ["clean"]
+        ],
+        handlers:{image:imageHandler}
+      }
     },
-    onSelectionUpdate:function({editor}){
-      updateToolbarState();
-    }
+    placeholder:"Start writing your blog post..."
   });
-  setupToolbar();
-}
-
-function setupToolbar(){
-  var toolbar=$("editorToolbar");
-  var buttons=[
-    {type:"heading",level:1,label:"H1",title:"Heading 1"},
-    {type:"heading",level:2,label:"H2",title:"Heading 2"},
-    {type:"heading",level:3,label:"H3",title:"Heading 3"},
-    {divider:true},
-    {type:"bold",label:"B",title:"Bold (Ctrl+B)"},
-    {type:"italic",label:"I",title:"Italic (Ctrl+I)"},
-    {type:"underline",label:"U",title:"Underline (Ctrl+U)"},
-    {type:"strike",label:"S",title:"Strikethrough"},
-    {divider:true},
-    {type:"bulletList",label:"•",title:"Bullet list"},
-    {type:"orderedList",label:"1.",title:"Numbered list"},
-    {type:"blockquote",label:"❝",title:"Quote"},
-    {type:"codeBlock",label:"{ }",title:"Code block"},
-    {divider:true},
-    {type:"link",label:"🔗",title:"Add link"},
-    {type:"image",label:"🖼",title:"Add image"},
-    {divider:true},
-    {type:"textAlign",align:"left",label:"⬛",title:"Align left"},
-    {type:"textAlign",align:"center",label:"⬜",title:"Align center"},
-    {type:"textAlign",align:"right",label:"▭",title:"Align right"},
-    {divider:true},
-    {type:"undo",label:"↶",title:"Undo (Ctrl+Z)"},
-    {type:"redo",label:"↷",title:"Redo (Ctrl+Shift+Z)"},
-    {divider:true},
-    {type:"clearFormatting",label:"T×",title:"Clear formatting"}
-  ];
-  buttons.forEach(function(btn){
-    if(btn.divider){
-      var div=document.createElement("span");div.className="divider";toolbar.appendChild(div);return
-    }
-    var b=document.createElement("button");b.type="button";b.textContent=btn.label;b.title=btn.title;b.dataset.type=btn.type;
-    if(btn.level!==undefined)b.dataset.level=btn.level;
-    if(btn.align!==undefined)b.dataset.align=btn.align;
-    b.onclick=function(){handleToolbarClick(btn)};
-    toolbar.appendChild(b);
+  quill.on("text-change",function(){
+    updatePreview();
+    updateCharCounters();
+    if(autoSaveEnabled)scheduleAutoSave();
+  });
+  quill.on("selection-change",function(){
+    updatePreview();
+    updateCharCounters();
   });
 }
 
-function handleToolbarClick(btn){
-  if(!blogEditor)return;
-  var editor=blogEditor;
-  switch(btn.type){
-    case"heading":editor.chain().focus().toggleHeading({level:btn.level}).run();break;
-    case"bold":editor.chain().focus().toggleBold().run();break;
-    case"italic":editor.chain().focus().toggleItalic().run();break;
-    case"underline":editor.chain().focus().toggleUnderline().run();break;
-    case"strike":editor.chain().focus().toggleStrike().run();break;
-    case"bulletList":editor.chain().focus().toggleBulletList().run();break;
-    case"orderedList":editor.chain().focus().toggleOrderedList().run();break;
-    case"blockquote":editor.chain().focus().toggleBlockquote().run();break;
-    case"codeBlock":editor.chain().focus().toggleCodeBlock().run();break;
-    case"link":addLink();break;
-    case"image":addImage();break;
-    case"textAlign":setTextAlign(btn.align);break;
-    case"undo":editor.chain().focus().undo().run();break;
-    case"redo":editor.chain().focus().redo().run();break;
-    case"clearFormatting":editor.chain().focus().clearNodes().run();break;
-  }
-  updateToolbarState();
-}
-
-function addLink(){
-  var url=prompt("Enter URL:");if(!url)return;
-  document.execCommand("createLink",false,url);
-}
-function addImage(){
-  var url=prompt("Enter image URL:");if(!url)return;
-  document.execCommand("insertImage",false,url);
-}
-
-function setTextAlign(align){
-  document.execCommand("justify"+align.charAt(0).toUpperCase()+align.slice(1),false,null);
-}
-
-function updateToolbarState(){
-  if(!blogEditor)return;
-  var editor=blogEditor;
-  var buttons=$("editorToolbar").querySelectorAll("button[data-type]");
-  buttons.forEach(function(b){
-    var type=b.dataset.type,level=b.dataset.level,align=b.dataset.align;
-    var active=false;
-    try{
-      if(type==="heading")active=editor.isActive("heading",{level:parseInt(level)});
-      else if(type==="textAlign")active=editor.isActive({textAlign:align});
-      else active=editor.isActive(type);
-    }catch(e){}
-    b.classList.toggle("active",active);
-  });
+function imageHandler(){
+  var range=quill.getSelection();
+  if(!range)return;
+  var input=document.createElement("input");
+  input.setAttribute("type","file");
+  input.setAttribute("accept","image/*");
+  input.onchange=function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    if(!/^image\//.test(file.type)){toast("Choose an image file",true);return}
+    compressImage(file,async function(data){
+      var blob=await fetch(data).then(function(r){return r.blob()});
+      var url=await uploadToStorage(blob,"blog");
+      if(!url)return;
+      quill.insertEmbed(range.index,"image",url);
+      toast("Image uploaded",false);
+    })
+  };
+  input.click();
 }
 
 function updatePreview(){
-  if(!blogEditor||!previewMode)return;
-  var html=blogEditor.getHTML();
+  if(!quill||!previewMode)return;
+  var html=quill.root.innerHTML;
   $("previewContent").innerHTML=html||"<p class='muted small'>Start writing to see preview...</p>";
 }
 
@@ -839,7 +795,7 @@ function collectPostData(isDraft){
   var date=$("postDate").value||new Date().toISOString().split("T")[0];
   var published=$("postPublished").checked;
   var excerpt=$("postExcerpt").value.trim();
-  var content=blogEditor?blogEditor.getHTML():"";
+  var content=quill?quill.root.innerHTML:"";
   var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden")?$("postImagePreview").src:"";
   var tags=($("postTagsHidden")||{}).value?($("postTagsHidden").value.split(",").map(function(s){return s.trim()}).filter(Boolean)):[];
   var seoTitle=$("postSeoTitle").value.trim();
@@ -905,7 +861,7 @@ function openPostEditor(post){
   var preview=$("postImagePreview");
   if(post.image){preview.src=post.image;preview.classList.remove("hidden")}else{preview.classList.add("hidden");preview.removeAttribute("src")}
   
-  if(blogEditor){blogEditor.commands.setContent(post.content||"",false);updatePreview();}
+  if(quill){quill.root.innerHTML=post.content||"";updatePreview();}
   
   updateCharCounters();
   updateSlugStatus();
@@ -922,7 +878,7 @@ function resetEditor(){
   $("postSeoDesc").value="";
   $("postImagePreview").classList.add("hidden");$("postImagePreview").removeAttribute("src");
   $("postImageUrl").value="";$("postImageFile").value="";
-  if(blogEditor){blogEditor.commands.setContent("",false);}
+  if(quill){quill.root.innerHTML="";}
   editingPostId=null;
   updateCharCounters();
   hide($("previewPane"));previewMode=false;$("previewToggle").textContent="Preview";
@@ -1086,7 +1042,7 @@ async function callAI(prompt,system){
 
 $("aiTitleBtn").onclick=async function(){
   var title=$("postTitle").value.trim();
-  var content=blogEditor?blogEditor.getText():"";
+  var content=quill?quill.getText():"";
   var topic=title||content||"web development, AI, digital marketing";
   this.disabled=true;$("aiTitleStatus").textContent="Generating…";
   var result=await callAI("Generate 5 catchy blog post titles for a post about: "+topic+". Return only a JSON array of strings.","You are a creative blog title generator. Return only valid JSON array of 5 strings.");
@@ -1123,7 +1079,7 @@ $("aiTitleApply").onclick=function(){
 
 $("aiTagsBtn").onclick=async function(){
   var title=$("postTitle").value.trim();
-  var content=blogEditor?blogEditor.getText():"";
+  var content=quill?quill.getText():"";
   var text=title+"\n"+content;
   if(!text.trim()){toast("Add title or content first",true);return}
   this.disabled=true;$("aiTagsStatus").textContent="Generating…";
@@ -1142,7 +1098,7 @@ $("aiTagsBtn").onclick=async function(){
 };
 
 $("aiExcerptBtn").onclick=async function(){
-  var content=blogEditor?blogEditor.getText():"";
+  var content=quill?quill.getText():"";
   if(!content.trim()){toast("Write some content first",true);return}
   this.disabled=true;
   var result=await callAI("Write a compelling excerpt (max 300 characters) for this blog post. Return only the excerpt text. Content: "+content.slice(0,4000),"You are an expert copywriter. Return only the excerpt text, no quotes.");
@@ -1182,7 +1138,7 @@ document.querySelectorAll(".tabBtn").forEach(function(btn){
     $("tab-"+tab).classList.remove("hidden");
     if(tab==="enquiries")loadEnquiries();
     if(tab==="dashboard")updateDashboard();
-    if(tab==="blog"&&!blogEditor){setTimeout(initTiptap,0)}
+    if(tab==="blog"&&!quill){initQuill()}
   };
 });
 document.querySelectorAll("[data-save]").forEach(function(btn){btn.onclick=function(){saveSection(btn.dataset.save,btn)}});
