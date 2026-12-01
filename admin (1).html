@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Sania Kundu · Admin Panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700&family=Outfit:wght@400;500;600&display=swap">
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<style>
+:root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;--bad:#ff8f8f}
+*{box-sizing:border-box}
+html{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Outfit,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.logo,.brand{font-family:"Exo 2",Outfit,sans-serif;margin:0}
+a{color:var(--cyan)}
+.hidden{display:none!important}
+.wrap{display:flex;min-height:100vh;overflow:hidden}
+.sidebar{width:236px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-weight:700;font-size:22px;margin-bottom:2px}
+.brand b{color:var(--cyan)}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.tabs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tabs button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;border:1px solid transparent;background:transparent;color:var(--mute);padding:10px 14px;border-radius:12px;font:inherit;font-weight:500;cursor:pointer}
+.tabs button:hover{background:var(--panel2);color:var(--text)}
+.tabs button.active{background:var(--cyan);color:#0b1a1f;border-color:var(--cyan);font-weight:600}
+.badge{min-width:22px;padding:1px 7px;border-radius:99px;background:rgba(108,196,212,.18);color:var(--cyan);font-size:12px;text-align:center}
+.tabs button.active .badge{background:rgba(11,26,31,.18);color:#0b1a1f}
+.sideFoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px}
+.main{flex:1;min-width:0;padding:28px;max-width:1080px;overflow-y:auto}
+.panel{animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pageHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.pageHead h2{font-size:30px}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:22px;margin-bottom:20px}
+label{display:grid;gap:6px;font-size:14px;color:#cdd6e2;margin-bottom:14px}
+input,textarea,select{background:#0b0f15;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(108,196,212,.14)}
+textarea{resize:vertical;min-height:74px}
+button{padding:10px 18px;border-radius:99px;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button:disabled{opacity:.55;cursor:wait}
+button.main{background:var(--cyan);color:#0b1a1f;border-color:var(--cyan)}
+button.danger{background:#3a1a1f;color:#ffb3b3;border-color:#5a2a30}
+button.tiny{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{font-size:13px;color:var(--mute)}
+.status.err{color:var(--bad)}
+.status.ok{color:var(--ok)}
+.loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px;overflow:hidden}
+.login{width:min(420px,100%);margin:0;padding:30px}
+.login h2{color:var(--cyan);margin-bottom:6px}
+.login .logo{font-size:26px;margin-bottom:6px}
+.login button.main{width:100%;margin-top:6px}
+.repeatRow{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:10px}
+.repeatRow input,.repeatRow textarea{margin:0}
+.repeatRow textarea{grid-column:2/-1}
+.itemCard{border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:16px;margin-bottom:14px}
+.itemCard .itemTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.itemCard h4{margin:0;font:600 16px Outfit,sans-serif;color:var(--cyan)}
+.itemCard .itemActions{display:flex;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.imgPreview{display:block;max-width:100%;max-height:190px;border-radius:10px;border:1px solid var(--line);margin-top:8px;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px}
+.stat span{display:block;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.stat b{display:block;font:700 28px/1.3 "Exo 2",sans-serif;margin-top:4px;word-break:break-word}
+.stat b.small{font-size:17px}
+.secList{display:grid;gap:8px}
+.secRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:14px}
+.tagOk,.tagOff{font-size:12px;padding:2px 10px;border-radius:99px}
+.tagOk{background:rgba(95,207,128,.14);color:var(--ok)}
+.tagOff{background:rgba(149,162,179,.14);color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--cyan);font-weight:600}
+tr:nth-child(even) td{background:var(--panel2)}
+.msgCell{max-width:340px;white-space:pre-wrap;word-break:break-word}
+.toolbar{display:grid;grid-template-columns:1fr 190px auto auto;gap:10px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;z-index:20;padding:18px}
+.modal .card{width:min(560px,100%);max-height:90vh;overflow:auto;margin:0}
+.toast{position:fixed;right:20px;bottom:20px;z-index:30;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--cyan);color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.4);font-size:14px}
+.toast.err{border-color:var(--bad)}
+.ai-btn{background:rgba(160,138,214,.15);border-color:rgba(160,138,214,.4);color:var(--violet)}
+.ai-btn:hover{background:rgba(160,138,214,.25);border-color:var(--violet);color:var(--violet)}
+.ai-btn:disabled{opacity:.6;cursor:wait}
+.char-counter{font-size:12px;color:var(--mute);text-align:right;margin-top:4px}
+.char-counter.warning{color:var(--violet)}
+.char-counter.over{color:var(--bad)}
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px 8px 0 0;background:var(--panel2)}
+.editor-toolbar button{padding:6px 10px;font-size:13px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text)}
+.editor-toolbar button:hover{background:rgba(108,196,212,.15);border-color:var(--cyan);color:var(--cyan)}
+.editor-toolbar button.active{background:rgba(108,196,212,.2);border-color:var(--cyan);color:var(--cyan)}
+.editor-toolbar .divider{width:1px;background:var(--line);margin:0 4px}
+.editor-content{Border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;background:#0b0f15;min-height:300px}
+.editor-content .ProseMirror{outline:none;padding:16px;min-height:280px;color:var(--text)}
+.editor-content .ProseMirror p.is-editor-empty:first-child::before{content:attr(data-placeholder);float:left;color:var(--mute);pointer-events:none;height:0}
+.editor-content .ProseMirror h1{font:700 32px/1.2 "Exo 2",sans-serif;color:#eef2f7;margin:24px 0 12px}
+.editor-content .ProseMirror h2{font:700 26px/1.3 "Exo 2",sans-serif;color:#eef2f7;margin:20px 0 10px}
+.editor-content .ProseMirror h3{font:600 22px/1.4 "Exo 2",sans-serif;color:#eef2f7;margin:16px 0 8px}
+.editor-content .ProseMirror p{margin:0 0 16px;line-height:1.7}
+.editor-content .ProseMirror ul,.editor-content .ProseMirror ol{padding-left:24px;margin:0 0 16px}
+.editor-content .ProseMirror li{margin-bottom:6px}
+.editor-content .ProseMirror blockquote{margin:16px 0;padding:12px 20px;border-left:4px solid var(--cyan);background:rgba(108,196,212,.08);border-radius:0 8px 8px 0;font-style:italic;color:#cdd6e2}
+.editor-content .ProseMirror code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:rgba(108,196,212,.15);color:var(--cyan);padding:2px 6px;border-radius:4px}
+.editor-content .ProseMirror pre{margin:16px 0;padding:16px;background:#0b0f15;border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.editor-content .ProseMirror pre code{background:none;color:inherit;padding:0;font-size:.85em;line-height:1.6}
+.editor-content .ProseMirror img{max-width:100%;height:auto;border-radius:8px;margin:16px 0;border:1px solid var(--line)}
+.editor-content .ProseMirror hr{margin:24px 0;border:none;border-top:1px solid var(--line)}
+.editor-content .ProseMirror strong{color:#eef2f7}
+.editor-content .ProseMirror mark{background:rgba(108,196,212,.3);color:#0b1a1f;padding:0 4px;border-radius:2px}
+.preview-pane{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.preview-header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);font-weight:600;color:var(--cyan)}
+.preview-content{padding:20px;min-height:200px;max-height:500px;overflow:auto}
+.preview-content h1{font:700 32px/1.2 "Exo 2",sans-serif;color:#eef2f7;margin:24px 0 12px}
+.preview-content h2{font:700 26px/1.3 "Exo 2",sans-serif;color:#eef2f7;margin:20px 0 10px}
+.preview-content h3{font:600 22px/1.4 "Exo 2",sans-serif;color:#eef2f7;margin:16px 0 8px}
+.preview-content p{margin:0 0 16px;line-height:1.7;color:#cdd6e2}
+.preview-content ul,.preview-content ol{padding-left:24px;margin:0 0 16px}
+.preview-content li{margin-bottom:6px}
+.preview-content blockquote{margin:16px 0;padding:12px 20px;border-left:4px solid var(--cyan);background:rgba(108,196,212,.08);border-radius:0 8px 8px 0;font-style:italic;color:#cdd6e2}
+.preview-content code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:rgba(108,196,212,.15);color:var(--cyan);padding:2px 6px;border-radius:4px}
+.preview-content pre{margin:16px 0;padding:16px;background:#0b0f15;border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.preview-content pre code{background:none;color:inherit;padding:0;font-size:.85em;line-height:1.6}
+.preview-content img{max-width:100%;height:auto;border-radius:8px;margin:16px 0;border:1px solid var(--line)}
+.preview-content hr{margin:24px 0;border:none;border-top:1px solid var(--line)}
+.preview-content strong{color:#eef2f7}
+.blog-list-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.blog-list-toolbar input[type="search"]{flex:1;min-width:200px}
+.blog-post-row{display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:10px}
+.blog-post-row .post-title-cell{font-weight:600;color:#eef2f7}
+.blog-post-row .post-meta-cell{display:flex;gap:16px;font-size:12px;color:var(--mute);white-space:nowrap}
+.blog-post-row .post-actions{display:flex;gap:6px}
+.blog-post-row .status-badge{font-size:11px;padding:2px 8px;border-radius:99px}
+.blog-post-row .status-published{background:rgba(95,207,128,.14);color:var(--ok)}
+.blog-post-row .status-draft{background:rgba(149,162,179,.14);color:var(--mute)}
+@media(max-width:820px){
+  .wrap{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:column}
+  .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .tabs button{white-space:nowrap;width:auto}
+  .sideFoot{flex-direction:row}
+  .main{padding:18px}
+  .toolbar{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .repeatRow{grid-template-columns:1fr}
+  .repeatRow textarea{grid-column:auto}
+  .blog-post-row{grid-template-columns:1fr;gap:8px}
+  .blog-post-row .post-meta-cell{flex-wrap:wrap}
+  .blog-post-row .post-actions{flex-wrap:wrap}
+}
+
+/* Quill dark theme */
+.ql-container.ql-snow{background:#0b0f15;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.ql-container.ql-snow .ql-editor{color:var(--text);min-height:300px}
+.ql-toolbar.ql-snow{background:#141a22;border:1px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;color:var(--text)}
+.ql-toolbar.ql-snow .ql-stroke{stroke:var(--text)}
+.ql-toolbar.ql-snow button.ql-active,.ql-toolbar.ql-snow button.ql-active{color:var(--cyan)}
+.ql-toolbar.ql-snow button:hover{color:var(--cyan)}
+.ql-toolbar.ql-snow .ql-picker-label{color:var(--text)}
+.ql-toolbar.ql-snow .ql-picker-options{background:#141a22;border:1px solid var(--line)}
+.ql-toolbar.ql-snow .ql-picker-item{color:var(--text)}
+.ql-toolbar.ql-snow .ql-picker-item.ql-selected{background:var(--panel2);color:var(--cyan)}
+.ql-snow .ql-tooltip{background:#141a22;border:1px solid var(--line);color:var(--text)}
+.ql-snow .ql-tooltip input{background:#0b0f15;color:var(--text);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="loginScreen">
+  <form id="loginForm" class="card login" novalidate>
+    <div class="logo">Admin <b>·</b> Panel</div>
+    <h2 id="authMode">Sign in</h2>
+    <p class="muted small" style="margin:0 0 18px">Use your Supabase admin account to manage the portfolio.</p>
+    <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Password"></label>
+    <button class="main" id="authBtn" type="submit">Sign in</button>
+    <p class="muted small" style="margin-top:10px">Don't have an account? <button type="button" id="toggleAuth" style="background:none;border:none;color:var(--cyan);cursor:pointer;text-decoration:underline">Create account</button></p>
+    <p class="status" id="loginStatus" role="status"></p>
+  </form>
+</div>
+
+<div id="app" class="wrap hidden">
+  <aside class="sidebar">
+    <div class="brand">Admin <b>·</b> Panel</div>
+    <p id="authInfo" class="muted small" style="margin:0"></p>
+    <nav class="tabs">
+      <button class="tabBtn active" data-tab="dashboard">Dashboard</button>
+      <button class="tabBtn" data-tab="hero">Hero</button>
+      <button class="tabBtn" data-tab="about">About</button>
+      <button class="tabBtn" data-tab="education">Education</button>
+      <button class="tabBtn" data-tab="tools">Tools</button>
+      <button class="tabBtn" data-tab="projects">Projects</button>
+      <button class="tabBtn" data-tab="services">Services</button>
+      <button class="tabBtn" data-tab="blog">Blog</button>
+      <button class="tabBtn" data-tab="contact">Contact</button>
+      <button class="tabBtn" data-tab="enquiries">Enquiries <span id="enqCount" class="badge">0</span></button>
+    </nav>
+    <div class="sideFoot">
+      <a class="btn" href="index.html" target="_blank" rel="noopener" style="padding:10px 18px;border:1px solid var(--line);border-radius:99px;text-align:center;font-weight:600;background:var(--panel2);color:var(--text);text-decoration:none">View site</a>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="tab-dashboard" class="panel">
+      <div class="pageHead"><div><h2>Dashboard</h2><p class="muted small" style="margin:0">Portfolio content and enquiry overview.</p></div><div class="row"><button class="main" id="publishAll">Publish all sections</button><button id="dashRefresh">Refresh data</button></div></div>
+      <div class="stats">
+        <div class="stat"><span>Signed in</span><b class="small" id="dashEmail">–</b></div>
+        <div class="stat"><span>Content sections saved</span><b id="dashSections">0 / 8</b></div>
+        <div class="stat"><span>Last content update</span><b class="small" id="dashUpdated">–</b></div>
+        <div class="stat"><span>Total enquiries</span><b id="dashEnq">0</b></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Site content</h3>
+        <p class="muted small" style="margin:0 0 14px">Saved sections override the default content in <code>index.html</code>.</p>
+        <div class="secList" id="dashSectionsList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Setup checklist</h3>
+        <div class="secList">
+          <div class="secRow"><span>Supabase project connected</span><span class="tagOk" id="connTag">Checking…</span></div>
+          <div class="secRow"><span><code>site_content</code> table</span><span id="contentTag" class="tagOff">Unknown</span></div>
+          <div class="secRow"><span><code>enquiries</code> table</span><span id="enqTag" class="tagOff">Unknown</span></div>
+        </div>
+        <p class="muted small" style="margin:14px 0 0">If a table is missing, run <code>supabase-rls.sql</code> in the Supabase SQL editor.</p>
+      </div>
+    </div>
+
+    <div id="tab-hero" class="panel hidden">
+      <div class="pageHead"><div><h2>Hero section</h2><p class="muted small" style="margin:0">The first thing visitors see on the homepage.</p></div></div>
+      <div class="card">
+        <label>Availability status<input id="heroStatus" placeholder="Available for freelance projects"></label>
+        <label>Main heading<textarea id="heroHeading" rows="2" placeholder="Growing ideas with AI and digital marketing"></textarea></label>
+        <label>Intro paragraph<textarea id="heroLead" rows="3" placeholder="Tell visitors who you are"></textarea></label>
+        <div class="row"><button class="main" data-save="hero">Save hero</button><button data-reset="hero">Reset to default</button><span class="status" id="status-hero" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-about" class="panel hidden">
+      <div class="pageHead"><div><h2>About section</h2><p class="muted small" style="margin:0">Your intro, story and call to action.</p></div></div>
+      <div class="card">
+        <div class="grid2">
+          <label>Highlighted title<input id="aboutHi" placeholder="Web developer & AI digital marketer"></label>
+          <label>Title suffix<input id="aboutRest" placeholder="from Kaithal, Haryana"></label>
+        </div>
+        <label>Profile photo<input type="file" id="aboutPhoto" accept="image/*" style="max-width:260px"><img id="aboutPhotoPreview" class="imgPreview hidden" alt="Profile photo preview"><span class="muted small">Upload a profile photo. Leave empty to use default.</span></label>
+        <label>Paragraph 1<textarea id="aboutP1" rows="3"></textarea></label>
+        <label>Paragraph 2<textarea id="aboutP2" rows="3"></textarea></label>
+        <label>Paragraph 3<textarea id="aboutP3" rows="3"></textarea></label>
+        <label>Call to action<textarea id="aboutCta" rows="2"></textarea></label>
+        <h3 style="margin:8px 0 12px">My story</h3>
+        <label>Story paragraph 1<textarea id="storyP1" rows="2"></textarea></label>
+        <label>Story paragraph 2<textarea id="storyP2" rows="2"></textarea></label>
+        <label>Story paragraph 3<textarea id="storyP3" rows="2"></textarea></label>
+        <div class="row"><button class="main" data-save="about">Save about</button><button data-reset="about">Reset to default</button><span class="status" id="status-about" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-education" class="panel hidden">
+      <div class="pageHead"><div><h2>Education & journey</h2><p class="muted small" style="margin:0">Timeline entries shown in the About section.</p></div></div>
+      <div class="card">
+        <div id="journeyRows"></div>
+        <button id="addJourney" class="tiny" type="button">+ Add timeline entry</button>
+        <div class="row" style="margin-top:16px"><button class="main" data-save="about">Save timeline</button><button data-reset="about">Reset to default</button><span class="status" id="status-education" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-tools" class="panel hidden">
+      <div class="pageHead"><div><h2>Tools & capabilities</h2><p class="muted small" style="margin:0">One tool per line. Existing icons stay with the first items.</p></div></div>
+      <div class="card">
+        <label>Capabilities<textarea id="skillsText" rows="12" placeholder="Digital marketing with AI&#10;HTML & CSS&#10;JavaScript"></textarea></label>
+        <div class="row"><button class="main" data-save="skills">Save tools</button><button data-reset="skills">Reset to default</button><span class="status" id="status-tools" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-projects" class="panel hidden">
+      <div class="pageHead"><div><h2>Projects</h2><p class="muted small" style="margin:0">Project cards on the homepage. The first two keep their screenshots.</p></div></div>
+      <div class="card">
+        <div id="projectRows"></div>
+        <button id="addProject" class="tiny" type="button">+ Add project</button>
+        <div class="row" style="margin-top:16px"><button class="main" data-save="projects">Save projects</button><button data-reset="projects">Reset to default</button><span class="status" id="status-projects" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-services" class="panel hidden">
+      <div class="pageHead"><div><h2>Services</h2><p class="muted small" style="margin:0">What you offer, shown as cards.</p></div></div>
+      <div class="card">
+        <div id="serviceRows"></div>
+        <button id="addService" class="tiny" type="button">+ Add service</button>
+        <div class="row" style="margin-top:16px"><button class="main" data-save="services">Save services</button><button data-reset="services">Reset to default</button><span class="status" id="status-services" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-blog" class="panel hidden">
+      <div class="pageHead"><div><h2>Blog</h2><p class="muted small" style="margin:0">Manage blog posts with rich text editor, AI assistance, and live preview.</p></div></div>
+      
+      <div class="card" id="blogListCard">
+        <div class="blog-list-toolbar">
+          <input type="search" id="blogSearch" placeholder="Search posts by title, slug, category..." aria-label="Search blog posts">
+          <select id="blogStatusFilter" style="width:auto">
+            <option value="">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+          <button id="addBlog" class="main tiny" type="button">+ Add new post</button>
+        </div>
+        <div id="blogPostsList"></div>
+        <p class="status" id="blogEmpty" style="text-align:center;padding:20px">No blog posts yet. Click "Add new post" to create one.</p>
+      </div>
+
+      <div class="card hidden" id="blogEditorCard">
+        <div class="pageHead">
+          <div><h3 id="editorTitle">New post</h3></div>
+          <div class="row">
+            <button class="main" id="savePostBtn">Save post</button>
+            <button id="cancelEditBtn">Cancel</button>
+            <span class="status" id="editorStatus"></span>
+          </div>
+        </div>
+        
+        <div class="grid2">
+          <label>Title<input id="postTitle" placeholder="Enter post title" aria-label="Post title"></label>
+          <label>URL slug<input id="postSlug" placeholder="auto-generated from title" aria-label="URL slug"><span class="muted small" id="slugStatus"></span></label>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" class="ai-btn tiny" id="aiTitleBtn">✨ Generate titles with AI</button>
+          <span class="muted small" id="aiTitleStatus"></span>
+        </div>
+        
+        <label>Categories (comma separated)<input id="postCategories" placeholder="Web Development, AI, Digital Marketing" aria-label="Categories"></label>
+        
+        <div class="row" style="align-items:center;gap:12px;margin-bottom:14px">
+          <label style="margin:0;display:flex;align-items:center;gap:8px">Date<input id="postDate" type="date" style="width:auto;max-width:200px"></label>
+          <label style="margin:0;display:flex;align-items:center;gap:8px"><input id="postPublished" type="checkbox" style="width:auto">Published</label>
+          <button type="button" class="ai-btn tiny" id="aiTagsBtn">✨ Generate tags with AI</button>
+          <span class="muted small" id="aiTagsStatus"></span>
+        </div>
+        
+        <div class="grid2">
+          <label>Excerpt<textarea id="postExcerpt" rows="3" placeholder="Short summary for listings (max 300 chars)" aria-label="Excerpt"></textarea><span class="char-counter" id="excerptCounter">0/300</span></label>
+          <div>
+            <label>Featured image URL<input type="url" id="postImageUrl" placeholder="https://example.com/image.jpg" aria-label="Featured image URL"></label>
+            <label>Upload featured image<input type="file" id="postImageFile" accept="image/*" style="max-width:260px;margin-top:6px"><img id="postImagePreview" class="imgPreview hidden" alt="Featured image preview"></label>
+          </div>
+        </div>
+        
+<label style="margin-bottom:6px">Content</label>
+<div id="editor"></div>
+        
+        <div class="row" style="margin-top:12px;gap:16px;flex-wrap:wrap">
+          <button type="button" class="ai-btn" id="aiExcerptBtn">✨ Generate excerpt with AI</button>
+          <button type="button" class="ai-btn" id="aiSeoTitleBtn">✨ Generate SEO title</button>
+          <button type="button" class="ai-btn" id="aiSeoDescBtn">✨ Generate SEO description</button>
+        </div>
+        
+        <div class="grid2" style="margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
+          <div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;color:var(--cyan)">SEO Meta Title <span class="muted small">(max 60 chars)</span></label>
+            <input type="text" id="postSeoTitle" placeholder="Auto-generated from title" aria-label="SEO meta title" maxlength="60"><span class="char-counter" id="seoTitleCounter">0/60</span>
+          </div>
+          <div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600;color:var(--cyan)">SEO Meta Description <span class="muted small">(max 155 chars)</span></label>
+            <textarea id="postSeoDesc" rows="3" placeholder="Auto-generated from excerpt" aria-label="SEO meta description" maxlength="155"></textarea><span class="char-counter" id="seoDescCounter">0/155</span>
+          </div>
+        </div>
+        
+        <div class="row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+          <button type="button" class="main" id="autoSaveToggle" style="background:var(--panel);border-color:var(--line)">Auto-save: ON</button>
+          <button type="button" class="tiny" id="previewToggle">Preview</button>
+          <span class="muted small" id="lastSaved">Last saved: never</span>
+        </div>
+        
+        <div class="preview-pane hidden" id="previewPane">
+          <div class="preview-header">Live preview <button type="button" class="tiny" id="closePreview" style="float:right">Close</button></div>
+          <div class="preview-content" id="previewContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-contact" class="panel hidden">
+      <div class="pageHead"><div><h2>Contact</h2><p class="muted small" style="margin:0">Links shown in the contact section and footer.</p></div></div>
+      <div class="card">
+        <label>Email address<input id="contactEmail" type="email" placeholder="you@example.com"></label>
+        <label>GitHub profile URL<input id="contactGithub" type="url" placeholder="https://github.com/username"></label>
+        <div class="row"><button class="main" data-save="contact">Save contact</button><button data-reset="contact">Reset to default</button><span class="status" id="status-contact" role="status"></span></div>
+      </div>
+    </div>
+
+    <div id="tab-enquiries" class="panel hidden">
+      <div class="pageHead"><div><h2>Enquiries</h2><p class="muted small" style="margin:0">Messages sent through the website contact form.</p></div></div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="search" placeholder="Search name, email or message">
+          <select id="serviceFilter"><option value="">All services</option></select>
+          <button id="refreshBtn">Refresh</button>
+          <button id="exportBtn">Export CSV</button>
+        </div>
+        <p class="status" id="enqStatus" role="status"></p>
+        <table id="tbl" class="hidden"><thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Message</th><th>Date</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        <p class="status" id="empty"></p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="confirmModal" class="modal hidden">
+  <div class="card" style="max-width:420px">
+    <h3 style="color:var(--cyan);margin-bottom:14px" id="confirmTitle">Confirm action</h3>
+    <p id="confirmMessage" style="margin:0 0 18px;color:#cdd6e2"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button id="confirmCancel">Cancel</button>
+      <button class="danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="aiTitleModal" class="modal hidden">
+  <div class="card" style="max-width:520px">
+    <h3 style="color:var(--cyan);margin-bottom:14px">AI Title Suggestions</h3>
+    <p class="muted small" style="margin:0 0 16px">Choose a title or edit it before applying.</p>
+    <div id="aiTitleOptions"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button id="aiTitleClose">Cancel</button>
+      <button class="main" id="aiTitleApply">Apply selected</button>
+    </div>
+  </div>
+</div>
+
+<div id="editModal" class="modal hidden">
+  <div class="card">
+    <h3 style="margin:0 0 14px">Edit enquiry</h3>
+    <label>Name<input id="eName" type="text"></label>
+    <label>Email<input id="eEmail" type="email"></label>
+    <label>Service<input id="eService" type="text"></label>
+    <label>Message<textarea id="eMessage" rows="5"></textarea></label>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button id="cancelEdit" type="button">Cancel</button>
+      <button class="main" id="saveEdit" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+window.SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",window.SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
+var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+window.sb=sb;
+</script>
+<script>
+var DEFAULTS={
+  hero:{status:"Available for freelance projects & collaborations",heading:"Growing ideas with AI and digital marketing",lead:"I'm Sania Kundu from Kaithal, Haryana. I use AI tools to create marketing content, websites and games."},
+  about:{titleHighlight:"Web developer & AI digital marketer",titleRest:"from Kaithal, Haryana",photo:"",
+    p1:"I'm a vibe coder and a normal coder. I describe an idea to AI and shape the result, and I also write and fix code by hand.",
+    p2:"I build websites and run AI-powered digital marketing: writing posts, captions and promotion ideas with AI tools, so the things I build can also reach people.",
+    p3:"I care about building things people in my city can really use, like a website for a coaching institute.",
+    cta:"Have an idea? Let's build something useful together.",
+    story1:"I learn by building real projects, one problem at a time.",
+    story2:"I handle each project step by step: the idea, the design, the code and the AI tools.",
+    story3:"My goal is simple: keep learning, keep building, and make things that help people.",
+    journey:[{year:"2022",text:"Completed 10th grade (CBSE) at Balvikas Global School."},{year:"2024",text:"Completed 12th grade (CBSE) at Balvikas Global School."},{year:"2025-26",text:"Completed O Level."},{year:"Now",text:"Working as a web developer and AI digital marketer, building projects with AI."},{year:"Building",text:"The Disha Institute website and the puzzle game Brain Buzz."}]},
+  skills:{items:["Digital marketing with AI","HTML & CSS","JavaScript","Google AI Studio","AI prompting","OpenAI GPT","Claude AI","Deepgram","Vercel","Render","VS Code","Git & GitHub"]},
+  projects:{items:[
+    {tag:"Project 01",title:"Disha Institute, Kaithal",desc:"A website for Disha Institute, a coaching institute in Kaithal for NEET, JEE, NDA, Sainik School, Olympiad and School Foundation.",points:["DSAT Scholarship and admissions section","Courses, gallery and contact pages","AI Assistant, plus WhatsApp and call buttons for enquiries"],link:"https://disha-institute.vercel.app/",code:"",image:""},
+    {tag:"Project 02",title:"Brain Buzz",desc:"A puzzle game with hand-drawn brain teasers, built in Google AI Studio.",points:["200 adventure puzzles on a levels map","Daily puzzle with free coins, streak and badges","Detective ranks and easy keyboard shortcuts"],link:"https://brain-buzz-1.ai.studio/",code:"https://github.com/saniakundu7/Brain-buzz",image:""}
+  ]},
+  services:{items:[{title:"AI digital marketing",desc:"Post ideas, captions and promotion plans for local businesses, made with AI."},{title:"Websites",desc:"Clean, mobile-friendly sites for businesses and institutes."},{title:"Games & mini apps",desc:"Simple, fun apps that work well on phones."}]},
+  contact:{email:"saniakundu7@gmail.com",github:"https://github.com/saniakundu7"},
+  blog:{items:[{title:"My first blog post",slug:"my-first-blog-post",categories:["Web Development","AI"],date:"2026-11-30",excerpt:"Sharing my thoughts on web development, AI tools and digital marketing from Kaithal.",content:"<p>Welcome to my blog! In this first post I share my journey as a web developer and AI digital marketer. I build modern websites, AI chatbots and web apps, and I love sharing what I learn along the way. Stay tuned for more posts about web development, AI prompting and digital marketing tips for local businesses.</p>",image:"",tags:[],published:true,seoTitle:"",seoDescription:""}]}
+};
+
+var SECTIONS=["hero","about","skills","projects","services","contact","blog"];
+var SECTION_LABELS={hero:"Hero",about:"About",skills:"Tools",projects:"Projects",services:"Services",contact:"Contact",blog:"Blog"};
+var state={content:{},updated:{},enquiries:[],user:null,userId:null,enqError:"",ready:false};
+var editing=null,profilePhotoData="";
+var quill=null,editingPostId=null,autoSaveEnabled=true,autoSaveTimer=null,previewMode=false;
+var aiTitleSelected=null;
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function $(id){return document.getElementById(id)}
+function show(id){var el=typeof id==="string"?$(id):id;if(el)el.classList.remove("hidden")}
+function hide(id){var el=typeof id==="string"?$(id):id;if(el)el.classList.add("hidden")}
+function toast(msg,isErr){var t=$("toast");t.textContent=msg;t.className="toast"+(isErr?" err":"");t.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.add("hidden")},3200)}
+function fmtDate(v){if(!v)return "–";var d=new Date(v);return isNaN(d)?"–":d.toLocaleString()}
+var STATUS_IDS={hero:"hero",about:"about",skills:"tools",projects:"projects",services:"services",contact:"contact"};
+function setStatus(name,msg,isErr){var el=$("status-"+(STATUS_IDS[name]||name));if(!el)return;el.textContent=msg;el.className="status"+(isErr?" err":" ok")}
+function merge(name,parsed){var def=clone(DEFAULTS[name]);if(!parsed||typeof parsed!=="object")return def;Object.keys(parsed).forEach(function(k){if(parsed[k]!==undefined&&parsed[k]!==null)def[k]=parsed[k]});return def}
+function escapeCsv(v){v=v==null?"":String(v);return '"'+v.replace(/"/g,'""')+'"'}
+function slugify(text){return text.toLowerCase().trim().replace(/[^\w\s-]/g,"").replace(/[\s_-]+/g,"-").replace(/^-+|-+$/g,"")}
+
+function fillHero(){var d=state.content.hero;$("heroStatus").value=d.status||"";$("heroHeading").value=d.heading||"";$("heroLead").value=d.lead||""}
+function fillAbout(){var d=state.content.about;$("aboutHi").value=d.titleHighlight||"";$("aboutRest").value=d.titleRest||"";$("aboutP1").value=d.p1||"";$("aboutP2").value=d.p2||"";$("aboutP3").value=d.p3||"";$("aboutCta").value=d.cta||"";$("storyP1").value=d.story1||"";$("storyP2").value=d.story2||"";$("storyP3").value=d.story3||"";fillJourney();profilePhotoData=d.photo||"";var preview=$("aboutPhotoPreview");if(d.photo){preview.src=d.photo;preview.classList.remove("hidden")}else{preview.classList.add("hidden")}}
+function fillJourney(){var box=$("journeyRows"),items=state.content.about.journey;box.textContent="";if(!Array.isArray(items))return;items.forEach(function(j){addJourneyRow(j.year,j.text)})}
+function addJourneyRow(year,text){var box=$("journeyRows"),row=document.createElement("div");row.className="repeatRow";
+  var y=document.createElement("input");y.className="jYear";y.placeholder="Year";y.value=year||"";
+  var t=document.createElement("input");t.className="jText";t.placeholder="What happened?";t.value=text||"";
+  var b=document.createElement("button");b.type="button";b.className="danger tiny";b.textContent="Remove";b.onclick=function(){row.remove()};
+  row.appendChild(y);row.appendChild(t);row.appendChild(b);box.appendChild(row)}
+function collectJourney(){var out=[];[].forEach.call(document.querySelectorAll("#journeyRows .repeatRow"),function(row){var y=row.querySelector(".jYear").value.trim(),t=row.querySelector(".jText").value.trim();if(y||t)out.push({year:y,text:t})});return out}
+function fillSkills(){var items=state.content.skills.items;$("skillsText").value=Array.isArray(items)?items.join("\n"):""}
+function fillServices(){var box=$("serviceRows"),items=state.content.services.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addServiceRow)}
+function fillProjects(){var box=$("projectRows"),items=state.content.projects.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addProjectRow)}
+function addProjectRow(p){p=p||{};var box=$("projectRows"),card=document.createElement("div");card.className="itemCard";card.dataset.image=p.image||"";
+  var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=p.title||"New project";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
+  var g=document.createElement("div");g.className="grid2";
+  g.appendChild(field("Tag","pTag",p.tag||""));
+  g.appendChild(field("Title","pTitle",p.title||""));
+  card.appendChild(top);card.appendChild(g);
+  card.appendChild(fieldArea("Description","pDesc",p.desc||"",2));
+  card.appendChild(fieldArea("Highlights (one per line)","pPoints",(p.points||[]).join("\n"),3));
+  card.appendChild(projectImageField(card,p.image||""));
+  var g2=document.createElement("div");g2.className="grid2";
+  g2.appendChild(field("Live link","pLink",p.link||""));
+  g2.appendChild(field("Code link","pCode",p.code||""));
+  card.appendChild(g2);box.appendChild(card)}
+function projectImageField(card,image){
+  var wrap=document.createElement("label");wrap.textContent="Project screenshot";
+  var row=document.createElement("div");row.className="row";
+  var file=document.createElement("input");file.type="file";file.accept="image/*";file.className="pImageFile";file.style.maxWidth="260px";
+  var clear=document.createElement("button");clear.type="button";clear.className="tiny";clear.textContent="Use default / remove";
+  var preview=document.createElement("img");preview.className="imgPreview"+(image?"":" hidden");preview.alt="Project screenshot preview";if(image)preview.src=image;
+  var hint=document.createElement("span");hint.className="muted small";hint.textContent="Leave empty to keep the current default screenshot. Images are auto-compressed.";
+  file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}compressImage(f,async function(data){var blob=await fetch(data).then(function(r){return r.blob()});var url=await uploadToStorage(blob,"projects");if(!url)return;card.dataset.image=url;preview.src=url;preview.classList.remove("hidden");toast("Project image uploaded to bucket.")})};
+  clear.onclick=function(){card.dataset.image="";preview.removeAttribute("src");preview.classList.add("hidden");file.value=""};
+  row.appendChild(file);row.appendChild(clear);wrap.appendChild(row);wrap.appendChild(preview);wrap.appendChild(hint);
+  return wrap;
+}
+function compressImage(file,done){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1200,w=img.width,h=img.height;
+      if(w>max||h>max){var r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r)}
+      var c=document.createElement("canvas");c.width=w;c.height=h;
+      var ctx=c.getContext("2d");ctx.fillStyle="#0b0f15";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+      var out=c.toDataURL("image/webp",0.78);
+      if(out.length>600000)out=c.toDataURL("image/jpeg",0.55);
+      if(out.length>900000){toast("Image is too large. Please choose a smaller image.",true);return}
+      done(out);
+    };
+    img.onerror=function(){toast("Could not read image",true)};
+    img.src=reader.result;
+  };
+  reader.onerror=function(){toast("Could not read file",true)};
+  reader.readAsDataURL(file);
+}
+async function uploadToStorage(file,folder){
+  if(!state.user){toast("Sign in to upload images",true);return null}
+  var ext=file.name.split(".").pop();
+  var path=folder+"/"+state.user.id+"-"+Date.now()+"."+ext;
+  var res=await sb.storage.from("portfolio").upload(path,file,{cacheControl:"3600",upsert:true});
+  if(res.error){toast(res.error.message,true);return null}
+  var pub=sb.storage.from("portfolio").getPublicUrl(path);
+  return pub.data.publicUrl;
+}
+function setupProfilePhoto(){
+  var input=$("aboutPhoto"),preview=$("aboutPhotoPreview");
+  input.onchange=function(){
+    var f=input.files&&input.files[0];if(!f)return;
+    if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
+    compressImage(f,async function(data){var blob=await fetch(data).then(function(r){return r.blob()});var url=await uploadToStorage(blob,"profile");if(!url)return;profilePhotoData=url;preview.src=url;preview.classList.remove("hidden");toast("Profile photo uploaded to bucket.")})
+  };
+}
+function field(label,cls,val){var l=document.createElement("label");l.textContent=label;var i=document.createElement("input");i.className=cls;i.value=val;l.appendChild(i);return l}
+function fieldArea(label,cls,val,rows){var l=document.createElement("label");l.textContent=label;var t=document.createElement("textarea");t.className=cls;t.rows=rows;t.value=val;l.appendChild(t);return l}
+function collectProjects(){var out=[];[].forEach.call(document.querySelectorAll("#projectRows .itemCard"),function(card){var title=card.querySelector(".pTitle").value.trim();var tag=card.querySelector(".pTag").value.trim();var desc=card.querySelector(".pDesc").value.trim();var points=card.querySelector(".pPoints").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);var link=card.querySelector(".pLink").value.trim();var code=card.querySelector(".pCode").value.trim();var image=card.dataset.image||"";if(title||desc||link)out.push({tag:tag,title:title,desc:desc,points:points,link:link,code:code,image:image})});return out}
+function addServiceRow(s){s=s||{};var box=$("serviceRows"),card=document.createElement("div");card.className="itemCard";
+  var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=s.title||"New service";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
+  card.appendChild(top);
+  card.appendChild(field("Title","sTitle",s.title||""));
+  card.appendChild(fieldArea("Description","sDesc",s.desc||"",2));
+  box.appendChild(card)}
+function collectServices(){var out=[];[].forEach.call(document.querySelectorAll("#serviceRows .itemCard"),function(card){var title=card.querySelector(".sTitle").value.trim(),desc=card.querySelector(".sDesc").value.trim();if(title||desc)out.push({title:title,desc:desc})});return out}
+function fillContact(){var d=state.content.contact;$("contactEmail").value=d.email||"";$("contactGithub").value=d.github||""}
+
+function fillSection(name){
+  if(name==="hero")fillHero();
+  else if(name==="about")fillAbout();
+  else if(name==="skills")fillSkills();
+  else if(name==="projects")fillProjects();
+  else if(name==="services")fillServices();
+  else if(name==="contact")fillContact();
+  else if(name==="blog")fillBlogList();
+}
+function fillForms(){SECTIONS.forEach(fillSection)}
+function collect(name){
+  if(name==="hero")return {status:$("heroStatus").value.trim(),heading:$("heroHeading").value.trim(),lead:$("heroLead").value.trim()};
+  if(name==="about")return {titleHighlight:$("aboutHi").value.trim(),titleRest:$("aboutRest").value.trim(),photo:profilePhotoData,p1:$("aboutP1").value.trim(),p2:$("aboutP2").value.trim(),p3:$("aboutP3").value.trim(),cta:$("aboutCta").value.trim(),story1:$("storyP1").value.trim(),story2:$("storyP2").value.trim(),story3:$("storyP3").value.trim(),journey:collectJourney()};
+  if(name==="skills")return {items:$("skillsText").value.split("\n").map(function(s){return s.trim()}).filter(Boolean)};
+  if(name==="projects")return {items:collectProjects()};
+  if(name==="services")return {items:collectServices()};
+  if(name==="contact")return {email:$("contactEmail").value.trim(),github:$("contactGithub").value.trim()};
+  if(name==="blog")return {items:collectBlogFromList()};
+  return null;
+}
+async function saveSection(name,btn){
+  if(!state.ready){toast("Content is still loading. Try again in a moment.",true);return}
+  var data=collect(name);if(!data)return;
+  if(btn)btn.disabled=true;
+  setStatus(name,"Saving…",false);
+  var res=await sb.from("site_content").upsert({section:name,content:JSON.stringify(data),updated_at:new Date().toISOString()});
+  if(btn)btn.disabled=false;
+  if(res.error){setStatus(name,res.error.message,true);toast("Could not save: "+res.error.message,true);return}
+  state.content[name]=data;state.updated[name]=new Date().toISOString();
+  setStatus(name,"Saved",false);
+  if(name==="about")setStatus("education","Saved",false);
+  toast(SECTION_LABELS[name]+" saved");
+  updateDashboard();
+}
+function resetSection(name){
+  if(!state.ready){toast("Content is still loading. Try again in a moment.",true);return}
+  if(!confirm("Reset "+SECTION_LABELS[name]+" to the default content?"))return;
+  state.content[name]=clone(DEFAULTS[name]);
+  fillSection(name);
+  saveSection(name);
+}
+async function loadContent(){
+  state.ready=false;
+  var res=await sb.from("site_content").select("section,content,updated_at");
+  var tag=$("contentTag");
+  if(res.error){tag.textContent="Missing";tag.className="tagOff";state.content={};SECTIONS.forEach(function(s){state.content[s]=clone(DEFAULTS[s])});fillForms();updateDashboard();state.ready=true;return}
+  tag.textContent="Ready";tag.className="tagOk";
+  state.content={};state.updated={};
+  (res.data||[]).forEach(function(row){if(!row||!row.section||!row.content)return;try{state.content[row.section]=merge(row.section,JSON.parse(row.content));state.updated[row.section]=row.updated_at}catch(e){}});
+  SECTIONS.forEach(function(s){if(!state.content[s])state.content[s]=clone(DEFAULTS[s])});
+  fillForms();updateDashboard();state.ready=true;
+}
+function updateDashboard(){
+  $("dashEmail").textContent=state.user?state.user.email:"–";
+  var saved=SECTIONS.filter(function(s){return !!state.updated[s]});
+  $("dashSections").textContent=saved.length+" / "+SECTIONS.length;
+  var latest=null;Object.keys(state.updated).forEach(function(k){var d=new Date(state.updated[k]);if(!latest||d>latest)latest=d});
+  $("dashUpdated").textContent=latest?latest.toLocaleString():"–";
+  $("dashEnq").textContent=state.enquiries.length;
+  var list=$("dashSectionsList");list.textContent="";
+  SECTIONS.forEach(function(s){var row=document.createElement("div");row.className="secRow";var n=document.createElement("span");n.textContent=SECTION_LABELS[s];var tag=document.createElement("span");var isSaved=!!state.updated[s];tag.className=isSaved?"tagOk":"tagOff";tag.textContent=isSaved?"Saved":"Default";row.appendChild(n);row.appendChild(tag);list.appendChild(row)});
+  var conn=$("connTag");conn.textContent="Connected";conn.className="tagOk";
+  $("enqTag").textContent=state.enqError?"Missing":"Ready";$("enqTag").className=state.enqError?"tagOff":"tagOk";
+}
+
+async function loadEnquiries(){
+  var res=await sb.from("enquiries").select("*").order("created_at",{ascending:false});
+  state.enqError=res.error?res.error.message:"";
+  state.enquiries=res.data||[];
+  if(res.error){$("enqStatus").textContent="Enquiries table not ready. Run supabase-rls.sql in Supabase.";$("enqStatus").className="status err"}
+  else{$("enqStatus").textContent="";$("enqStatus").className="status"}
+  var sel=$("serviceFilter"),current=sel.value;
+  sel.textContent="";var all=document.createElement("option");all.value="";all.textContent="All services";sel.appendChild(all);
+  var services=[];state.enquiries.forEach(function(e){if(e.service&&services.indexOf(e.service)<0)services.push(e.service)});
+  services.sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;sel.appendChild(o)});
+  if(services.indexOf(current)>=0)sel.value=current;
+  renderEnquiries();updateDashboard();
+}
+function renderEnquiries(){
+  var q=($("search").value||"").toLowerCase(),svc=$("serviceFilter").value;
+  var filtered=state.enquiries.filter(function(e){
+    if(svc&&e.service!==svc)return false;
+    var hay=[e.name,e.email,e.service,e.message].join(" ").toLowerCase();
+    return !q||hay.indexOf(q)>=0;
+  });
+  var tbl=$("tbl"),tb=tbl.querySelector("tbody"),empty=$("empty");
+  tb.textContent="";
+  $("enqCount").textContent=filtered.length;
+  if(!filtered.length){tbl.classList.add("hidden");empty.textContent=state.enqError?"No enquiry table yet.":"No enquiries.";return}
+  tbl.classList.remove("hidden");empty.textContent="";
+  filtered.forEach(function(e){
+    var tr=document.createElement("tr");
+    [e.name,e.email,e.service].forEach(function(v){var td=document.createElement("td");td.textContent=v||"";tr.appendChild(td)});
+    var msg=document.createElement("td");msg.className="msgCell";msg.textContent=e.message||"";tr.appendChild(msg);
+    var dt=document.createElement("td");dt.textContent=e.created_at?new Date(e.created_at).toLocaleString():"";tr.appendChild(dt);
+    var act=document.createElement("td");
+    var ed=document.createElement("button");ed.className="tiny";ed.textContent="Edit";ed.onclick=function(){openEdit(e)};
+    var del=document.createElement("button");del.className="danger tiny";del.textContent="Delete";del.style.marginLeft="6px";del.onclick=function(){deleteEnquiry(e)};
+    act.appendChild(ed);act.appendChild(del);tr.appendChild(act);
+    tb.appendChild(tr);
+  });
+}
+function openEdit(e){editing=e;$("eName").value=e.name||"";$("eEmail").value=e.email||"";$("eService").value=e.service||"";$("eMessage").value=e.message||"";show("editModal")}
+async function deleteEnquiry(e){
+  if(!confirm("Delete this enquiry from "+(e.name||"this person")+"?"))return;
+  var res=await sb.from("enquiries").delete().eq("id",e.id);
+  if(res.error){toast(res.error.message,true);return}
+  state.enquiries=state.enquiries.filter(function(x){return x.id!==e.id});
+  renderEnquiries();updateDashboard();toast("Enquiry deleted");
+}
+async function saveEnquiry(){
+  if(!editing)return;
+  var res=await sb.from("enquiries").update({name:$("eName").value.trim(),email:$("eEmail").value.trim(),service:$("eService").value.trim(),message:$("eMessage").value.trim()}).eq("id",editing.id);
+  if(res.error){toast(res.error.message,true);return}
+  hide("editModal");loadEnquiries();toast("Enquiry updated");
+}
+function exportCsv(){
+  var rows=state.enquiries;if(!rows.length){toast("No enquiries to export",true);return}
+  var head=["Name","Email","Service","Message","Date"],lines=[head.map(escapeCsv).join(",")];
+  rows.forEach(function(e){lines.push([e.name,e.email,e.service,e.message,e.created_at?new Date(e.created_at).toLocaleString():""].map(escapeCsv).join(","))});
+  var blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="enquiries.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+// Blog Editor with Quill
+
+function initQuill(){
+  if(typeof Quill==="undefined"){setTimeout(initQuill,100);return}
+  quill=new Quill("#editor",{
+    theme:"snow",
+    modules:{
+      toolbar:{
+        container:[
+          [{header:[1,2,3,false]}],
+          ["bold","italic","underline","strike"],
+          [{list:"ordered"},{list:"bullet"}],
+          ["blockquote","code-block"],
+          ["link","image"],
+          [{align:[]}],
+          ["clean"]
+        ],
+        handlers:{image:imageHandler}
+      }
+    },
+    placeholder:"Start writing your blog post..."
+  });
+  quill.on("text-change",function(){
+    updatePreview();
+    updateCharCounters();
+    if(autoSaveEnabled)scheduleAutoSave();
+  });
+  quill.on("selection-change",function(){
+    updatePreview();
+    updateCharCounters();
+  });
+}
+
+function imageHandler(){
+  var range=quill.getSelection();
+  if(!range)return;
+  var input=document.createElement("input");
+  input.setAttribute("type","file");
+  input.setAttribute("accept","image/*");
+  input.onchange=function(){
+    var file=input.files&&input.files[0];if(!file)return;
+    if(!/^image\//.test(file.type)){toast("Choose an image file",true);return}
+    compressImage(file,async function(data){
+      var blob=await fetch(data).then(function(r){return r.blob()});
+      var url=await uploadToStorage(blob,"blog");
+      if(!url)return;
+      quill.insertEmbed(range.index,"image",url);
+      toast("Image uploaded",false);
+    })
+  };
+  input.click();
+}
+
+function updatePreview(){
+  if(!quill||!previewMode)return;
+  var html=quill.root.innerHTML;
+  $("previewContent").innerHTML=html||"<p class='muted small'>Start writing to see preview...</p>";
+}
+
+function updateCharCounters(){
+  var excerpt=$("postExcerpt").value;var et=$("excerptCounter");et.textContent=excerpt.length+"/300";et.className="char-counter"+(excerpt.length>250?" warning":"")+(excerpt.length>300?" over":"");
+  var seoTitle=$("postSeoTitle").value;var st=$("seoTitleCounter");st.textContent=seoTitle.length+"/60";st.className="char-counter"+(seoTitle.length>50?" warning":"")+(seoTitle.length>60?" over":"");
+  var seoDesc=$("postSeoDesc").value;var sd=$("seoDescCounter");sd.textContent=seoDesc.length+"/155";sd.className="char-counter"+(seoDesc.length>140?" warning":"")+(seoDesc.length>155?" over":"");
+}
+
+function scheduleAutoSave(){
+  if(autoSaveTimer)clearTimeout(autoSaveTimer);
+  autoSaveTimer=setTimeout(function(){autoSaveDraft()},2000);
+}
+
+function autoSaveDraft(){
+  if(!editingPostId||!autoSaveEnabled)return;
+  var data=collectPostData(true);
+  if(!data)return;
+  savePostDraft(data);
+}
+
+async function savePostDraft(data){
+  try{
+    var posts=state.content.blog.items||[];
+    var idx=posts.findIndex(function(p){return p.id===editingPostId||p.slug===data.slug});
+    if(idx>=0){posts[idx]={...posts[idx],...data};}
+    else{data.id=editingPostId||"temp-"+Date.now();posts.push(data);}
+    var res=await sb.from("site_content").upsert({section:"blog",content:JSON.stringify({items:posts}),updated_at:new Date().toISOString()});
+    if(!res.error){
+      state.content.blog={items:posts};state.updated.blog=new Date().toISOString();
+      $("lastSaved").textContent="Last saved: "+new Date().toLocaleTimeString();
+      fillBlogList();
+    }
+  }catch(e){console.error("Auto-save failed",e)}
+}
+
+function collectPostData(isDraft){
+  var title=$("postTitle").value.trim();
+  var slug=$("postSlug").value.trim()||slugify(title);
+  var categories=$("postCategories").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
+  var date=$("postDate").value||new Date().toISOString().split("T")[0];
+  var published=$("postPublished").checked;
+  var excerpt=$("postExcerpt").value.trim();
+  var content=quill?quill.root.innerHTML:"";
+  var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden")?$("postImagePreview").src:"";
+  var tags=($("postTagsHidden")||{}).value?($("postTagsHidden").value.split(",").map(function(s){return s.trim()}).filter(Boolean)):[];
+  var seoTitle=$("postSeoTitle").value.trim();
+  var seoDesc=$("postSeoDesc").value.trim();
+  if(!title&&!isDraft){toast("Title is required",true);return null}
+  if(!slug&&!isDraft){toast("Slug is required",true);return null}
+  return {id:editingPostId||"temp-"+Date.now(),title:title,slug:slug,categories:categories,date:date,published:published,excerpt:excerpt,content:content,image:image,tags:tags,seoTitle:seoTitle,seoDescription:seoDesc,updated_at:new Date().toISOString()};
+}
+
+function fillBlogList(){
+  var posts=state.content.blog.items||[];
+  var search=($("blogSearch").value||"").toLowerCase();
+  var statusFilter=$("blogStatusFilter").value;
+  var filtered=posts.filter(function(p){
+    if(statusFilter==="published"&&!p.published)return false;
+    if(statusFilter==="draft"&&p.published)return false;
+    if(search){
+      var hay=(p.title||"")+(p.slug||"")+(p.categories||[]).join(" ")+(p.excerpt||"");
+      if(hay.toLowerCase().indexOf(search)<0)return false;
+    }
+    return true;
+  });
+  var list=$("blogPostsList"),empty=$("blogEmpty");
+  list.innerHTML="";
+  if(filtered.length===0){hide(list);show(empty);return}
+  show(list);hide(empty);
+  filtered.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+  filtered.forEach(function(p){
+    var row=document.createElement("div");row.className="blog-post-row";row.dataset.id=p.id||p.slug;
+    var titleCell=document.createElement("div");titleCell.className="post-title-cell";titleCell.textContent=p.title||"Untitled";
+    var metaCell=document.createElement("div");metaCell.className="post-meta-cell";
+    if(p.date)metaCell.appendChild(createMeta("📅",fmtDate(p.date)));
+    if(p.categories&&p.categories.length)metaCell.appendChild(createMeta("🏷",p.categories.join(", ")));
+    var statusBadge=document.createElement("span");statusBadge.className="status-badge "+(p.published?"status-published":"status-draft");statusBadge.textContent=p.published?"Published":"Draft";metaCell.appendChild(statusBadge);
+    var actions=document.createElement("div");actions.className="post-actions";
+    var editBtn=document.createElement("button");editBtn.className="tiny";editBtn.textContent="Edit";editBtn.onclick=function(){openPostEditor(p)};
+    var dupBtn=document.createElement("button");dupBtn.className="tiny";dupBtn.textContent="Duplicate";dupBtn.onclick=function(){duplicatePost(p)};
+    var delBtn=document.createElement("button");delBtn.className="danger tiny";delBtn.textContent="Delete";delBtn.onclick=function(){confirmDeletePost(p)};
+    actions.appendChild(editBtn);actions.appendChild(dupBtn);actions.appendChild(delBtn);
+    row.appendChild(titleCell);row.appendChild(metaCell);row.appendChild(actions);list.appendChild(row);
+  });
+}
+
+function createMeta(icon,text){
+  var span=document.createElement("span");span.innerHTML=icon+" "+text;return span;
+}
+
+function openPostEditor(post){
+  editingPostId=post.id||post.slug;
+  show($("blogEditorCard"));hide($("blogListCard"));
+  $("editorTitle").textContent=post.id?"Edit post":"New post";
+  resetEditor();
+  
+  $("postTitle").value=post.title||"";
+  $("postSlug").value=post.slug||"";
+  $("postCategories").value=Array.isArray(post.categories)?post.categories.join(", "):"";
+  $("postDate").value=post.date||new Date().toISOString().split("T")[0];
+  $("postPublished").checked=post.published!==false;
+  $("postExcerpt").value=post.excerpt||"";
+  $("postSeoTitle").value=post.seoTitle||"";
+  $("postSeoDesc").value=post.seoDescription||"";
+  
+  var preview=$("postImagePreview");
+  if(post.image){preview.src=post.image;preview.classList.remove("hidden")}else{preview.classList.add("hidden");preview.removeAttribute("src")}
+  
+  if(quill){quill.root.innerHTML=post.content||"";updatePreview();}
+  
+  updateCharCounters();
+  updateSlugStatus();
+}
+
+function resetEditor(){
+  $("postTitle").value="";
+  $("postSlug").value="";
+  $("postCategories").value="";
+  $("postDate").value=new Date().toISOString().split("T")[0];
+  $("postPublished").checked=false;
+  $("postExcerpt").value="";
+  $("postSeoTitle").value="";
+  $("postSeoDesc").value="";
+  $("postImagePreview").classList.add("hidden");$("postImagePreview").removeAttribute("src");
+  $("postImageUrl").value="";$("postImageFile").value="";
+  if(quill){quill.root.innerHTML="";}
+  editingPostId=null;
+  updateCharCounters();
+  hide($("previewPane"));previewMode=false;$("previewToggle").textContent="Preview";
+  $("aiTitleStatus").textContent="";$("aiTagsStatus").textContent="";
+  $("slugStatus").textContent="";
+}
+
+function cancelEditor(){
+  hide($("blogEditorCard"));show($("blogListCard"));
+  resetEditor();
+}
+
+async function savePost(){
+  var data=collectPostData(false);
+  if(!data)return;
+  
+  var btn=$("savePostBtn");btn.disabled=true;
+  $("editorStatus").textContent="Saving…";$("editorStatus").className="status";
+  
+  try{
+    var posts=state.content.blog.items||[];
+    var idx=posts.findIndex(function(p){return p.id===editingPostId||p.slug===data.slug});
+    if(idx>=0){
+      data.id=posts[idx].id||data.id;
+      posts[idx]=data;
+    }else{
+      data.id=data.id||"temp-"+Date.now();
+      posts.push(data);
+    }
+    
+    var res=await sb.from("site_content").upsert({section:"blog",content:JSON.stringify({items:posts}),updated_at:new Date().toISOString()});
+    if(res.error)throw res.error;
+    
+    state.content.blog={items:posts};state.updated.blog=new Date().toISOString();
+    fillBlogList();
+    cancelEditor();
+    toast("Post saved",false);
+    updateDashboard();
+  }catch(e){
+    $("editorStatus").textContent=e.message||"Failed to save";$("editorStatus").className="status err";
+    toast("Could not save: "+e.message,true);
+  }finally{btn.disabled=false}
+}
+
+function duplicatePost(post){
+  var newPost=clone(post);
+  newPost.id="temp-"+Date.now();
+  newPost.slug=slugify((post.title||"")+"-copy");
+  newPost.title=(post.title||"")+" (Copy)";
+  newPost.published=false;
+  newPost.date=new Date().toISOString().split("T")[0];
+  newPost.updated_at=new Date().toISOString();
+  openPostEditor(newPost);
+}
+
+function confirmDeletePost(post){
+  showConfirm("Delete post","Delete '"+(post.title||"this post")+"'? This cannot be undone.",function(){deletePost(post)});
+}
+
+async function deletePost(post){
+  var posts=state.content.blog.items||[];
+  state.content.blog.items=posts.filter(function(p){return p.id!==post.id&&p.slug!==post.slug});
+  try{
+    var res=await sb.from("site_content").upsert({section:"blog",content:JSON.stringify({items:state.content.blog.items}),updated_at:new Date().toISOString()});
+    if(res.error)throw res.error;
+    state.updated.blog=new Date().toISOString();
+    fillBlogList();
+    toast("Post deleted",false);
+    updateDashboard();
+  }catch(e){toast("Could not delete: "+e.message,true)}
+}
+
+function showConfirm(title,message,onConfirm){
+  $("confirmTitle").textContent=title;
+  $("confirmMessage").textContent=message;
+  show("confirmModal");
+  var ok=function(){hide("confirmModal");onConfirm();cleanup()};
+  var cancel=function(){hide("confirmModal");cleanup()};
+  function cleanup(){
+    $("confirmOk").onclick=null;$("confirmCancel").onclick=null;
+  }
+  $("confirmOk").onclick=ok;$("confirmCancel").onclick=cancel;
+}
+
+function updateSlugStatus(){
+  var title=$("postTitle").value.trim();
+  var slug=$("postSlug").value.trim();
+  var status=$("slugStatus");
+  if(!title){status.textContent="";return}
+  var suggested=slugify(title);
+  if(!slug){status.textContent="Will auto-generate: "+suggested;status.style.color="var(--mute)";return}
+  if(slug!==suggested){status.textContent="Custom slug";status.style.color="var(--cyan)";return}
+  var posts=state.content.blog.items||[];
+  var exists=posts.some(function(p){return p.slug===slug&&(p.id!==editingPostId)});
+  if(exists){status.textContent="⚠ Slug already exists!";status.style.color="var(--bad)";}
+  else{status.textContent="✓ Available";status.style.color="var(--ok)";}
+}
+
+$("postTitle").addEventListener("input",function(){
+  var slug=$("postSlug");
+  if(!slug.value||slug.dataset.auto==="true"){
+    slug.value=slugify(this.value);
+    slug.dataset.auto="true";
+  }
+  updateSlugStatus();
+});
+$("postSlug").addEventListener("input",function(){
+  this.dataset.auto="false";
+  updateSlugStatus();
+});
+$("postExcerpt").addEventListener("input",updateCharCounters);
+$("postSeoTitle").addEventListener("input",updateCharCounters);
+$("postSeoDesc").addEventListener("input",updateCharCounters);
+$("blogSearch").addEventListener("input",fillBlogList);
+$("blogStatusFilter").addEventListener("change",fillBlogList);
+
+$("postImageUrl").addEventListener("input",function(){
+  var preview=$("postImagePreview");
+  if(this.value){preview.src=this.value;preview.classList.remove("hidden")}else{preview.classList.add("hidden");preview.removeAttribute("src")}
+});
+$("postImageFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
+  compressImage(f,async function(data){
+    var blob=await fetch(data).then(function(r){return r.blob()});
+    var url=await uploadToStorage(blob,"blog");
+    if(!url)return;
+    var preview=$("postImagePreview");preview.src=url;preview.classList.remove("hidden");
+    $("postImageUrl").value=url;
+    toast("Image uploaded to bucket");
+  })
+});
+
+$("addBlog").onclick=function(){editingPostId=null;resetEditor();show($("blogEditorCard"));hide($("blogListCard"));$("editorTitle").textContent="New post"};
+$("cancelEditBtn").onclick=cancelEditor;
+$("savePostBtn").onclick=savePost;
+
+$("autoSaveToggle").onclick=function(){
+  autoSaveEnabled=!autoSaveEnabled;
+  this.textContent="Auto-save: "+(autoSaveEnabled?"ON":"OFF");
+  this.style.background=autoSaveEnabled?"var(--panel)":"var(--panel2)";
+  if(autoSaveEnabled)scheduleAutoSave();else if(autoSaveTimer)clearTimeout(autoSaveTimer);
+};
+
+$("previewToggle").onclick=function(){
+  previewMode=!previewMode;
+  if(previewMode){show($("previewPane"));updatePreview();this.textContent="Hide preview"}else{hide($("previewPane"));this.textContent="Preview"}
+};
+$("closePreview").onclick=function(){previewMode=false;hide($("previewPane"));$("previewToggle").textContent="Preview"};
+
+// AI Features
+async function callAI(prompt,system){
+  if(!state.user){toast("Please sign in first",true);return null}
+  try{
+    var res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt,system:system})});
+    var data=await res.json();
+    if(!res.ok)throw new Error(data.error||"AI request failed");
+    return data.result;
+  }catch(e){toast("AI error: "+e.message,true);return null}
+}
+
+$("aiTitleBtn").onclick=async function(){
+  var title=$("postTitle").value.trim();
+  var content=quill?quill.getText():"";
+  var topic=title||content||"web development, AI, digital marketing";
+  this.disabled=true;$("aiTitleStatus").textContent="Generating…";
+  var result=await callAI("Generate 5 catchy blog post titles for a post about: "+topic+". Return only a JSON array of strings.","You are a creative blog title generator. Return only valid JSON array of 5 strings.");
+  this.disabled=false;$("aiTitleStatus").textContent="";
+  if(result){
+    try{
+      var titles=JSON.parse(result);
+      if(Array.isArray(titles))showAITitleModal(titles);
+    }catch(e){toast("Failed to parse AI response",true)}
+  }
+};
+
+function showAITitleModal(titles){
+  aiTitleSelected=null;
+  var wrap=$("aiTitleOptions");wrap.innerHTML="";
+  titles.forEach(function(t,i){
+    var btn=document.createElement("button");btn.type="button";btn.style.display="block";btn.style.width="100%";btn.style.textAlign="left";btn.style.padding="12px 16px";btn.style.marginBottom="8px";btn.style.border="1px solid var(--line)";btn.style.borderRadius="8px";btn.style.background="var(--panel2)";btn.style.color="var(--text)";btn.style.font="inherit";btn.style.cursor="pointer";btn.textContent=t;
+    btn.onmouseover=function(){btn.style.borderColor="var(--cyan)";btn.style.background="rgba(108,196,212,.1)"};
+    btn.onmouseout=function(){if(aiTitleSelected!==i){btn.style.borderColor="var(--line)";btn.style.background="var(--panel2)"}};
+    btn.onclick=function(){aiTitleSelected=i;wrap.querySelectorAll("button").forEach(function(b,idx){b.style.borderColor=idx===i?"var(--cyan)":"var(--line)";b.style.background=idx===i?"rgba(108,196,212,.15)":"var(--panel2)"})};
+    wrap.appendChild(btn);
+  });
+  show("aiTitleModal");
+}
+
+$("aiTitleClose").onclick=function(){hide("aiTitleModal")};
+$("aiTitleApply").onclick=function(){
+  if(aiTitleSelected!==null){
+    var btns=$("aiTitleOptions").querySelectorAll("button");
+    if(btns[aiTitleSelected]){$("postTitle").value=btns[aiTitleSelected].textContent;$("postTitle").dispatchEvent(new Event("input"))}
+  }
+  hide("aiTitleModal");
+};
+
+$("aiTagsBtn").onclick=async function(){
+  var title=$("postTitle").value.trim();
+  var content=quill?quill.getText():"";
+  var text=title+"\n"+content;
+  if(!text.trim()){toast("Add title or content first",true);return}
+  this.disabled=true;$("aiTagsStatus").textContent="Generating…";
+  var result=await callAI("Generate 6-8 relevant tags for this blog post. Return only a JSON array of strings. Content: "+text.slice(0,3000),"You are a tag generator. Return only valid JSON array of 6-8 strings.");
+  this.disabled=false;$("aiTagsStatus").textContent="";
+  if(result){
+    try{
+      var tags=JSON.parse(result);
+      if(Array.isArray(tags)){
+        var hidden=$("postTagsHidden")||(function(){var h=document.createElement("input");h.type="hidden";h.id="postTagsHidden";document.body.appendChild(h);return h})();
+        hidden.value=tags.join(",");
+        toast("Generated "+tags.length+" tags: "+tags.join(", "));
+      }
+    }catch(e){toast("Failed to parse AI response",true)}
+  }
+};
+
+$("aiExcerptBtn").onclick=async function(){
+  var content=quill?quill.getText():"";
+  if(!content.trim()){toast("Write some content first",true);return}
+  this.disabled=true;
+  var result=await callAI("Write a compelling excerpt (max 300 characters) for this blog post. Return only the excerpt text. Content: "+content.slice(0,4000),"You are an expert copywriter. Return only the excerpt text, no quotes.");
+  this.disabled=false;
+  if(result){$("postExcerpt").value=result.trim();updateCharCounters();toast("Excerpt generated")}
+};
+
+$("aiSeoTitleBtn").onclick=async function(){
+  var title=$("postTitle").value.trim();
+  if(!title){toast("Enter a title first",true);return}
+  this.disabled=true;
+  var result=await callAI("Write an SEO-optimized meta title (max 60 characters) for a blog post titled: "+title+". Return only the title text.","You are an SEO expert. Return only the meta title, max 60 chars.");
+  this.disabled=false;
+  if(result){$("postSeoTitle").value=result.trim();updateCharCounters();toast("SEO title generated")}
+};
+
+$("aiSeoDescBtn").onclick=async function(){
+  var excerpt=$("postExcerpt").value.trim();
+  var title=$("postTitle").value.trim();
+  if(!excerpt&&!title){toast("Add title or excerpt first",true);return}
+  this.disabled=true;
+  var result=await callAI("Write an SEO-optimized meta description (max 155 characters) for a blog post titled: "+title+". Excerpt: "+excerpt+". Return only the description text.","You are an SEO expert. Return only the meta description, max 155 chars.");
+  this.disabled=false;
+  if(result){$("postSeoDesc").value=result.trim();updateCharCounters();toast("SEO description generated")}
+};
+
+function collectBlogFromList(){
+  return state.content.blog.items||[];
+}
+
+document.querySelectorAll(".tabBtn").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll(".tabBtn").forEach(function(b){b.classList.remove("active")});
+    btn.classList.add("active");
+    var tab=btn.dataset.tab;
+    document.querySelectorAll("[id^='tab-']").forEach(function(el){el.classList.add("hidden")});
+    $("tab-"+tab).classList.remove("hidden");
+    if(tab==="enquiries")loadEnquiries();
+    if(tab==="dashboard")updateDashboard();
+    if(tab==="blog"&&!quill){initQuill()}
+  };
+});
+document.querySelectorAll("[data-save]").forEach(function(btn){btn.onclick=function(){saveSection(btn.dataset.save,btn)}});
+document.querySelectorAll("[data-reset]").forEach(function(btn){btn.onclick=function(){resetSection(btn.dataset.reset)}});
+$("addJourney").onclick=function(){addJourneyRow("","")};
+setupProfilePhoto();
+$("addProject").onclick=function(){addProjectRow({})};
+$("addService").onclick=function(){addServiceRow({})};
+$("search").oninput=renderEnquiries;
+$("serviceFilter").onchange=renderEnquiries;
+$("refreshBtn").onclick=function(){loadContent();loadEnquiries();toast("Refreshed")};
+$("dashRefresh").onclick=function(){loadContent();loadEnquiries();toast("Refreshed")};
+$("publishAll").onclick=async function(){
+  if(!confirm("Save all content sections to Supabase?"))return;
+  this.disabled=true;
+  for(var i=0;i<SECTIONS.length;i++)await saveSection(SECTIONS[i]);
+  this.disabled=false;
+  toast("All sections published");
+};
+$("exportBtn").onclick=exportCsv;
+$("saveEdit").onclick=saveEnquiry;
+$("cancelEdit").onclick=function(){hide("editModal")};
+$("logoutBtn").onclick=async function(){await sb.auth.signOut();toast("Signed out")};
+
+function handleSession(session){
+  state.user=session?session.user:null;
+  if(session){
+    hide("loginScreen");show("app");
+    $("authInfo").textContent=session.user.email||"";
+    if(state.userId!==session.user.id){state.userId=session.user.id;loadContent();loadEnquiries()}
+  }else{
+    state.userId=null;state.ready=false;show("loginScreen");hide("app");
+  }
+}
+$("loginForm").onsubmit=async function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  var btn=$("authBtn"),st=$("loginStatus"),isUp=$("authMode").textContent==="Create account";
+  if(!btn||!st){st&&(st.textContent="Form error: elements missing");return false}
+  btn.disabled=true;st.textContent=isUp?"Creating account…":"Signing in…";st.className="status";
+  if(!window.sb){st.textContent="Supabase client not loaded. Refresh the page.";st.className="status err";btn.disabled=false;return false}
+  try{
+    var res=isUp?await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  }catch(err){
+    st.textContent=err&&err.message?err.message:"Auth error. Check console.";st.className="status err";btn.disabled=false;return false
+  }
+  btn.disabled=false;
+  if(res.error){st.textContent=res.error.message;st.className="status err";return false}
+  st.textContent=isUp?"Account created. Please sign in.":"Signed in";st.className="status ok";
+  if(isUp){$("authMode").textContent="Sign in";$("authBtn").textContent="Sign in";$("toggleAuth").textContent="Create account";}
+  return false
+};
+$("toggleAuth").onclick=function(){
+  var isUp=$("authMode").textContent==="Sign in";
+  $("authMode").textContent=isUp?"Create account":"Sign in";
+  $("authBtn").textContent=isUp?"Create account":"Sign in";
+  $("toggleAuth").textContent=isUp?"Already have an account? Sign in":"Create account";
+};
+$("logoutBtn").onclick=async function(){await sb.auth.signOut();toast("Signed out")};
+sb.auth.getSession().then(function(res){handleSession(res.data?res.data.session:null)});
+sb.auth.onAuthStateChange(function(_event,session){handleSession(session)});
+</script>
+</body>
+</html>

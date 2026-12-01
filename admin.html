@@ -1,15 +1,4 @@
-mujhe link <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=
-  
-  , initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  
-</body>
-</html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -439,6 +428,20 @@ tr:nth-child(even) td{background:var(--panel2)}
   </div>
 </div>
 
+<div id="editModal" class="modal hidden">
+  <div class="card">
+    <h3 style="margin:0 0 14px">Edit enquiry</h3>
+    <label>Name<input id="eName" type="text"></label>
+    <label>Email<input id="eEmail" type="email"></label>
+    <label>Service<input id="eService" type="text"></label>
+    <label>Message<textarea id="eMessage" rows="5"></textarea></label>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button id="cancelEdit" type="button">Cancel</button>
+      <button class="main" id="saveEdit" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -448,7 +451,7 @@ window.SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",window.SUPABASE_A
 var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
 window.sb=sb;
 </script>
-
+<script>
 var DEFAULTS={
   hero:{status:"Available for freelance projects & collaborations",heading:"Growing ideas with AI and digital marketing",lead:"I'm Sania Kundu from Kaithal, Haryana. I use AI tools to create marketing content, websites and games."},
   about:{titleHighlight:"Web developer & AI digital marketer",titleRest:"from Kaithal, Haryana",photo:"",
@@ -479,8 +482,8 @@ var aiTitleSelected=null;
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function $(id){return document.getElementById(id)}
-function show(id){$(id).classList.remove("hidden")}
-function hide(id){$(id).classList.add("hidden")}
+function show(id){var el=typeof id==="string"?$(id):id;if(el)el.classList.remove("hidden")}
+function hide(id){var el=typeof id==="string"?$(id):id;if(el)el.classList.add("hidden")}
 function toast(msg,isErr){var t=$("toast");t.textContent=msg;t.className="toast"+(isErr?" err":"");t.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.add("hidden")},3200)}
 function fmtDate(v){if(!v)return "–";var d=new Date(v);return isNaN(d)?"–":d.toLocaleString()}
 var STATUS_IDS={hero:"hero",about:"about",skills:"tools",projects:"projects",services:"services",contact:"contact"};
@@ -499,6 +502,7 @@ function addJourneyRow(year,text){var box=$("journeyRows"),row=document.createEl
   row.appendChild(y);row.appendChild(t);row.appendChild(b);box.appendChild(row)}
 function collectJourney(){var out=[];[].forEach.call(document.querySelectorAll("#journeyRows .repeatRow"),function(row){var y=row.querySelector(".jYear").value.trim(),t=row.querySelector(".jText").value.trim();if(y||t)out.push({year:y,text:t})});return out}
 function fillSkills(){var items=state.content.skills.items;$("skillsText").value=Array.isArray(items)?items.join("\n"):""}
+function fillServices(){var box=$("serviceRows"),items=state.content.services.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addServiceRow)}
 function fillProjects(){var box=$("projectRows"),items=state.content.projects.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addProjectRow)}
 function addProjectRow(p){p=p||{};var box=$("projectRows"),card=document.createElement("div");card.className="itemCard";card.dataset.image=p.image||"";
   var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=p.title||"New project";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
@@ -1023,12 +1027,12 @@ $("autoSaveToggle").onclick=function(){
   this.textContent="Auto-save: "+(autoSaveEnabled?"ON":"OFF");
   this.style.background=autoSaveEnabled?"var(--panel)":"var(--panel2)";
   if(autoSaveEnabled)scheduleAutoSave();else if(autoSaveTimer)clearTimeout(autoSaveTimer);
-});
+};
 
 $("previewToggle").onclick=function(){
   previewMode=!previewMode;
   if(previewMode){show($("previewPane"));updatePreview();this.textContent="Hide preview"}else{hide($("previewPane"));this.textContent="Preview"}
-});
+};
 $("closePreview").onclick=function(){previewMode=false;hide($("previewPane"));$("previewToggle").textContent="Preview"};
 
 // AI Features
