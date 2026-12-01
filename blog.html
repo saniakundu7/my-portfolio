@@ -100,6 +100,15 @@ h2{font-size:clamp(38px,7.5vw,66px);line-height:1.1}h2 span{color:var(--cyan)}
 .skeleton-line.med{width:80%}
 .blog-empty{text-align:center;padding:60px 20px;color:var(--mute)}
 .blog-empty svg{width:80px;height:80px;margin-bottom:16px;opacity:.5}
+
+/* Blog card tags */
+.blog-card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.blog-card-tag{font-size:11px;font-weight:600;color:var(--cyan);padding:3px 10px;border:1px solid rgba(108,196,212,.4);border-radius:99px}
+
+/* Load more button */
+.load-more{display:block;margin:24px auto 0;padding:12px 32px;border:1px solid var(--cyan);border-radius:99px;background:transparent;color:var(--cyan);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.load-more:hover{background:var(--cyan);color:#0b1a1f}
+.load-more.hidden{display:none}
 @media(max-width:760px){
   .blog-featured{grid-template-columns:1fr;gap:20px;padding:20px}
   .blog-toolbar{flex-direction:column;align-items:stretch}
@@ -146,7 +155,7 @@ pre.ql-syntax{border:1px solid var(--line);border-radius:12px}
 
 <div class="blog-grid" id="blogGrid" role="list" aria-label="Blog posts"></div>
 
-<div class="pagination" id="pagination" aria-label="Pagination"></div>
+<button id="loadMoreBtn" class="load-more hidden">Load more</button>
 
 <div class="blog-empty hidden" id="blogEmpty">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
@@ -164,7 +173,7 @@ var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="s
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 var POSTS_PER_PAGE=6;
-var state={posts:[],filteredPosts:[],categories:[],currentCategory:"",searchQuery:"",currentPage:1};
+var state={posts:[],filteredPosts:[],categories:[],currentCategory:"",searchQuery:"",loadedCount:POSTS_PER_PAGE};
 
 function $(id){return document.getElementById(id)}
 function show(el){el.classList.remove("hidden")}
@@ -179,7 +188,7 @@ async function loadPosts(){
   if(res.error||!res.data||!res.data.content){return []}
   try{
     var data=JSON.parse(res.data.content);
-    return Array.isArray(data.items)?data.items.filter(function(p){return p&&p.title}):[];
+    return Array.isArray(data.items)?data.items.filter(function(p){return p&&p.title&&p.published===true}):[];
   }catch(e){return []}
 }
 
@@ -228,8 +237,8 @@ function applyFilters(){
     return true;
   });
   state.filteredPosts.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+  state.loadedCount=POSTS_PER_PAGE;
   renderPosts();
-  renderPagination();
 }
 
 function renderPosts(){
@@ -238,22 +247,32 @@ function renderPosts(){
   featured.innerHTML="";
   hide(featured);
   hide(empty);
+  var loadMoreBtn=$("loadMoreBtn");
 
-  var start=(state.currentPage-1)*POSTS_PER_PAGE;
-  var pagePosts=state.filteredPosts.slice(start,start+POSTS_PER_PAGE);
+  var pagePosts=state.filteredPosts.slice(0,state.loadedCount);
 
   if(pagePosts.length===0){
     show(empty);
+    hide(loadMoreBtn);
     return;
   }
 
-  var first=pagePosts[0];
-  if(state.currentPage===1&&state.filteredPosts.length>1){
+  var gridPosts=pagePosts.slice();
+  var first=gridPosts[0];
+  if(state.loadedCount===POSTS_PER_PAGE && state.filteredPosts.length>1){
     renderFeatured(first);
-    pagePosts=pagePosts.slice(1);
+    gridPosts=gridPosts.slice(1);
+  }else{
+    hide(featured);
   }
 
-  pagePosts.forEach(function(p){grid.appendChild(createCard(p))});
+  gridPosts.forEach(function(p){grid.appendChild(createCard(p))});
+
+  if(state.loadedCount<state.filteredPosts.length){
+    show(loadMoreBtn);
+  }else{
+    hide(loadMoreBtn);
+  }
 }
 
 function renderFeatured(p){
@@ -283,40 +302,22 @@ function createCard(p){
   var rt=document.createElement("span");rt.textContent=readingTime(p.content);meta.appendChild(rt);
   body.appendChild(meta);
   if(p.excerpt){var ex=document.createElement("p");ex.className="blog-card-excerpt";ex.textContent=p.excerpt;body.appendChild(ex)}
+  if(Array.isArray(p.tags)&&p.tags.length){
+    var tagWrap=document.createElement("div");tagWrap.className="blog-card-tags";
+    p.tags.forEach(function(t){
+      var sp=document.createElement("span");sp.className="blog-card-tag";sp.textContent=t;tagWrap.appendChild(sp);
+    });
+    body.appendChild(tagWrap);
+  }
   var lnk=document.createElement("a");lnk.href="blog-post.html?slug="+encodeURIComponent(p.slug);lnk.className="blog-card-link";lnk.textContent="Read post";body.appendChild(lnk);
   card.appendChild(imgDiv);card.appendChild(body);
   return card;
 }
 
-function renderPagination(){
-  var wrap=$("pagination");
-  wrap.innerHTML="";
-  var totalPages=Math.ceil(state.filteredPosts.length/POSTS_PER_PAGE);
-  if(totalPages<=1)return;
-  var maxVisible=5;
-  var start=Math.max(1,state.currentPage-Math.floor(maxVisible/2));
-  var end=Math.min(totalPages,start+maxVisible-1);
-  if(end-start+1<maxVisible){start=Math.max(1,end-maxVisible+1)}
-
-  if(state.currentPage>1){
-    var prev=document.createElement("button");prev.className="page-btn";prev.textContent="← Prev";prev.onclick=function(){goToPage(state.currentPage-1)};wrap.appendChild(prev);
-  }
-
-  for(var i=start;i<=end;i++){
-    var btn=document.createElement("button");btn.className="page-btn"+(i===state.currentPage?" active":"");btn.textContent=i;btn.onclick=function(p){return function(){goToPage(p)}}(i);wrap.appendChild(btn);
-  }
-
-  if(state.currentPage<totalPages){
-    var next=document.createElement("button");next.className="page-btn";next.textContent="Next →";next.onclick=function(){goToPage(state.currentPage+1)};wrap.appendChild(next);
-  }
-}
-
-function goToPage(page){
-  state.currentPage=page;
+$("loadMoreBtn").onclick=function(){
+  state.loadedCount+=POSTS_PER_PAGE;
   renderPosts();
-  renderPagination();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
+};
 
 function showSkeletons(){
   var grid=$("blogGrid"),featured=$("blogFeatured");
