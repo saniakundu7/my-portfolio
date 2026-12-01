@@ -21,6 +21,7 @@ mujhe link <html lang="en">
 <style>
 :root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;--bad:#ff8f8f}
 *{box-sizing:border-box}
+html{overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Outfit,system-ui,sans-serif;overflow:hidden}
 h1,h2,h3,.logo,.brand{font-family:"Exo 2",Outfit,sans-serif;margin:0}
 a{color:var(--cyan)}
@@ -58,7 +59,7 @@ button.tiny{padding:6px 12px;font-size:13px}
 .status{font-size:13px;color:var(--mute)}
 .status.err{color:var(--bad)}
 .status.ok{color:var(--ok)}
-.loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px;overflow:hidden}
 .login{width:min(420px,100%);margin:0;padding:30px}
 .login h2{color:var(--cyan);margin-bottom:6px}
 .login .logo{font-size:26px;margin-bottom:6px}
