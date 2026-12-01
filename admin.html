@@ -21,11 +21,11 @@ mujhe link <html lang="en">
 <style>
 :root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;--bad:#ff8f8f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Outfit,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Outfit,system-ui,sans-serif;overflow:hidden}
 h1,h2,h3,.logo,.brand{font-family:"Exo 2",Outfit,sans-serif;margin:0}
 a{color:var(--cyan)}
 .hidden{display:none!important}
-.wrap{display:flex;min-height:100vh}
+.wrap{display:flex;min-height:100vh;overflow:hidden}
 .sidebar{width:236px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .brand{font-weight:700;font-size:22px;margin-bottom:2px}
 .brand b{color:var(--cyan)}
@@ -38,7 +38,7 @@ a{color:var(--cyan)}
 .badge{min-width:22px;padding:1px 7px;border-radius:99px;background:rgba(108,196,212,.18);color:var(--cyan);font-size:12px;text-align:center}
 .tabs button.active .badge{background:rgba(11,26,31,.18);color:#0b1a1f}
 .sideFoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px}
-.main{flex:1;min-width:0;padding:28px;max-width:1080px}
+.main{flex:1;min-width:0;padding:28px;max-width:1080px;overflow-y:auto}
 .panel{animation:up .3s ease both}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pageHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -179,7 +179,7 @@ tr:nth-child(even) td{background:var(--panel2)}
 <body>
 
 <div id="loginScreen" class="loginScreen">
-  <form id="loginForm" class="card login">
+  <form id="loginForm" class="card login" novalidate>
     <div class="logo">Admin <b>·</b> Panel</div>
     <h2 id="authMode">Sign in</h2>
     <p class="muted small" style="margin:0 0 18px">Use your Supabase admin account to manage the portfolio.</p>
@@ -1175,6 +1175,7 @@ function handleSession(session){
 }
 $("loginForm").onsubmit=async function(e){
   e.preventDefault();
+  return false;
   var btn=$("authBtn"),st=$("loginStatus"),isUp=$("authMode").textContent==="Create account";
   if(!btn||!st){st&&(st.textContent="Form error: elements missing");return}
   btn.disabled=true;st.textContent=isUp?"Creating account…":"Signing in…";st.className="status";
