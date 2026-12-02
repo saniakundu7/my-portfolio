@@ -164,6 +164,12 @@ tr:nth-child(even) td{background:var(--panel2)}
 .ql-toolbar.ql-snow .ql-picker-item.ql-selected{background:var(--panel2);color:var(--cyan)}
 .ql-snow .ql-tooltip{background:#141a22;border:1px solid var(--line);color:var(--text)}
 .ql-snow .ql-tooltip input{background:#0b0f15;color:var(--text);border:1px solid var(--line)}
+.ql-container.ql-snow .ql-placeholder{color:var(--mute)}
+.ql-container.ql-snow .ql-editor{caret-color:var(--text)}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(108,196,212,.15);border:1px solid rgba(108,196,212,.4);color:var(--text);border-radius:99px;padding:2px 10px;font-size:13px}
+.tag-chip .rem{background:none;border:none;color:var(--mute);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.tag-chip .rem:hover{color:var(--text);background:rgba(255,255,255,.1);border-radius:4px}
 </style>
 </head>
 <body>
@@ -313,11 +319,7 @@ tr:nth-child(even) td{background:var(--panel2)}
       <div class="card hidden" id="blogEditorCard">
         <div class="pageHead">
           <div><h3 id="editorTitle">New post</h3></div>
-          <div class="row">
-            <button class="main" id="savePostBtn">Save post</button>
-            <button id="cancelEditBtn">Cancel</button>
-            <span class="status" id="editorStatus"></span>
-          </div>
+          <span class="status" id="editorStatus"></span>
         </div>
         
         <div class="grid2">
@@ -330,10 +332,11 @@ tr:nth-child(even) td{background:var(--panel2)}
         </div>
         
         <label>Categories (comma separated)<input id="postCategories" placeholder="Web Development, AI, Digital Marketing" aria-label="Categories"></label>
+        <label>Tags<input id="postTagsInput" type="text" placeholder="Type a tag, press Enter or comma" aria-label="Tags"></label>
+        <div id="postTagsChips" class="tag-chips"></div>
         
-        <div class="row" style="align-items:center;gap:12px;margin-bottom:14px">
+        <div class="row" style="align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
           <label style="margin:0;display:flex;align-items:center;gap:8px">Date<input id="postDate" type="date" style="width:auto;max-width:200px"></label>
-          <label style="margin:0;display:flex;align-items:center;gap:8px"><input id="postPublished" type="checkbox" style="width:auto">Published</label>
           <button type="button" class="ai-btn tiny" id="aiTagsBtn">✨ Generate tags with AI</button>
           <span class="muted small" id="aiTagsStatus"></span>
         </div>
@@ -366,9 +369,13 @@ tr:nth-child(even) td{background:var(--panel2)}
           </div>
         </div>
         
-        <div class="row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
-          <button type="button" class="main" id="autoSaveToggle" style="background:var(--panel);border-color:var(--line)">Auto-save: ON</button>
+        <div class="row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" id="saveDraftBtn">Save draft</button>
+          <button type="button" id="publishBtn">Publish</button>
+          <span class="muted small" id="postStatusBadge">Status: Draft</span>
+          <button type="button" class="tiny" id="autoSaveToggle" style="background:var(--panel);border-color:var(--line)">Auto-save: ON</button>
           <button type="button" class="tiny" id="previewToggle">Preview</button>
+          <button type="button" id="cancelEditBtn">Cancel</button>
           <span class="muted small" id="lastSaved">Last saved: never</span>
         </div>
         
@@ -479,6 +486,8 @@ var state={content:{},updated:{},enquiries:[],user:null,userId:null,enqError:"",
 var editing=null,profilePhotoData="";
 var quill=null,editingPostId=null,autoSaveEnabled=true,autoSaveTimer=null,previewMode=false;
 var aiTitleSelected=null;
+var postTags=[];
+var postPublished=false;
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function $(id){return document.getElementById(id)}
@@ -733,6 +742,29 @@ function initQuill(){
     updatePreview();
     updateCharCounters();
   });
+  quill.root.addEventListener("paste",function(e){
+    e.preventDefault();
+    var html=e.clipboardData.getData("text/html")||"";
+    var text=e.clipboardData.getData("text/plain")||"";
+    var index=(quill.getSelection()||{index:0}).index;
+    try{
+      if(!html){quill.clipboard.dangerouslyPasteText(index,text);return;}
+      quill.clipboard.dangerouslyPasteHTML(index,sanitizeHtml(html));
+    }catch(err){
+      quill.clipboard.dangerouslyPasteText(index,text);
+    }
+  });
+}
+function sanitizeHtml(html){
+  var div=document.createElement("div");div.innerHTML=html;
+  div.querySelectorAll("script,style").forEach(function(n){n.remove();});
+  var attrs=["onclick","ondblclick","onmousedown","onmouseup","onmouseover","onmousemove","onmouseout","onkeydown","onkeyup","onkeypress","onload","onerror","onmouseenter","onmouseleave","oncontextmenu","onchange","oninput","onsubmit"];
+  [].forEach.call(div.querySelectorAll("*"),function(el){
+    attrs.forEach(function(a){el.removeAttribute(a);});
+    var href=el.getAttribute("href");if(href&&/^\s*javascript:/i.test(href))el.removeAttribute("href");
+    var src=el.getAttribute("src");if(src&&/^\s*javascript:/i.test(src))el.removeAttribute("src");
+  });
+  return div.innerHTML;
 }
 
 function imageHandler(){
@@ -799,11 +831,11 @@ function collectPostData(isDraft){
   var slug=$("postSlug").value.trim()||slugify(title);
   var categories=$("postCategories").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
   var date=$("postDate").value||new Date().toISOString().split("T")[0];
-  var published=$("postPublished").checked;
+  var published=postPublished;
   var excerpt=$("postExcerpt").value.trim();
   var content=quill?quill.root.innerHTML:"";
   var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden")?$("postImagePreview").src:"";
-  var tags=($("postTagsHidden")||{}).value?($("postTagsHidden").value.split(",").map(function(s){return s.trim()}).filter(Boolean)):[];
+  var tags=postTags.slice();
   var seoTitle=$("postSeoTitle").value.trim();
   var seoDesc=$("postSeoDesc").value.trim();
   if(!title&&!isDraft){toast("Title is required",true);return null}
@@ -859,7 +891,11 @@ function openPostEditor(post){
   $("postSlug").value=post.slug||"";
   $("postCategories").value=Array.isArray(post.categories)?post.categories.join(", "):"";
   $("postDate").value=post.date||new Date().toISOString().split("T")[0];
-  $("postPublished").checked=post.published!==false;
+  postPublished=post.published!==false;
+  $("postStatusBadge").textContent="Status: "+(postPublished?"Published":"Draft");
+  $("publishBtn").textContent=postPublished?"Published":"Publish";
+  postTags=Array.isArray(post.tags)?post.tags.slice():[];
+  renderTags();
   $("postExcerpt").value=post.excerpt||"";
   $("postSeoTitle").value=post.seoTitle||"";
   $("postSeoDesc").value=post.seoDescription||"";
@@ -878,7 +914,11 @@ function resetEditor(){
   $("postSlug").value="";
   $("postCategories").value="";
   $("postDate").value=new Date().toISOString().split("T")[0];
-  $("postPublished").checked=false;
+  postPublished=false;
+  $("postStatusBadge").textContent="Status: Draft";
+  $("publishBtn").textContent="Publish";
+  postTags=[];
+  renderTags();
   $("postExcerpt").value="";
   $("postSeoTitle").value="";
   $("postSeoDesc").value="";
@@ -892,6 +932,22 @@ function resetEditor(){
   $("slugStatus").textContent="";
 }
 
+function renderTags(){
+  var box=$("postTagsChips");box.innerHTML="";
+  postTags.forEach(function(t,i){
+    var c=document.createElement("span");c.className="tag-chip";c.textContent=t;
+    var r=document.createElement("span");r.className="rem";r.textContent="\u00d7";r.title="Remove";
+    r.onclick=function(){postTags.splice(i,1);renderTags();};
+    c.appendChild(r);box.appendChild(c);
+  });
+}
+function addTagsFromInput(){
+  var val=$("postTagsInput").value;
+  var parts=val.split(/[,،]/).map(function(s){return s.trim()}).filter(Boolean);
+  parts.forEach(function(t){if(postTags.indexOf(t)<0)postTags.push(t);});
+  $("postTagsInput").value="";
+  renderTags();
+}
 function cancelEditor(){
   hide($("blogEditorCard"));show($("blogListCard"));
   resetEditor();
@@ -901,7 +957,7 @@ async function savePost(){
   var data=collectPostData(false);
   if(!data)return;
   
-  var btn=$("savePostBtn");btn.disabled=true;
+  var btn=$("saveDraftBtn");btn.disabled=true;
   $("editorStatus").textContent="Saving…";$("editorStatus").className="status";
   
   try{
@@ -998,6 +1054,8 @@ $("postSlug").addEventListener("input",function(){
 $("postExcerpt").addEventListener("input",updateCharCounters);
 $("postSeoTitle").addEventListener("input",updateCharCounters);
 $("postSeoDesc").addEventListener("input",updateCharCounters);
+$("postTagsInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addTagsFromInput();}});
+$("postTagsInput").addEventListener("blur",addTagsFromInput);
 $("blogSearch").addEventListener("input",fillBlogList);
 $("blogStatusFilter").addEventListener("change",fillBlogList);
 
@@ -1020,7 +1078,13 @@ $("postImageFile").addEventListener("change",function(){
 
 $("addBlog").onclick=function(){editingPostId=null;resetEditor();show($("blogEditorCard"));hide($("blogListCard"));$("editorTitle").textContent="New post"};
 $("cancelEditBtn").onclick=cancelEditor;
-$("savePostBtn").onclick=savePost;
+$("saveDraftBtn").onclick=savePost;
+$("publishBtn").onclick=function(){
+  postPublished=!postPublished;
+  $("postStatusBadge").textContent="Status: "+(postPublished?"Published":"Draft");
+  this.textContent=postPublished?"Published":"Publish";
+  savePost();
+};
 
 $("autoSaveToggle").onclick=function(){
   autoSaveEnabled=!autoSaveEnabled;
@@ -1095,9 +1159,9 @@ $("aiTagsBtn").onclick=async function(){
     try{
       var tags=JSON.parse(result);
       if(Array.isArray(tags)){
-        var hidden=$("postTagsHidden")||(function(){var h=document.createElement("input");h.type="hidden";h.id="postTagsHidden";document.body.appendChild(h);return h})();
-        hidden.value=tags.join(",");
-        toast("Generated "+tags.length+" tags: "+tags.join(", "));
+        tags.forEach(function(t){if(t&&postTags.indexOf(t)<0)postTags.push(t);});
+        renderTags();
+        toast("Generated "+tags.length+" tags");
       }
     }catch(e){toast("Failed to parse AI response",true)}
   }
