@@ -1268,7 +1268,7 @@ $("toggleAuth").onclick=function(){
   $("toggleAuth").textContent=isUp?"Already have an account? Sign in":"Create account";
 };
 $("logoutBtn").onclick=async function(){await sb.auth.signOut();toast("Signed out")};
-sb.auth.getSession().then(function(res){handleSession(res.data?res.data.session:null)});
+sb.auth.signOut();
 sb.auth.onAuthStateChange(function(_event,session){handleSession(session)});
 </script>
 </body>
