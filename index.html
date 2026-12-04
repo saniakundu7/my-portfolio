@@ -117,7 +117,7 @@ h2{font-size:clamp(30px,5.5vw,50px);line-height:1.1}h2 span{color:var(--cyan)}
 .proj p{color:#cdd6e2;margin:0 0 10px}
 .proj ul{margin:0 0 12px;padding-left:14px;color:var(--mute)}
 .proj .btn{padding:8px 18px;font-size:12px;display:inline-block}.proj .btn.main{box-shadow:0 0 5px rgba(108,196,212,.18)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:660px;margin-top:28px}.stats div{padding:18px 12px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.stats div:nth-child(even){border-bottom-color:var(--violet)}.stats b{display:block;font:700 36px/1.1 "Exo 2",sans-serif}.stats b i{color:var(--cyan);font-style:normal}.stats span{color:#cdd6e2;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.hs{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 8px 28px;align-items:flex-start;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab}.hs.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}.hs::-webkit-scrollbar{height:8px}.hs::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}.hs .proj{flex:0 0 64%;grid-template-columns:1fr 1fr;scroll-snap-align:start;margin-bottom:0}@media(max-width:760px){.hs .proj{flex-basis:82%}}.dh{text-align:center;color:var(--mute);font-size:11px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:660px;margin-top:28px}.stats div{padding:18px 12px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.stats div:nth-child(even){border-bottom-color:var(--violet)}.stats b{display:block;font:700 36px/1.1 "Exo 2",sans-serif}.stats b i{color:var(--cyan);font-style:normal}.stats span{color:#cdd6e2;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.hs{display:flex;flex-direction:column;gap:16px;overflow-x:visible;padding:0;align-items:stretch;scrollbar-width:none}.hs .proj{flex:none;grid-template-columns:1fr 1fr;width:100%}@media(max-width:760px){.hs .proj{grid-template-columns:1fr}}.dh{text-align:center;color:var(--mute);font-size:11px;margin:4px 0 0}
 .shot{position:relative;overflow:hidden;transition:transform .5s ease}.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}@keyframes sheen{60%,100%{transform:translateX(100%)}}
 .hs .proj{transition:border-color .35s ease,box-shadow .35s ease}.hs .proj:hover{border-color:rgba(108,196,212,.55);box-shadow:0 16px 34px rgba(0,0,0,.35)}.hs .proj:hover .shot{transform:scale(1.02)}
 .pill{animation:pillglow 3s ease-in-out infinite}@keyframes pillglow{50%{box-shadow:0 0 0 5px rgba(108,196,212,.12)}}
@@ -286,7 +286,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <a class="btn main" href="https://brain-buzz-1.ai.studio/" target="_blank" rel="noopener">View project</a> <a class="btn" href="https://github.com/saniakundu7/Brain-buzz" target="_blank" rel="noopener">View code</a></div>
 </div>
 </div>
-<p class="dh"><span>↔</span> Drag sideways with your mouse to see more projects</p>
 </div></section>
 
 <section id="services"><div class="wrap">
@@ -349,14 +348,6 @@ fm.addEventListener("submit",function(e){e.preventDefault();
   .then(function(r){if(!r.ok)throw new Error("Email notify failed");fm.reset();st.textContent="Thank you! Your enquiry has been sent. I will reply soon."})
   .catch(function(){st.textContent="Could not send. Please email saniakundu7@gmail.com directly."}).then(function(){btn.disabled=false});
 });
-(function(){var s=document.getElementById("hs"),down=false,sx=0,sl=0,mv=0;
-s.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"||e.button!==0)return;down=true;mv=0;sx=e.clientX;sl=s.scrollLeft;s.classList.add("drag")});
-window.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-sx;mv=Math.max(mv,Math.abs(dx));s.scrollLeft=sl-dx});
-window.addEventListener("pointerup",function(){if(!down)return;down=false;s.classList.remove("drag")});
-s.addEventListener("click",function(e){if(mv>5){e.preventDefault();e.stopPropagation();mv=0}},true);
-s.addEventListener("dragstart",function(e){e.preventDefault()});
-})();
-
 // Mobile nav toggle
 (function(){
  var btn=document.getElementById("navToggle"),list=document.getElementById("navList"),links=list.querySelectorAll("a");
