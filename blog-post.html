@@ -42,97 +42,97 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,700&family=Outfit:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#0c1016;--panel:#141a22;--panel2:#0f141c;--line:#232e3c;--cyan:#6cc4d4;--violet:#a08ad6;--text:#dde5ee;--mute:#95a2b3;--ok:#5fcf80;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:70px;scroll-behavior:smooth}
+html{scroll-padding-top:60px;scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 Outfit,system-ui,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.55 Outfit,system-ui,sans-serif;overflow-x:hidden}
 h1,h2,h3,.logo{font-family:"Exo 2",Outfit,system-ui,sans-serif;margin:0}
 a{color:var(--cyan);text-decoration:none;transition:color .2s}
 a:hover{color:var(--violet)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:10px 12px}
-nav{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;height:50px;padding:0 12px 0 16px;border:1px solid var(--line);border-radius:14px;background:rgba(16,21,28,.88);backdrop-filter:blur(12px)}
-.logo{font-weight:700;font-size:18px;white-space:nowrap}.logo b{color:var(--cyan)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 10px}
+nav{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;height:46px;padding:0 10px 0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(16,21,28,.88);backdrop-filter:blur(12px)}
+.logo{font-weight:700;font-size:16px;white-space:nowrap}.logo b{color:var(--cyan)}
 nav ul{display:flex;gap:1px;list-style:none;margin:0;padding:0;overflow-x:auto}
-nav li a{display:block;padding:6px 10px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+nav li a{display:block;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:500;color:var(--mute);white_space:nowrap}
 nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
-.section{padding:48px 0 64px}
-.blog-post-layout{display:grid;grid-template-columns:1fr 260px;gap:32px;align-items:start}
+.section{padding:42px 0 56px}
+.blog-post-layout{display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:start}
 .post-main{min-width:0}
-.post-header{margin-bottom:20px}
-.post-breadcrumb{font-size:12px;color:var(--mute);margin-bottom:14px}
+.post-header{margin-bottom:18px}
+.post-breadcrumb{font-size:11px;color:var(--mute);margin-bottom:12px}
 .post-breadcrumb a{color:var(--mute)}.post-breadcrumb a:hover{color:var(--cyan)}
-.post-breadcrumb span{color:var(--line);margin:0 6px}
-.post-categories{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.post-cat{font-size:11px;font-weight:600;color:var(--cyan);padding:3px 10px;border:1px solid rgba(108,196,212,.4);border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
-.post-title{font:700 clamp(28px,4.5vw,42px)/1.2 "Exo 2",sans-serif;color:#eef2f7;margin:0 0 10px}
-.post-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}
-.post-meta-item{display:flex;align-items:center;gap:5px}
-.post-meta-item svg{width:14px;height:14px;color:var(--cyan)}
-.post-hero-img{width:100%;border-radius:16px;overflow:hidden;margin-bottom:24px;aspect-ratio:16/9;background:var(--panel2)}
+.post-breadcrumb span{color:var(--line);margin:0 5px}
+.post-categories{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.post-cat{font-size:10px;font-weight:600;color:var(--cyan);padding:2px 9px;border:1px solid rgba(108,196,212,.4);border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.post-title{font:700 clamp(26px,4vw,38px)/1.2 "Exo 2",sans-serif;color:#eef2f7;margin:0 0 8px}
+.post-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-bottom:5px}
+.post-meta-item{display:flex;align-items:center;gap:4px}
+.post-meta-item svg{width:13px;height:13px;color:var(--cyan)}
+.post-hero-img{width:100%;border-radius:14px;overflow:hidden;margin-bottom:20px;aspect-ratio:16/9;background:var(--panel2)}
 .post-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
-.post-content{font-size:16px;line-height:1.7;color:#cdd6e2}
-.post-content h2{font:700 26px/1.3 "Exo 2",sans-serif;color:#eef2f7;margin:32px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--line);scroll-margin-top:90px}
-.post-content h3{font:600 20px/1.4 "Exo 2",sans-serif;color:#eef2f7;margin:26px 0 10px;scroll-margin-top:90px}
-.post-content p{margin:0 0 16px}
-.post-content ul,.post-content ol{margin:0 0 16px;padding-left:22px}
-.post-content li{margin-bottom:6px}
-.post-content blockquote{margin:20px 0;padding:14px 20px;border-left:4px solid var(--cyan);background:rgba(108,196,212,.08);border-radius:0 10px 10px 0;font-style:italic;color:#cdd6e2}
+.post-content{font-size:15px;line-height:1.65;color:#cdd6e2}
+.post-content h2{font:700 24px/1.3 "Exo 2",sans-serif;color:#eef2f7;margin:28px 0 12px;padding-bottom:5px;border-bottom:1px solid var(--line);scroll-margin-top:80px}
+.post-content h3{font:600 19px/1.4 "Exo 2",sans-serif;color:#eef2f7;margin:22px 0 9px;scroll-margin-top:80px}
+.post-content p{margin:0 0 14px}
+.post-content ul,.post-content ol{margin:0 0 14px;padding-left:20px}
+.post-content li{margin-bottom:5px}
+.post-content blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--cyan);background:rgba(108,196,212,.08);border-radius:0 9px 9px 0;font-style:italic;color:#cdd6e2}
 .post-content code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:rgba(108,196,212,.15);color:var(--cyan);padding:2px 5px;border-radius:4px}
-.post-content pre{margin:20px 0;padding:18px;background:#0b0f15;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.post-content pre{margin:18px 0;padding:16px;background:#0b0f15;border:1px solid var(--line);border-radius:9px;overflow-x:auto}
 .post-content pre code{background:none;color:inherit;padding:0;font-size:.85em;line-height:1.6}
-.post-content img{max-width:100%;height:auto;border-radius:10px;margin:20px 0;border:1px solid var(--line)}
+.post-content img{max-width:100%;height:auto;border-radius:9px;margin:18px 0;border:1px solid var(--line)}
 .post-content a{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
 .post-content a:hover{color:var(--violet)}
-.post-content hr{margin:32px 0;border:none;border-top:1px solid var(--line)}
+.post-content hr{margin:28px 0;border:none;border-top:1px solid var(--line)}
 .post-content strong{color:#eef2f7}
 .post-content em{font-style:italic}
-.post-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
-.post-tag{font-size:12px;font-weight:600;color:var(--cyan);padding:5px 12px;border:1px solid rgba(108,196,212,.4);border-radius:99px;transition:border-color .2s,background .2s,color .2s}
+.post-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.post-tag{font-size:11px;font-weight:600;color:var(--cyan);padding:4px 10px;border:1px solid rgba(108,196,212,.4);border-radius:99px;transition:border-color .2s,background .2s,color .2s}
 .post-tag:hover{background:rgba(108,196,212,.15);border-color:var(--cyan)}
-.share-section{margin-top:26px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.share-title{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
-.share-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.share-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.share-section{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.share-title{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:9px;text-transform:uppercase;letter-spacing:.05em}
+.share-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.share-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--text);font:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .share-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-.share-btn svg{width:16px;height:16px;flex-shrink:0}
-.related-section{margin-top:40px}
-.related-title{font:700 24px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 16px}
-.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.related-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
-.related-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,0,0,.3);border-color:rgba(108,196,212,.4)}
+.share-btn svg{width:15px;height:15px;flex-shrink:0}
+.related-section{margin-top:34px}
+.related-title{font:700 22px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 14px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.related-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.related-card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,.3);border-color:rgba(108,196,212,.4)}
 .related-img{aspect-ratio:16/9;overflow:hidden}
 .related-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
 .related-card:hover .related-img img{transform:scale(1.03)}
-.related-body{padding:14px}
-.related-cat{font-size:10px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px}
-.related-title-link{font:700 16px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 5px;display:block;line-height:1.3;transition:color .2s}
+.related-body{padding:12px}
+.related-cat{font-size:9px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.related-title-link{font:700 15px "Exo 2",sans-serif;color:#eef2f7;margin:0 0 4px;display:block;line-height:1.3;transition:color .2s}
 .related-title-link:hover{color:var(--cyan)}
-.related-date{font-size:11px;color:var(--mute)}
-.nav-posts{display:flex;justify-content:space-between;gap:14px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
-.nav-post{flex:1;min-width:220px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);transition:border-color .2s}
+.related-date{font-size:10px;color:var(--mute)}
+.nav-posts{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.nav-post{flex:1;min-width:200px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s}
 .nav-post:hover{border-color:rgba(108,196,212,.4)}
-.nav-label{font-size:10px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px}
-.nav-title{font:600 15px "Exo 2",sans-serif;color:#eef2f7;margin:0;line-height:1.4;transition:color .2s}
+.nav-label{font-size:9px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.nav-title{font:600 14px "Exo 2",sans-serif;color:#eef2f7;margin:0;line-height:1.4;transition:color .2s}
 .nav-post:hover .nav-title{color:var(--cyan)}
-.toc-panel{position:sticky;top:90px;height:fit-content;max-height:calc(100vh - 130px);overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.toc-title{font:700 13px "Exo 2",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.toc-panel{position:sticky;top:80px;height:fit-content;max-height:calc(100vh - 120px);overflow-y:auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.toc-title{font:700 12px "Exo 2",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 9px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .toc-item{margin-left:0}
-.toc-item.toc-h3{margin-left:14px}
-.toc-link{display:block;padding:5px 8px;border-radius:6px;font-size:13px;color:var(--mute);transition:background .2s,color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-item.toc-h3{margin-left:12px}
+.toc-link{display:block;padding:4px 7px;border-radius:5px;font-size:12px;color:var(--mute);transition:background .2s,color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toc-link:hover{background:rgba(108,196,212,.1);color:var(--cyan)}
 .toc-link.active{background:rgba(108,196,212,.15);color:var(--cyan);font-weight:600}
-.loading,.error{text-align:center;padding:48px 20px;color:var(--mute)}
-.loading svg,.error svg{width:42px;height:42px;margin-bottom:14px;opacity:.5;animation:spin 1s linear infinite}
+.loading,.error{text-align:center;padding:40px 20px;color:var(--mute)}
+.loading svg,.error svg{width:38px;height:38px;margin-bottom:12px;opacity:.5;animation:spin 1s linear infinite}
 .error svg{animation:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .skeleton{background:linear-gradient(90deg,var(--panel2) 25%,var(--panel) 50%,var(--panel2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
-.skeleton-title{height:42px;border-radius:6px;margin-bottom:14px}
-.skeleton-meta{height:18px;border-radius:99px;width:40%;margin-bottom:20px}
-.skeleton-img{aspect-ratio:16/9;border-radius:16px;margin-bottom:24px}
-.skeleton-line{height:22px;border-radius:4px;margin-bottom:12px}
+.skeleton-title{height:38px;border-radius:5px;margin-bottom:12px}
+.skeleton-meta{height:16px;border-radius:99px;width:40%;margin-bottom:18px}
+.skeleton-img{aspect-ratio:16/9;border-radius:14px;margin-bottom:20px}
+.skeleton-line{height:20px;border-radius:4px;margin-bottom:10px}
 .skeleton-line.short{width:60%}
 @media(max-width:1024px){
   .blog-post-layout{grid-template-columns:1fr;gap:0}
@@ -140,10 +140,10 @@ nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
   .toc-panel.open{display:block}
 }
 @media(max-width:760px){
-  .post-title{font-size:clamp(26px,5.5vw,34px)}
-  .post-content{font-size:15px}
-  .post-content h2{font-size:22px}
-  .post-content h3{font-size:19px}
+  .post-title{font-size:clamp(24px,5vw,32px)}
+  .post-content{font-size:14px}
+  .post-content h2{font-size:21px}
+  .post-content h3{font-size:18px}
   .nav-posts{flex-direction:column}
   .related-grid{grid-template-columns:1fr}
 }
@@ -152,7 +152,7 @@ nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
 .navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
 @media(max-width:760px){
   .navToggle{display:block}
-  #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
+  #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align_items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
   #navList.open{display:flex}
   #navList li{margin:6px 0;width:100%;text-align:center}
   #navList li a{padding:12px 20px;width:100%;display:block;font-size:16px}
