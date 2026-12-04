@@ -311,7 +311,7 @@ if(!rm&&"IntersectionObserver" in window){
 }
 var nm=document.getElementById("nm"),txt=nm.textContent;nm.textContent="";
 txt.split("").forEach(function(c,i){var s=document.createElement("span");s.className="ch";s.setAttribute("aria-hidden","true");s.textContent=c===" "?"\u00a0":c;s.style.animationDelay=(0.5+i*0.13)+"s";nm.appendChild(s)});
-var cr=document.createElement("span");cr.className="caret";cr.setAttribute("aria-hidden","true");nm.appendChild(cr);
+var old=nm.querySelector(".caret");if(old)old.remove();var cr=document.createElement("span");cr.className="caret";cr.setAttribute("aria-hidden","true");nm.appendChild(cr);
 var PIC="profile.webp";
 (function(){var ph=document.getElementById("ph"),ap=document.getElementById("ap"),h=document.getElementById("hint");
  var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
