@@ -127,6 +127,27 @@ h2{font-size:clamp(38px,7.5vw,66px);line-height:1.1}h2 span{color:var(--cyan)}
 .shot::before{content:"";position:absolute;left:-10%;top:-25%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(108,196,212,.3),transparent 65%);animation:drift 9s ease-in-out infinite alternate}.proj.alt .shot::before{background:radial-gradient(circle,rgba(160,138,214,.32),transparent 65%)}@keyframes drift{to{transform:translate(125%,70%) scale(1.25)}}
 .shot span{position:relative;z-index:1;animation:bob 4.5s ease-in-out infinite}.shot span::before,.shot span::after{content:"✦";position:absolute;color:var(--cyan);animation:twinkle 2.4s ease-in-out infinite}.shot span::after{right:-30px;top:-20px;font-size:18px}.shot span::before{left:-26px;bottom:-14px;font-size:12px;animation-delay:-1.2s}@keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(25deg)}}
 .shot.pic{display:block;padding:0}.shot.pic img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}.shot.pic::before{display:none}
+/* Mobile nav toggle */
+.navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
+@media(max-width:760px){
+  .navToggle{display:block}
+  #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
+  #navList.open{display:flex}
+  #navList li{margin:6px 0;width:100%;text-align:center}
+  #navList li a{padding:12px 20px;width:100%;display:block;font-size:16px}
+}
+/* Scroll progress bar */
+#scrollProgress{position:fixed;top:0;left:0;height:4px;background:var(--cyan);transform:scaleX(0);transform-origin:0;z-index:50;transition:transform .1s linear;border-radius:0 0 4px 4px}
+/* Back to top */
+#backToTop{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:20px;display:grid;place-items:center;z-index:40}
+#backToTop.show{opacity:1;visibility:visible}
+#backToTop:hover{background:var(--cyan);color:#0b1a1f;transform:translateY(-4px)}
+/* Project card tilt on desktop */
+@media(hover:hover) and (pointer:fine){
+  .hs .proj{transition:transform .15s ease,box-shadow .15s ease}
+}
+/* Active nav link */
+#navList .on,nav .on{color:var(--cyan);background:rgba(108,196,212,.1)}
 .mag-wrap{position:fixed;left:0;top:0;width:110px;height:110px;pointer-events:none;z-index:100;opacity:0;transition:opacity .2s ease;will-change:transform}.mag-wrap.on{opacity:1}
 .mag{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(238,242,247,.85);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 10px rgba(255,255,255,.15);overflow:hidden;background:var(--bg)}
 .mag-in{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.mag-in *{animation:none!important;transition:none!important}.mag-in .ch{opacity:1!important;transform:none!important}
@@ -183,8 +204,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <body>
 <header><nav>
 <a class="logo" href="#home"><b>&lt;</b> Sania <b>/&gt;</b></a>
-<ul>
-<li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#services">Services</a></li><li><a href="blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li>
+<button class="navToggle" id="navToggle" aria-label="Open menu">☰</button>
+<ul id="navList">
+<li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#services">Services</a></li><li><a href="blog.html">Blog</a></li><li><a href="#contact">Contact</a></li>
 </ul></nav></header>
 
 <main>
@@ -333,6 +355,58 @@ window.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clien
 window.addEventListener("pointerup",function(){if(!down)return;down=false;s.classList.remove("drag")});
 s.addEventListener("click",function(e){if(mv>5){e.preventDefault();e.stopPropagation();mv=0}},true);
 s.addEventListener("dragstart",function(e){e.preventDefault()});
+})();
+
+// Mobile nav toggle
+(function(){
+ var btn=document.getElementById("navToggle"),list=document.getElementById("navList"),links=list.querySelectorAll("a");
+ if(!btn||!list)return;
+ btn.addEventListener("click",function(){
+  var open=list.classList.toggle("open");
+  btn.setAttribute("aria-expanded",open);
+ });
+ links.forEach(function(a){a.addEventListener("click",function(){list.classList.remove("open");btn.setAttribute("aria-expanded","false");var id=a.getAttribute("href");if(id&&id.startsWith("#")){document.querySelector(id)&&document.querySelector(id).scrollIntoView({behavior:"smooth"})}});
+ });
+})();
+
+// Scroll progress + back to top + active nav
+(function(){
+ var progress=document.createElement("div");progress.id="scrollProgress";document.body.appendChild(progress);
+ var topBtn=document.createElement("button");topBtn.id="backToTop";topBtn.setAttribute("aria-label":"Back to top");topBtn.textContent="↑";document.body.appendChild(topBtn);
+ var sections=document.querySelectorAll("main section[id],.wrap.hero[id],.wrap.contact[id]");
+ var navLinks=document.querySelectorAll("#navList a,nav ul a");
+ function onScroll(){
+  var y=window.scrollY||document.documentElement.scrollTop;
+  var max=document.documentElement.scrollHeight-window.innerHeight;
+  var pct=max>0?Math.min(1,y/max):0;
+  progress.style.transform="scaleX("+pct+")";
+  if(y>300){topBtn.classList.add("show")}else{topBtn.classList.remove("show")}
+  var fromTop=window.innerHeight/3;
+  var current=null;
+  sections.forEach(function(sec){
+   var rect=sec.getBoundingClientRect();
+   if(rect.top<=fromTop&&rect.bottom>=fromTop)current=sec.id;
+  });
+  if(current){navLinks.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+current);});}
+ }
+ topBtn.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+ window.addEventListener("scroll",onScroll);
+ window.addEventListener("resize",onScroll);
+ onScroll();
+})();
+
+// Project card tilt
+(function(){
+ document.querySelectorAll(".hs .proj").forEach(function(card){
+  var shot=card.querySelector(".shot");
+  if(!shot)return;
+  card.addEventListener("mousemove",function(e){
+   var r=card.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+   var px=((x/r.width)-0.5)*12,py=((y/r.height)-0.5)*-12;
+   shot.style.transform="rotateX("+py+"deg) rotateY("+px+"deg)";
+  });
+  card.addEventListener("mouseleave",function(){shot.style.transform="";});
+ });
 })();
 (function(){
  if(rm)return;

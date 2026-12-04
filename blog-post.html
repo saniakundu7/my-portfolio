@@ -147,6 +147,28 @@ nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
   .nav-posts{flex-direction:column}
   .related-grid{grid-template-columns:1fr}
 }
+
+/* Mobile nav toggle */
+.navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
+@media(max-width:760px){
+  .navToggle{display:block}
+  #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
+  #navList.open{display:flex}
+  #navList li{margin:6px 0;width:100%;text-align:center}
+  #navList li a{padding:12px 20px;width:100%;display:block;font-size:16px}
+}
+
+/* Scroll progress bar */
+#scrollProgress{position:fixed;top:0;left:0;height:4px;background:var(--cyan);transform:scaleX(0);transform-origin:0;z-index:50;transition:transform .1s linear;border-radius:0 0 4px 4px}
+
+/* Back to top */
+#backToTop{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:20px;display:grid;place-items:center;z-index:40}
+#backToTop.show{opacity:1;visibility:visible}
+#backToTop:hover{background:var(--cyan);color:#0b1a1f;transform:translateY(-4px)}
+
+/* Active nav link */
+#navList .on,nav .on{color:var(--cyan);background:rgba(108,196,212,.1)}
+
 ::selection{background:rgba(108,196,212,.3);color:#fff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -164,7 +186,8 @@ nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
 <body>
 <header><nav>
 <a class="logo" href="index.html"><b><</b> Sania <b>/></b></a>
-<ul>
+<button class="navToggle" id="navToggle" aria-label="Open menu">☰</button>
+<ul id="navList">
 <li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#services">Services</a></li><li><a class="on" href="blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li>
 </ul></nav></header>
 
@@ -431,6 +454,45 @@ async function init(){
   renderPost(post);
 }
 init();
+</script>
+<script>
+// Mobile nav toggle
+(function(){
+ var btn=document.getElementById("navToggle"),list=document.getElementById("navList"),links=list.querySelectorAll("a");
+ if(!btn||!list)return;
+ btn.addEventListener("click",function(){
+  var open=list.classList.toggle("open");
+  btn.setAttribute("aria-expanded",open);
+ });
+ links.forEach(function(a){a.addEventListener("click",function(){list.classList.remove("open");btn.setAttribute("aria-expanded","false");var id=a.getAttribute("href");if(id&&id.startsWith("#")){document.querySelector(id)&&document.querySelector(id).scrollIntoView({behavior:"smooth"})}});
+ });
+})();
+
+// Scroll progress + back to top + active nav
+(function(){
+ var progress=document.createElement("div");progress.id="scrollProgress";document.body.appendChild(progress);
+ var topBtn=document.createElement("button");topBtn.id="backToTop";topBtn.setAttribute("aria-label","Back to top");topBtn.textContent="↑";document.body.appendChild(topBtn);
+ var sections=document.querySelectorAll("main section[id]");
+ var navLinks=document.querySelectorAll("#navList a,nav ul a");
+ function onScroll(){
+  var y=window.scrollY||document.documentElement.scrollTop;
+  var max=document.documentElement.scrollHeight-window.innerHeight;
+  var pct=max>0?Math.min(1,y/max):0;
+  progress.style.transform="scaleX("+pct+")";
+  if(y>300){topBtn.classList.add("show")}else{topBtn.classList.remove("show")}
+  var fromTop=window.innerHeight/3;
+  var current=null;
+  sections.forEach(function(sec){
+   var rect=sec.getBoundingClientRect();
+   if(rect.top<=fromTop&&rect.bottom>=fromTop)current=sec.id;
+  });
+  if(current){navLinks.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+current);});}
+ }
+ topBtn.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+ window.addEventListener("scroll",onScroll);
+ window.addEventListener("resize",onScroll);
+ onScroll();
+})();
 </script>
 </body>
 </html>
