@@ -110,7 +110,7 @@ h2{font-size:clamp(30px,5.5vw,50px);line-height:1.1}h2 span{color:var(--cyan)}
 .cap i img{width:100%;height:100%;object-fit:contain;border-radius:10px;mix-blend-mode:multiply}.cap i svg{width:24px;height:24px}.cap:hover{border-color:rgba(108,196,212,.5)}
 .proj{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;margin-bottom:20px;padding:18px;border:1px solid rgba(108,196,212,.25);border-radius:18px;background:linear-gradient(160deg,#0d1a22,var(--panel))}
 .proj.alt{border-color:rgba(160,138,214,.4)}
-.shot{aspect-ratio:16/10;border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;font:700 24px "Exo 2",sans-serif;background:radial-gradient(circle at 30% 20%,#173345,#0a0f16);border:1px solid var(--line)}
+.shot{aspect-ratio:16/10;border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;font:700 24px "Exo 2",sans-serif;background:radial-gradient(circle at 30% 20%,#173345,#0a0f16);border:1px solid var(--line);overflow:hidden}
 .proj.alt .shot{background:radial-gradient(circle at 30% 20%,#2a1745,#0a0f16)}
 .proj h3{font-size:24px;margin:5px 0}
 .pill{display:inline-block;padding:2px 9px;border:1px solid var(--cyan);border-radius:99px;color:var(--cyan);font-size:10px;font-weight:600}
@@ -126,7 +126,7 @@ h2{font-size:clamp(30px,5.5vw,50px);line-height:1.1}h2 span{color:var(--cyan)}
 .dh span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(7px)}}
 .shot::before{content:"";position:absolute;left:-10%;top:-25%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(108,196,212,.3),transparent 65%);animation:drift 9s ease-in-out infinite alternate}.proj.alt .shot::before{background:radial-gradient(circle,rgba(160,138,214,.32),transparent 65%)}@keyframes drift{to{transform:translate(125%,70%) scale(1.25)}}
 .shot span{position:relative;z-index:1;animation:bob 4.5s ease-in-out infinite}.shot span::before,.shot span::after{content:"✦";position:absolute;color:var(--cyan);animation:twinkle 2.4s ease-in-out infinite}.shot span::after{right:-30px;top:-20px;font-size:18px}.shot span::before{left:-26px;bottom:-14px;font-size:12px;animation-delay:-1.2s}@keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(25deg)}}
-.shot.pic{display:block;padding:0}.shot.pic img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}.shot.pic::before{display:none}
+.shot.pic{display:block;padding:0}.shot.pic img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#0a0f16}.shot.pic::before{display:none}
 /* Mobile nav toggle */
 .navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
 @media(max-width:760px){
