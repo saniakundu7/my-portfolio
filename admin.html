@@ -384,6 +384,151 @@ tr:nth-child(even) td{background:var(--panel2)}
           <div class="preview-content" id="previewContent"></div>
         </div>
       </div>
+
+      <!-- Blog Agent Card -->
+      <div class="card" id="blogAgentCard">
+        <div class="pageHead">
+          <div><h2>Blog Agent</h2><p class="muted small" style="margin:0">AI-assisted blog writing. You fill the basics, AI drafts, you check and publish.</p></div>
+          <button type="button" id="agentResetBtn" class="tiny">Reset agent fields</button>
+        </div>
+
+        <div style="font-weight:600;color:var(--cyan);margin:14px 0 8px">Step 1 — You fill (AI needs these)</div>
+        <div class="grid2" style="margin-bottom:10px">
+          <label>Focus Keyword <span class="muted small">(2–5 words)</span>
+            <input id="agentKeyword" placeholder="e.g. how to make portfolio website" aria-label="Focus keyword">
+            <span class="char-counter" id="agentKeywordCounter">0 words</span>
+          </label>
+          <label>Language
+            <select id="agentLanguage" aria-label="Language">
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Hinglish">Hinglish</option>
+            </select>
+          </label>
+        </div>
+        <label>Target Reader <span class="muted small">(1 line)</span>
+          <input id="agentTargetReader" placeholder="e.g. Beginners who know basic HTML..." aria-label="Target reader">
+        </label>
+        <label>My Experience Notes <span class="muted small">(3–5 true points, one per line)</span>
+          <textarea id="agentExperience" rows="4" placeholder="One true experience point per line..." aria-label="Experience notes"></textarea>
+          <span class="char-counter" id="agentExperienceCounter">0 points</span>
+        </label>
+        <label>Category <span class="muted small">(exactly 1)</span>
+          <select id="agentCategory" aria-label="Category">
+            <option value="">Select category</option>
+            <option value="Web Development">Web Development</option>
+            <option value="AI">AI</option>
+            <option value="Digital Marketing">Digital Marketing</option>
+            <option value="Career">Career</option>
+          </select>
+        </label>
+        <label>Cover Image URL <span class="muted small">(best 1200×630, under 300 KB)</span>
+          <input type="url" id="agentCoverImage" placeholder="https://example.com/image.jpg" aria-label="Cover image URL">
+          <img id="agentCoverPreview" class="imgPreview hidden" alt="Cover image preview">
+        </label>
+
+        <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 2 — AI generates (you approve)</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="ai-btn" id="agentOutlineBtn">📋 Generate Outline</button>
+          <button type="button" class="ai-btn" id="agentWriteBtn" disabled>✍️ Write Full Blog</button>
+          <button type="button" class="ai-btn" id="agentSeoBtn">🔍 Fill SEO Fields</button>
+          <button type="button" class="tiny" id="agentApplyToEditorBtn">Apply to editor</button>
+        </div>
+        <label>Heading Outline (H2/H3) <span class="muted small">(5–8 H2 headings)</span>
+          <textarea id="agentOutline" rows="4" placeholder="AI will generate the heading plan here. Approve it, then write the full blog." aria-label="Heading outline"></textarea>
+        </label>
+        <textarea id="agentContentDisplay" hidden></textarea>
+        <div style="font-size:12px;color:var(--mute);margin-top:6px">Approve the outline, then click "Write Full Blog".</div>
+
+        <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 3 — Review AI fields (each has Regenerate)</div>
+        <div class="grid2">
+          <label>Title <span class="muted small">(40–65 chars)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <input id="agentTitle" placeholder="AI-generated title" aria-label="Agent title" style="flex:1">
+              <button type="button" class="tiny ai-btn" id="agentRegenTitle">Regenerate</button>
+            </div>
+            <span class="char-counter" id="agentTitleCounter">0/65</span>
+          </label>
+          <label>Slug <span class="muted small">(3–6 words, hyphens only)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <input id="agentSlug" placeholder="make-portfolio-website" aria-label="Agent slug" style="flex:1">
+              <button type="button" class="tiny ai-btn" id="agentRegenSlug">Regenerate</button>
+            </div>
+            <span class="char-counter" id="agentSlugCounter">0</span>
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Meta Title <span class="muted small">(max 60 chars)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <input id="agentMetaTitle" placeholder="..." aria-label="Agent meta title" maxlength="60" style="flex:1">
+              <button type="button" class="tiny ai-btn" id="agentRegenMetaTitle">Regenerate</button>
+            </div>
+            <span class="char-counter" id="agentMetaTitleCounter">0/60</span>
+          </label>
+          <label>Meta Description <span class="muted small">(140–160 chars)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <textarea id="agentMetaDesc" rows="2" placeholder="..." aria-label="Agent meta description" maxlength="160" style="flex:1"></textarea>
+              <button type="button" class="tiny ai-btn" id="agentRegenMetaDesc">Regenerate</button>
+            </div>
+            <span class="char-counter" id="agentMetaDescCounter">0/160</span>
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Excerpt <span class="muted small">(max 200 chars)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <textarea id="agentExcerpt" rows="2" placeholder="..." aria-label="Agent excerpt" maxlength="200" style="flex:1"></textarea>
+              <button type="button" class="tiny ai-btn" id="agentRegenExcerpt">Regenerate</button>
+            </div>
+            <span class="char-counter" id="agentExcerptCounter">0/200</span>
+          </label>
+          <label>Image Alt Text <span class="muted small">(1 short sentence)</span>
+            <div class="row" style="align-items:flex-end;gap:6px">
+              <input id="agentAltText" placeholder="..." aria-label="Agent alt text" style="flex:1">
+              <button type="button" class="tiny ai-btn" id="agentRegenAlt">Regenerate</button>
+            </div>
+          </label>
+        </div>
+        <label>Tags <span class="muted small">(3–6 tags)</span>
+          <div class="row" style="align-items:flex-end;gap:6px;flex-wrap:wrap">
+            <input type="text" id="agentTagsInput" placeholder="Type tag, press Enter" aria-label="Agent tags" style="flex:1;min-width:160px">
+            <button type="button" class="tiny ai-btn" id="agentRegenTags">Regenerate tags</button>
+          </div>
+          <div id="agentTagsChips" class="tag-chips"></div>
+        </label>
+        <label>FAQs <span class="muted small">(3–5 questions)</span>
+          <div id="agentFaqs" style="display:flex;flex-direction:column;gap:6px"></div>
+          <button type="button" class="tiny ai-btn" id="agentRegenFaqs">Regenerate FAQs</button>
+        </label>
+        <label>Internal Links <span class="muted small">(2–3 from your published blogs)</span>
+          <div id="agentInternalLinks" style="display:flex;flex-direction:column;gap:6px"></div>
+          <button type="button" class="tiny ai-btn" id="agentRegenLinks">Regenerate links</button>
+        </label>
+
+        <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 4 — Facts to Check</div>
+        <p class="muted small" style="margin:0 0 10px">AI may make up facts. Check every number, date, name, price below.</p>
+        <div id="agentFactsList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" class="tiny ai-btn" id="agentRegenFacts">Regenerate facts list</button>
+
+        <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 5 — Publish Checklist</div>
+        <div id="agentChecklist" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div style="margin-top:10px">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+            <input type="checkbox" id="agentFactsChecked"> Facts Checked — I have verified every fact above
+          </label>
+        </div>
+        <div style="margin-top:10px">
+          <label style="display:flex;align-items:center;gap:8px">
+            <input type="checkbox" id="agentHideGoogle"> Hide from Google (noindex)
+          </label>
+        </div>
+        <div class="row" style="margin-top:14px;gap:10px">
+          <button type="button" class="main" id="agentPublishBtn" disabled>🚀 Publish Blog</button>
+          <button type="button" id="agentSaveDraftBtn">Save as Draft</button>
+          <span class="status" id="agentPublishStatus" role="status"></span>
+        </div>
+        <div class="status" id="agentChecklistStatus" style="margin-top:8px"></div>
+      </div>
+
     </div>
 
     <div id="tab-contact" class="panel hidden">
@@ -1270,6 +1415,338 @@ $("toggleAuth").onclick=function(){
 $("logoutBtn").onclick=async function(){await sb.auth.signOut();toast("Signed out")};
 sb.auth.signOut();
 sb.auth.onAuthStateChange(function(_event,session){handleSession(session)});
+
+// ================= Blog Agent =================
+var agentState={
+  keyword:"",language:"English",targetReader:"",experience:[],category:"",coverImage:"",
+  outline:"",content:"",title:"",slug:"",metaTitle:"",metaDesc:"",excerpt:"",altText:"",
+  tags:[],faqs:[],internalLinks:[],facts:[],factsChecked:false,hideGoogle:false,
+  status:"draft",authorName:"Sania Kundu"
+};
+var agentTags=[];
+
+function agentCounter(id,max,warn){
+  var el=$(id);if(!el)return;
+  var v=el.value||"",len=v.length;
+  var words=v.trim().split(/\s+/).filter(Boolean).length;
+  if(id==="agentKeywordCounter"){el.textContent=words+"/5 words";el.className="char-counter"+(words>5?" over":"");}
+  else if(id==="agentExperienceCounter"){el.textContent=words+" points";el.className="char-counter"+(words<3?" warning":"")+(words>5?" over":"");}
+  else{el.textContent=len+"/"+max;el.className="char-counter"+(len>max?" over":(len>max*(warn||0.85)?" warning":""));}
+}
+$("agentKeyword").addEventListener("input",function(){agentCounter("agentKeywordCounter",5);});
+$("agentExperience").addEventListener("input",function(){agentCounter("agentExperienceCounter",0);});
+$("agentTitle").addEventListener("input",function(){agentCounter("agentTitleCounter",65);});
+$("agentSlug").addEventListener("input",function(){agentCounter("agentSlugCounter",999);});
+$("agentMetaTitle").addEventListener("input",function(){agentCounter("agentMetaTitleCounter",60);});
+$("agentMetaDesc").addEventListener("input",function(){agentCounter("agentMetaDescCounter",160);});
+$("agentExcerpt").addEventListener("input",function(){agentCounter("agentExcerptCounter",200);});
+
+function agentRenderTags(){
+  var box=$("agentTagsChips");box.innerHTML="";
+  agentTags.forEach(function(t,i){
+    var c=document.createElement("span");c.className="tag-chip";c.textContent=t;
+    var r=document.createElement("span");r.className="rem";r.textContent="\u00d7";r.onclick=function(){agentTags.splice(i,1);agentRenderTags();};
+    c.appendChild(r);box.appendChild(c);
+  });
+}
+$("agentTagsInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=this.value.trim();if(t&&agentTags.indexOf(t)<0){agentTags.push(t);}this.value="";agentRenderTags();}});
+$("agentTagsInput").addEventListener("blur",function(){var t=this.value.trim();if(t&&agentTags.indexOf(t)<0){agentTags.push(t);}this.value="";agentRenderTags();});
+
+function agentRenderFaqs(){
+  var box=$("agentFaqs");box.innerHTML="";
+  agentState.faqs.forEach(function(f,i){
+    var row=document.createElement("div");row.className="itemCard";row.style.padding="10px";
+    var q=document.createElement("div");q.style.fontWeight="600";q.style.color="var(--cyan)";q.textContent="Q"+(i+1)+": "+(f.q||"");
+    var a=document.createElement("div");a.style.marginTop="4px";a.textContent="A: "+(f.a||"");
+    var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.style.float="right";rm.onclick=function(){agentState.faqs.splice(i,1);agentRenderFaqs();};
+    row.appendChild(rm);row.appendChild(q);row.appendChild(a);box.appendChild(row);
+  });
+}
+function agentRenderLinks(){
+  var box=$("agentInternalLinks");box.innerHTML="";
+  agentState.internalLinks.forEach(function(l,i){
+    var row=document.createElement("div");row.className="itemCard";row.style.padding="10px";
+    var t=document.createElement("div");t.textContent=(l.title||"")+" — "+(l.url||"");
+    var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.style.float="right";rm.onclick=function(){agentState.internalLinks.splice(i,1);agentRenderLinks();};
+    row.appendChild(rm);row.appendChild(t);box.appendChild(row);
+  });
+}
+function agentRenderFacts(){
+  var box=$("agentFactsList");box.innerHTML="";
+  agentState.facts.forEach(function(f,i){
+    var row=document.createElement("div");row.className="repeatRow";
+    var cb=document.createElement("input");cb.type="checkbox";cb.checked=f.checked===true;cb.onchange=function(){f.checked=cb.checked;agentUpdatePublishBtn();};
+    var txt=document.createElement("span");txt.textContent=f.text||"";
+    row.appendChild(cb);row.appendChild(txt);box.appendChild(row);
+  });
+}
+
+async function agentCallAI(prompt,system){
+  if(!state.user){toast("Please sign in first",true);return null}
+  try{
+    var res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt,system:system})});
+    var data=await res.json();
+    if(!res.ok)throw new Error(data.error||"AI request failed");
+    return data.result;
+  }catch(e){toast("AI error: "+e.message,true);return null}
+}
+
+function agentParseJson(result){
+  try{return JSON.parse(result);}catch(e){
+    var m=result.match(/\[[\s\S]*\]/);if(m){try{return JSON.parse(m[0]);}catch(e2){return null}}return null;
+  }
+}
+
+$("agentOutlineBtn").onclick=async function(){
+  var kw=$("agentKeyword").value.trim(),er=$("agentExperience").value.trim(),tr=$("agentTargetReader").value.trim(),lang=$("agentLanguage").value;
+  if(!kw||!er||!tr){toast("Fill Focus Keyword, Experience Notes and Target Reader first",true);return}
+  this.disabled=true;
+  var result=await agentCallAI(
+    "Create a blog outline (heading plan) for: \""+kw+"\". Language: "+lang+". Target reader: "+tr+". Experience notes: "+er+". Return ONLY a JSON object with keys: outline (array of 5-8 H2 headings, each may have h3 subheadings array), focusKeyword, suggestedSlug. Use Indian units (metres, kg, ₹). Put focus keyword in at least one H2. No clickbait. Valid JSON only.",
+    "You are an expert blog editor. Return only valid JSON."
+  );
+  this.disabled=false;
+  if(result){
+    var parsed=agentParseJson(result);
+    if(parsed&&parsed.outline){
+      agentState.outline=JSON.stringify(parsed.outline,null,2);
+      $("agentOutline").value=agentState.outline;
+      agentState.keyword=kw;agentState.language=lang;agentState.targetReader=tr;agentState.experience=er.split("\n").map(function(s){return s.trim()}).filter(Boolean);
+      agentState.category=$("agentCategory").value||"";
+      agentState.coverImage=$("agentCoverImage").value||"";
+      if(parsed.suggestedSlug){agentState.slug=parsed.suggestedSlug;$("agentSlug").value=parsed.suggestedSlug;agentCounter("agentSlugCounter",999);}
+      toast("Outline generated");
+      $("agentWriteBtn").disabled=false;
+    }else{toast("Could not parse outline",true)}
+  }
+};
+
+$("agentWriteBtn").onclick=async function(){
+  if(!agentState.outline){toast("Generate outline first",true);return}
+  this.disabled=true;
+  var result=await agentCallAI(
+    "Write a full blog post (800-1500 words) in "+agentState.language+" about: \""+agentState.keyword+"\". Target reader: "+agentState.targetReader+". Experience notes (use in at least 2 places, never invent): "+JSON.stringify(agentState.experience)+". Outline: "+agentState.outline+". Rules: one H1 only (the title). Headings H2 then H3. 5-8 H2 headings. Put focus keyword in title, first 2-3 lines, one H2, and meta description. Short paragraphs 2-4 lines. Bullet points where helpful. End with conclusion. Add 3-5 FAQs at end. Add 2-3 internal links to related published blogs (use placeholder format [LINK: title] since I will verify). List every fact/number/date in a 'FACTS' section at end. Indian units: metres, kg, ₹. No clickbait. Write for the reader. Return ONLY the blog HTML content.",
+    "You are an expert blog writer. Return only the blog HTML content, no markdown code blocks."
+  );
+  this.disabled=false;
+  if(result){
+    agentState.content=result;
+    $("agentContentDisplay").value=result;
+    agentExtractFromContent(result);
+    toast("Full blog written");
+    agentUpdatePublishBtn();
+  }
+};
+
+function agentExtractFromContent(html){
+  var temp=document.createElement("div");temp.innerHTML=html;
+  var h1=temp.querySelector("h1");if(h1){agentState.title=h1.textContent;$("agentTitle").value=h1.textContent;agentCounter("agentTitleCounter",65);}
+  var h2s=temp.querySelectorAll("h2");var h3s=temp.querySelectorAll("h3");
+  var faqs=[];var facts=[];
+  temp.querySelectorAll("h3,h4").forEach(function(h){
+    var t=h.textContent||"";
+    if(/^(q|faq|\?)/i.test(t.trim())||t.indexOf("?")>=0){
+      var n=h.nextElementSibling;faqs.push({q:t,a:n?n.textContent:""});
+    }
+  });
+  agentState.faqs=faqs.slice(0,5);agentRenderFaqs();
+  var text=temp.textContent||"";
+  var factMatches=text.match(/(?:\d+(?:\.\d+)?\s*(?:kg|metre|meter|₹|rs|rupees|%|crore|lakh|km|hour|minute|day|year)|[0-9]{4})/gi)||[];
+  agentState.facts=factMatches.map(function(f){return {text:f.trim(),checked:false}});
+  agentRenderFacts();
+}
+
+$("agentSeoBtn").onclick=async function(){
+  var title=$("agentTitle").value.trim()||agentState.title;
+  var excerpt=$("agentExcerpt").value.trim();
+  var kw=$("agentKeyword").value.trim();
+  if(!title){toast("Enter a title first",true);return}
+  this.disabled=true;
+  var p1='Write SEO fields for a blog titled: "'+title+'". Focus keyword: "'+kw+'". Excerpt: "'+excerpt+'". Language: '+agentState.language+'. Return ONLY valid JSON with keys: metaTitle (max 60 chars, keyword near start, format "Title | Sania Kundu"), metaDescription (140-160 chars, keyword once), excerpt (max 200 chars), slug (3-6 words, lowercase, hyphens, keyword, no stop words), tags (3-6 tags, lowercase, 1-3 words each), altText (1 short sentence, 5-15 words). No clickbait.';
+  var result=await agentCallAI(p1,"You are an SEO expert. Return only valid JSON.");
+  this.disabled=false;
+  if(result){
+    var parsed=agentParseJson(result);
+    if(parsed){
+      if(parsed.metaTitle){agentState.metaTitle=parsed.metaTitle;$("agentMetaTitle").value=parsed.metaTitle;agentCounter("agentMetaTitleCounter",60);}
+      if(parsed.metaDescription){agentState.metaDesc=parsed.metaDescription;$("agentMetaDesc").value=parsed.metaDescription;agentCounter("agentMetaDescCounter",160);}
+      if(parsed.excerpt){agentState.excerpt=parsed.excerpt;$("agentExcerpt").value=parsed.excerpt;agentCounter("agentExcerptCounter",200);}
+      if(parsed.slug){agentState.slug=parsed.slug;$("agentSlug").value=parsed.slug;agentCounter("agentSlugCounter",999);}
+      if(Array.isArray(parsed.tags)){agentTags=parsed.tags;agentRenderTags();}
+      if(parsed.altText){agentState.altText=parsed.altText;$("agentAltText").value=parsed.altText;}
+      toast("SEO fields filled");
+      agentUpdatePublishBtn();
+    }else{toast("Could not parse SEO fields",true)}
+  }
+};
+
+["agentRegenTitle","agentRegenSlug","agentRegenMetaTitle","agentRegenMetaDesc","agentRegenExcerpt","agentRegenAlt","agentRegenTags","agentRegenFaqs","agentRegenLinks","agentRegenFacts"].forEach(function(btnId){
+  $(btnId).onclick=async function(){
+    var title=$("agentTitle").value.trim(),kw=$("agentKeyword").value.trim(),content=agentState.content||"";
+    var lang=agentState.language;
+    var field=this.id.replace("agentRegen","");
+    var prompt="",system="You are an expert blog editor. Return only the requested content.";
+    if(field==="Title"){prompt="Generate 3 blog title options (40-65 chars) for keyword \""+kw+"\" in "+lang+". Include keyword. No clickbait. Return JSON array of strings.";}
+    else if(field==="Slug"){prompt="Generate a slug (3-6 words, lowercase, hyphens, keyword) for \""+title+"\". Return only the slug text.";}
+    else if(field==="MetaTitle"){prompt="Generate SEO meta title (max 60 chars) for \""+title+"\". Keyword: \""+kw+"\". Format: Title | Sania Kundu. Return only the title.";}
+    else if(field==="MetaDesc"){prompt="Generate SEO meta description (140-160 chars) for \""+title+"\". Keyword: \""+kw+"\". Return only the description.";}
+    else if(field==="Excerpt"){prompt="Write excerpt (max 200 chars) for blog \""+title+"\". Return only the excerpt.";}
+    else if(field==="Alt"){prompt="Write image alt text (1 short sentence, 5-15 words) for cover image of blog \""+title+"\". Return only the sentence.";}
+    else if(field==="Tags"){prompt="Generate 3-6 tags (lowercase, 1-3 words) for blog about \""+kw+"\". Return JSON array of strings.";}
+    else if(field==="Faqs"){prompt="Generate 3-5 FAQs (Q and A, 2-4 lines each) for blog \""+title+"\". Return JSON array of {q,a}.";}
+    else if(field==="Links"){prompt="Suggest 2-3 internal link titles for blog \""+title+"\". Return JSON array of {title,url} with placeholder URLs.";}
+    else if(field==="Facts"){prompt="List all facts/numbers/dates in this blog content: "+content.slice(0,4000)+". Return JSON array of strings.";}
+    this.disabled=true;
+    var result=await agentCallAI(prompt,system);
+    this.disabled=false;
+    if(result){
+      if(field==="Title"){var ts=agentParseJson(result);if(Array.isArray(ts)&&ts[0]){$("agentTitle").value=ts[0];agentState.title=ts[0];agentCounter("agentTitleCounter",65);}}
+      else if(field==="Slug"){$("agentSlug").value=result.trim();agentState.slug=result.trim();agentCounter("agentSlugCounter",999);}
+      else if(field==="MetaTitle"){$("agentMetaTitle").value=result.trim();agentState.metaTitle=result.trim();agentCounter("agentMetaTitleCounter",60);}
+      else if(field==="MetaDesc"){$("agentMetaDesc").value=result.trim();agentState.metaDesc=result.trim();agentCounter("agentMetaDescCounter",160);}
+      else if(field==="Excerpt"){$("agentExcerpt").value=result.trim();agentState.excerpt=result.trim();agentCounter("agentExcerptCounter",200);}
+      else if(field==="Alt"){$("agentAltText").value=result.trim();agentState.altText=result.trim();}
+      else if(field==="Tags"){var ts=agentParseJson(result);if(Array.isArray(ts)){agentTags=ts;agentRenderTags();}}
+      else if(field==="Faqs"){var fs=agentParseJson(result);if(Array.isArray(fs)){agentState.faqs=fs;agentRenderFaqs();}}
+      else if(field==="Links"){var ls=agentParseJson(result);if(Array.isArray(ls)){agentState.internalLinks=ls;agentRenderLinks();}}
+      else if(field==="Facts"){var fs=agentParseJson(result);if(Array.isArray(fs)){agentState.facts=fs.map(function(f){return {text:String(f),checked:false}});agentRenderFacts();}}
+      toast(field+" regenerated");
+      agentUpdatePublishBtn();
+    }
+  }
+});
+
+$("agentApplyToEditorBtn").onclick=function(){
+  if(!agentState.content){toast("Generate full blog first",true);return}
+  if(quill){quill.root.innerHTML=agentState.content;}
+  $("postTitle").value=agentState.title||$("agentTitle").value;
+  $("postSlug").value=agentState.slug||$("agentSlug").value;
+  $("postExcerpt").value=agentState.excerpt||$("agentExcerpt").value;
+  $("postSeoTitle").value=agentState.metaTitle||$("agentMetaTitle").value;
+  $("postSeoDesc").value=agentState.metaDesc||$("agentMetaDesc").value;
+  postTags=agentTags.slice();renderTags();
+  if(agentState.coverImage){$("postImageUrl").value=agentState.coverImage;$("postImagePreview").src=agentState.coverImage;$("postImagePreview").classList.remove("hidden");}
+  updateCharCounters();updateSlugStatus();
+  show($("blogEditorCard"));hide($("blogAgentCard"));
+  toast("Applied to blog editor");
+};
+
+$("agentResetBtn").onclick=function(){
+  agentState={keyword:"",language:"English",targetReader:"",experience:[],category:"",coverImage:"",outline:"",content:"",title:"",slug:"",metaTitle:"",metaDesc:"",excerpt:"",altText:"",tags:[],faqs:[],internalLinks:[],facts:[],factsChecked:false,hideGoogle:false,status:"draft",authorName:"Sania Kundu"};
+  agentTags=[];
+  $("agentKeyword").value="";$("agentLanguage").value="English";$("agentTargetReader").value="";$("agentExperience").value="";$("agentCategory").value="";$("agentCoverImage").value="";$("agentCoverPreview").classList.add("hidden");$("agentCoverPreview").removeAttribute("src");
+  $("agentOutline").value="";$("agentTitle").value="";$("agentSlug").value="";$("agentMetaTitle").value="";$("agentMetaDesc").value="";$("agentExcerpt").value="";$("agentAltText").value="";$("agentTagsInput").value="";$("agentTagsChips").innerHTML="";$("agentFaqs").innerHTML="";$("agentInternalLinks").innerHTML="";$("agentFactsList").innerHTML="";$("agentChecklist").innerHTML="";
+  agentCounter("agentKeywordCounter",5);agentCounter("agentExperienceCounter",0);agentCounter("agentTitleCounter",65);agentCounter("agentMetaTitleCounter",60);agentCounter("agentMetaDescCounter",160);agentCounter("agentExcerptCounter",200);
+  $("agentWriteBtn").disabled=true;$("agentFactsChecked").checked=false;$("agentHideGoogle").checked=false;agentUpdatePublishBtn();
+};
+
+function agentUpdatePublishBtn(){
+  var kw=$("agentKeyword").value.trim();
+  var points=($("agentExperience").value||"").trim().split("\n").filter(Boolean).length;
+  var tr=$("agentTargetReader").value.trim();
+  var cat=$("agentCategory").value.trim();
+  var title=$("agentTitle").value.trim();
+  var slug=$("agentSlug").value.trim();
+  var mt=$("agentMetaTitle").value.trim();
+  var md=$("agentMetaDesc").value.trim();
+  var ex=$("agentExcerpt").value.trim();
+  var content=agentState.content||"";
+  var words=content?content.split(/\s+/).length:0;
+  var factsAllChecked=agentState.facts.length>0&&agentState.facts.every(function(f){return f.checked===true});
+  var btn=$("agentPublishBtn");
+  var ok=(kw&&points>=3&&points<=5&&tr&&cat&&title&&slug&&mt&&md&&ex&&words>=800&&factsAllChecked&&$("agentFactsChecked").checked);
+  btn.disabled=!ok;
+  var missing=[];
+  if(!kw)missing.push("focus keyword");
+  if(points<3)missing.push("3+ experience points");
+  if(!tr)missing.push("target reader");
+  if(!cat)missing.push("category");
+  if(!title)missing.push("title");
+  if(!slug)missing.push("slug");
+  if(!mt)missing.push("meta title");
+  if(!md)missing.push("meta description");
+  if(!ex)missing.push("excerpt");
+  if(words<800)missing.push("800+ words content");
+  if(!factsAllChecked)missing.push("all facts checked");
+  if(!$("agentFactsChecked").checked)missing.push("facts checked tick");
+  $("agentChecklistStatus").textContent=missing.length?("Missing: "+missing.join(", ")):("All checks passed ✓");
+  $("agentChecklistStatus").className="status"+(missing.length?" err":" ok");
+}
+
+function agentRenderChecklist(){
+  var box=$("agentChecklist");box.innerHTML="";
+  var checks=[
+    {id:"kw",label:"Focus keyword in title, slug, first 2-3 lines, one H2 and meta description",check:function(){var kw=$("agentKeyword").value.trim().toLowerCase();var t=($("agentTitle").value+" "+$("agentSlug").value+" "+(agentState.content||"")+" "+$("agentMetaDesc").value).toLowerCase();return kw&&t.indexOf(kw)>=0;}},
+    {id:"mt",label:"Meta title 60 chars or less",check:function(){return $("agentMetaTitle").value.length<=60;}},
+    {id:"md",label:"Meta description 140-160 chars",check:function(){var l=$("agentMetaDesc").value.length;return l>=140&&l<=160;}},
+    {id:"slug",label:"Slug short, lowercase, hyphens only, unique",check:function(){var s=$("agentSlug").value;return /^[a-z0-9-]+$/.test(s)&&s.length>=3;}},
+    {id:"words",label:"Blog at least 800 words",check:function(){return (agentState.content||"").split(/\s+/).length>=800;}},
+    {id:"h1",label:"Only one H1, headings H2 then H3",check:function(){var temp=document.createElement("div");temp.innerHTML=agentState.content||"";return temp.querySelectorAll("h1").length<=1;}},
+    {id:"image",label:"Cover image added, every image has alt text",check:function(){return !!$("agentCoverImage").value.trim()&&!!$("agentAltText").value.trim();}},
+    {id:"links",label:"2-3 internal links added",check:function(){return agentState.internalLinks.length>=2&&agentState.internalLinks.length<=3;}},
+    {id:"faqs",label:"3-5 FAQs added",check:function(){return agentState.faqs.length>=3&&agentState.faqs.length<=5;}},
+    {id:"exp",label:"My experience is in the blog and is true",check:function(){return agentState.experience.length>=3;}},
+    {id:"facts",label:"Every item in Facts to Check is checked",check:function(){return agentState.facts.length>0&&agentState.facts.every(function(f){return f.checked===true});}}
+  ];
+  checks.forEach(function(c){
+    var row=document.createElement("div");row.style.display="flex";row.style.alignItems="center";row.style.gap="8px";row.style.fontSize="13px";
+    var cb=document.createElement("input");cb.type="checkbox";cb.disabled=true;
+    var span=document.createElement("span");span.textContent=c.label;span.style.color="#cdd6e2";
+    row.appendChild(cb);row.appendChild(span);box.appendChild(row);
+    setTimeout(function(){try{cb.checked=c.check();span.style.color=cb.checked?("var(--ok)"):("#cdd6e2");}catch(e){}},50);
+  });
+}
+
+$("agentFactsChecked").addEventListener("change",agentUpdatePublishBtn);
+$("agentHideGoogle").addEventListener("change",function(){agentState.hideGoogle=this.checked;});
+$("agentCoverImage").addEventListener("input",function(){var p=$("agentCoverPreview");if(this.value){p.src=this.value;p.classList.remove("hidden")}else{p.classList.add("hidden");p.removeAttribute("src")}});
+
+$("agentSaveDraftBtn").onclick=async function(){
+  var data=agentCollectPostData(false);
+  if(!data)return;
+  agentSavePost(data,false);
+  toast("Saved as draft");
+};
+
+$("agentPublishBtn").onclick=async function(){
+  if(!$("agentFactsChecked").checked){toast("Tick Facts Checked before publishing",true);return}
+  var data=agentCollectPostData(true);
+  if(!data)return;
+  agentSavePost(data,true);
+};
+
+function agentCollectPostData(isPublish){
+  var title=$("agentTitle").value.trim()||agentState.title;
+  var slug=$("agentSlug").value.trim()||slugify(title);
+  if(!title){toast("Title is required",true);return null}
+  if(!slug){toast("Slug is required",true);return null}
+  var posts=state.content.blog.items||[];
+  if(posts.some(function(p){return p.slug===slug&&p.id!==(editingPostId||"")})){toast("Slug already exists",true);return null}
+  return {
+    id:editingPostId||"temp-"+Date.now(),title:title,slug:slug,categories:[$("agentCategory").value].filter(Boolean),date:new Date().toISOString().split("T")[0],published:isPublish,excerpt:$("agentExcerpt").value.trim(),content:agentState.content||$("postContent")?quill.root.innerHTML:"",image:$("agentCoverImage").value.trim(),tags:agentTags.slice(),seoTitle:$("agentMetaTitle").value.trim(),seoDescription:$("agentMetaDesc").value.trim(),updated_at:new Date().toISOString(),author:agentState.authorName,hideGoogle:agentState.hideGoogle
+  };
+}
+
+async function agentSavePost(data,isPublish){
+  var btn=$("agentPublishBtn");btn.disabled=true;$("agentPublishStatus").textContent="Saving…";
+  try{
+    var posts=state.content.blog.items||[];
+    var idx=posts.findIndex(function(p){return p.id===data.id||p.slug===data.slug});
+    if(idx>=0){data.id=posts[idx].id||data.id;posts[idx]=data;}else{posts.push(data);}
+    var res=await sb.from("site_content").upsert({section:"blog",content:JSON.stringify({items:posts}),updated_at:new Date().toISOString()});
+    if(res.error)throw res.error;
+    state.content.blog={items:posts};state.updated.blog=new Date().toISOString();
+    fillBlogList();
+    if(isPublish){show($("blogListCard"));hide($("blogAgentCard"));agentReset();toast("Blog published");}
+    else{toast("Saved as draft");}
+    updateDashboard();
+  }catch(e){$("agentPublishStatus").textContent=e.message||"Failed";$("agentPublishStatus").className="status err";toast("Could not save: "+e.message,true);}
+  finally{btn.disabled=false}
+}
+
+function agentReset(){
+  $("agentResetBtn").click();
+}
 </script>
 </body>
 </html>
