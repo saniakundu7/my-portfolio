@@ -9,7 +9,7 @@ Personal portfolio: AI, digital marketing and web projects (Disha Institute, Bra
 - `blog-post.html` – single blog post with hero image, table of contents, reading time, share buttons, tags, related posts, prev/next navigation.
 - `admin.html` – admin panel: login, content editor, enquiry inbox, blog management with Tiptap rich text editor, AI assistance, auto-save, live preview.
 - `api/ai.js` – Vercel serverless function for AI features (Groq API).
-- `api/send-enquiry.js` – Vercel serverless function for sending enquiry emails via Resend.
+- `api/send-enquiry.js` – Vercel serverless function for sending enquiry emails via Brevo.
 - `api/cron.js` – Vercel serverless function for cron health checks.
 - `supabase-rls.sql` – database tables, security policies and starter content.
 - `vercel.json` – Vercel configuration with clean URLs and rewrites.
@@ -27,13 +27,13 @@ Add these in Vercel Project Settings → Environment Variables:
 
 - `BREVO_API_KEY` – for sending enquiry emails (get from brevo.com, formerly Sendinblue)
 - `TO_EMAIL` – where to send enquiries (default: saniakundu7@gmail.com)
-- `FROM_EMAIL` – sender email (must be a verified sender in Brevo, e.g., noreply@yourdomain.com)
+- `FROM_EMAIL` – a sender email verified in Brevo; required for sending
 - `FROM_NAME` – sender name (default: "Portfolio")
 - `GROQ_API_KEY` – **required for AI features** in admin panel (get from console.groq.com)
 - `CRON_SECRET` – secret for cron health check endpoint
 - `SITE_URL` – your production URL (e.g., https://saniakundu.vercel.app)
 
-Enquiries from the website contact form are stored in the `enquiries` table. The admin panel can search, edit, delete and export them as CSV.
+Enquiries from the website contact form are stored in the `enquiries` table and emailed through the Vercel API. The GitHub Pages site calls `https://saniakundu.vercel.app/api/send-enquiry`; configure the Vercel environment variables above and redeploy after changing them. The admin panel can search, edit, delete and export enquiries as CSV.
 
 ## Blog Features
 
