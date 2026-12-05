@@ -477,19 +477,23 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
   }
   var sk=c.skills;
   if(sk&&Array.isArray(sk.items)){
-   var grid=document.querySelector(".grid"),caps=grid?[].slice.call(grid.querySelectorAll(".cap")):[];
-   sk.items.forEach(function(label,i){
-    if(caps[i]){
-     var cap=caps[i],icon=cap.querySelector("i");
-     while(cap.lastChild&&cap.lastChild!==icon)cap.removeChild(cap.lastChild);
-     cap.appendChild(document.createTextNode(label||""));
-    }else if(grid){
-     var d=document.createElement("div");d.className="cap";
-     var ic=document.createElement("i");ic.textContent="✦";
-     d.appendChild(ic);d.appendChild(document.createTextNode(label||""));grid.appendChild(d);
-    }
-   });
-   for(var i2=sk.items.length;i2<caps.length;i2++)caps[i2].style.display="none";
+    var grid=document.querySelector(".grid"),caps=grid?[].slice.call(grid.querySelectorAll(".cap")):[];
+    sk.items.forEach(function(item,i){
+      var label=typeof item==="string"?item:(item.name||"");
+      var icon=typeof item==="object"?(item.icon||""):"";
+      if(caps[i]){
+        var cap=caps[i],ic=cap.querySelector("i");
+        while(cap.lastChild&&cap.lastChild!==ic)cap.removeChild(cap.lastChild);
+        if(icon){ic.innerHTML=icon.startsWith("<")?icon:icon}
+        cap.appendChild(document.createTextNode(label||""));
+      }else if(grid){
+        var d=document.createElement("div");d.className="cap";
+        var ic=document.createElement("i");
+        if(icon){ic.innerHTML=icon.startsWith("<")?icon:icon}else{ic.textContent="✦"}
+        d.appendChild(ic);d.appendChild(document.createTextNode(label||""));grid.appendChild(d);
+      }
+    });
+    for(var i2=sk.items.length;i2<caps.length;i2++)caps[i2].style.display="none";
   }
   var pr=c.projects;
   if(pr&&Array.isArray(pr.items)){

@@ -276,10 +276,11 @@ tr:nth-child(even) td{background:var(--panel2)}
     </div>
 
     <div id="tab-tools" class="panel hidden">
-      <div class="pageHead"><div><h2>Tools & capabilities</h2><p class="muted small" style="margin:0">One tool per line. Existing icons stay with the first items.</p></div></div>
+      <div class="pageHead"><div><h2>Tools & capabilities</h2><p class="muted small" style="margin:0">Each tool can have an icon (emoji, SVG code, or image URL).</p></div></div>
       <div class="card">
-        <label>Capabilities<textarea id="skillsText" rows="12" placeholder="Digital marketing with AI&#10;HTML & CSS&#10;JavaScript"></textarea></label>
-        <div class="row"><button class="main" data-save="skills">Save tools</button><button data-reset="skills">Reset to default</button><span class="status" id="status-tools" role="status"></span></div>
+        <div id="skillRows"></div>
+        <button id="addSkill" class="tiny" type="button">+ Add tool</button>
+        <div class="row" style="margin-top:16px"><button class="main" data-save="skills">Save tools</button><button data-reset="skills">Reset to default</button><span class="status" id="status-tools" role="status"></span></div>
       </div>
     </div>
 
@@ -618,7 +619,7 @@ var DEFAULTS={
     story2:"I handle each project step by step: the idea, the design, the code and the AI tools.",
     story3:"My goal is simple: keep learning, keep building, and make things that help people.",
     journey:[{year:"2022",text:"Completed 10th grade (CBSE) at Balvikas Global School."},{year:"2024",text:"Completed 12th grade (CBSE) at Balvikas Global School."},{year:"2025-26",text:"Completed O Level."},{year:"Now",text:"Working as a web developer and AI digital marketer, building projects with AI."},{year:"Building",text:"The Disha Institute website and the puzzle game Brain Buzz."}]},
-  skills:{items:["Digital marketing with AI","HTML & CSS","JavaScript","Google AI Studio","AI prompting","OpenAI GPT","Claude AI","Deepgram","Vercel","Render","VS Code","Git & GitHub"]},
+  skills:{items:[{name:"Digital marketing with AI",icon:"📣"},{name:"HTML & CSS",icon:'<img src="skill-1.webp" width="108" height="108" alt="">'},{name:"JavaScript",icon:'<img src="skill-2.webp" width="108" height="108" alt="">'},{name:"Google AI Studio",icon:'<img src="skill-3.webp" width="108" height="108" alt="">'},{name:"AI prompting",icon:"💬"},{name:"OpenAI GPT",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#412991" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>'},{name:"Claude AI",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#D97757"><rect x="10.8" y="1.5" width="2.4" height="21" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y="1.5" width="2.4" height="21" rx="1.2" transform="rotate(30 12 12)"/><rect x="10.8" y="1.5" width="2.4" height="21" rx="1.2" transform="rotate(60 12 12)"/><rect x="10.8" y="1.5" width="2.4" height="21" rx="1.2" transform="rotate(90 12 12)"/></g></svg>'},{name:"Deepgram",icon:"🎙️"},{name:"Vercel",icon:"▲"},{name:"Render",icon:"🟣"},{name:"VS Code",icon:"💻"},{name:"Git & GitHub",icon:"⌘"}]},
   projects:{items:[
     {tag:"Project 01",title:"Disha Institute, Kaithal",desc:"A website for Disha Institute, a coaching institute in Kaithal for NEET, JEE, NDA, Sainik School, Olympiad and School Foundation.",points:["DSAT Scholarship and admissions section","Courses, gallery and contact pages","AI Assistant, plus WhatsApp and call buttons for enquiries"],link:"https://disha-institute.vercel.app/",code:"",image:""},
     {tag:"Project 02",title:"Brain Buzz",desc:"A puzzle game with hand-drawn brain teasers, built in Google AI Studio.",points:["200 adventure puzzles on a levels map","Daily puzzle with free coins, streak and badges","Detective ranks and easy keyboard shortcuts"],link:"https://brain-buzz-1.ai.studio/",code:"https://github.com/saniakundu7/Brain-buzz",image:""}
@@ -658,7 +659,14 @@ function addJourneyRow(year,text){var box=$("journeyRows"),row=document.createEl
   var b=document.createElement("button");b.type="button";b.className="danger tiny";b.textContent="Remove";b.onclick=function(){row.remove()};
   row.appendChild(y);row.appendChild(t);row.appendChild(b);box.appendChild(row)}
 function collectJourney(){var out=[];[].forEach.call(document.querySelectorAll("#journeyRows .repeatRow"),function(row){var y=row.querySelector(".jYear").value.trim(),t=row.querySelector(".jText").value.trim();if(y||t)out.push({year:y,text:t})});return out}
-function fillSkills(){var items=state.content.skills.items;$("skillsText").value=Array.isArray(items)?items.join("\n"):""}
+function fillSkills(){var items=state.content.skills.items;var box=$("skillRows");box.textContent="";if(!Array.isArray(items))return;items.forEach(function(s){addSkillRow(s.name||s,s.icon||"")})}
+function addSkillRow(name,icon){name=name||"";icon=icon||"";var box=$("skillRows"),card=document.createElement("div");card.className="itemCard";
+  var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=name||"New tool";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
+  var g=document.createElement("div");g.className="grid2";
+  g.appendChild(field("Tool name","sName",name));
+  g.appendChild(field("Icon (emoji, SVG, or image URL)","sIcon",icon));
+  card.appendChild(top);card.appendChild(g);box.appendChild(card)}
+function collectSkills(){var out=[];[].forEach.call(document.querySelectorAll("#skillRows .itemCard"),function(card){var n=card.querySelector(".sName").value.trim(),i=card.querySelector(".sIcon").value.trim();if(n)out.push({name:n,icon:i})});return out}
 function fillServices(){var box=$("serviceRows"),items=state.content.services.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addServiceRow)}
 function fillProjects(){var box=$("projectRows"),items=state.content.projects.items;box.textContent="";if(!Array.isArray(items))return;items.forEach(addProjectRow)}
 function addProjectRow(p){p=p||{};var box=$("projectRows"),card=document.createElement("div");card.className="itemCard";card.dataset.image=p.image||"";
@@ -748,7 +756,7 @@ function fillForms(){SECTIONS.forEach(fillSection)}
 function collect(name){
   if(name==="hero")return {status:$("heroStatus").value.trim(),heading:$("heroHeading").value.trim(),lead:$("heroLead").value.trim()};
   if(name==="about")return {titleHighlight:$("aboutHi").value.trim(),titleRest:$("aboutRest").value.trim(),photo:profilePhotoData,p1:$("aboutP1").value.trim(),p2:$("aboutP2").value.trim(),p3:$("aboutP3").value.trim(),cta:$("aboutCta").value.trim(),story1:$("storyP1").value.trim(),story2:$("storyP2").value.trim(),story3:$("storyP3").value.trim(),journey:collectJourney()};
-  if(name==="skills")return {items:$("skillsText").value.split("\n").map(function(s){return s.trim()}).filter(Boolean)};
+  if(name==="skills")return {items:collectSkills()};
   if(name==="projects")return {items:collectProjects()};
   if(name==="services")return {items:collectServices()};
   if(name==="contact")return {email:$("contactEmail").value.trim(),github:$("contactGithub").value.trim()};
@@ -1365,6 +1373,7 @@ $("addJourney").onclick=function(){addJourneyRow("","")};
 setupProfilePhoto();
 $("addProject").onclick=function(){addProjectRow({})};
 $("addService").onclick=function(){addServiceRow({})};
+$("addSkill").onclick=function(){addSkillRow("","")};
 $("search").oninput=renderEnquiries;
 $("serviceFilter").onchange=renderEnquiries;
 $("refreshBtn").onclick=function(){loadContent();loadEnquiries();toast("Refreshed")};
