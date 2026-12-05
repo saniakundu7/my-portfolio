@@ -199,7 +199,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 .stage{animation:pop .9s .2s ease both}.orbit{animation:spin 60s linear infinite}.ring{animation:glow 5s ease-in-out infinite}.dot{animation:ping 2s ease-out infinite}
 .chip{animation:bob 4.5s ease-in-out infinite}.ico{animation:unspin 24s linear infinite}.chip.c{animation-delay:-2.2s}@keyframes unspin{to{transform:rotate(-360deg)}}
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span{animation:none}.caret{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body::before,.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span,header nav,.head h2::after,.story::after,.enq::after{animation:none}.caret{animation:none;opacity:1;transform:none}.js .rv{opacity:1;transform:none;transition:none}}
 
 /* hover effects (magnifier on project shots) */
 .shot.pic img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -207,6 +207,38 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 .proj:hover .shot{box-shadow:0 0 0 1px rgba(108,196,212,.5),0 18px 40px rgba(0,0,0,.4)}
 .photo img{transition:transform .5s ease}
 .photo:hover img{transform:scale(1.06)}
+
+/* Portfolio-wide motion */
+body::before{content:"";position:fixed;z-index:-1;inset:-20%;pointer-events:none;background:radial-gradient(circle at 18% 22%,rgba(108,196,212,.07),transparent 24%),radial-gradient(circle at 82% 68%,rgba(160,138,214,.06),transparent 28%);animation:ambientMove 16s ease-in-out infinite alternate}
+@keyframes ambientMove{to{transform:translate3d(3%,4%,0) scale(1.08)}}
+header nav{animation:navDrop .8s .1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes navDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+.head h2{position:relative;display:inline-block}
+.head h2::after{content:"";position:absolute;left:50%;bottom:-14px;width:72px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform:translateX(-50%) scaleX(.25);animation:headingLine 3.2s .8s ease-in-out infinite}
+@keyframes headingLine{50%{transform:translateX(-50%) scaleX(1)}}
+.marq{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.cap{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s ease,box-shadow .35s ease,background .35s ease}
+.cap:hover{transform:translateY(-7px);box-shadow:0 14px 28px rgba(0,0,0,.28);background:linear-gradient(145deg,#18212b,var(--panel))}
+.cap i{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.cap:hover i{transform:scale(1.12) rotate(-4deg)}
+.story,.enq{position:relative;overflow:hidden}
+.story::after,.enq::after{content:"";position:absolute;right:-70px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(108,196,212,.12),transparent 68%);pointer-events:none;animation:glowFloat 6s ease-in-out infinite alternate}
+@keyframes glowFloat{to{transform:translate(-18px,-12px) scale(1.18)}}
+.tl div{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.tl div:hover{transform:translateX(8px);border-color:rgba(108,196,212,.45);box-shadow:-8px 10px 24px rgba(0,0,0,.18)}
+.card{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateY(-8px);border-color:rgba(108,196,212,.45);box-shadow:0 18px 34px rgba(0,0,0,.25)}
+.enq input,.enq select,.enq textarea{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.enq input:focus,.enq select:focus,.enq textarea:focus{transform:translateY(-2px)}
+.blog-featured{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.blog-featured:hover{transform:translateY(-5px);border-color:rgba(108,196,212,.35);box-shadow:0 18px 38px rgba(0,0,0,.24)}
+.blog-feat-img img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.blog-featured:hover .blog-feat-img img{transform:scale(1.035)}
+.stats div{transition:transform .35s ease,border-color .35s ease}
+.stats div:hover{transform:translateY(-6px);border-color:rgba(108,196,212,.45)}
+.js .rv.blog-card,.js .rv.blog-featured{transform:translateY(28px) scale(.97)}
+.js .rv.blog-card.in,.js .rv.blog-featured.in{transform:none}
+@media(max-width:760px){body::before{animation-duration:10s}.tl div:hover,.card:hover,.cap:hover,.stats div:hover{transform:none}.head h2::after{bottom:-10px}}
 </style>
 </head>
 <body>
@@ -335,8 +367,24 @@ var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function count(b){var t=b.firstChild,n=parseInt(t.nodeValue,10),s=null;if(!n||n<10)return;function f(ts){s=s||ts;var p=Math.min((ts-s)/1200,1);t.nodeValue=Math.round(n*p);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
 if(!rm&&"IntersectionObserver" in window){
  document.documentElement.classList.add("js");
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);if(e.target.parentNode.classList.contains("stats"))count(e.target.querySelector("b"))}})},{threshold:.15});
- document.querySelectorAll(".head,.about>div,.story,.jt,.tl>div,.cap,.stats>div,.proj,.card,.contact h2,.contact p,.contact .btns").forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);if(e.target.parentNode&&e.target.parentNode.classList.contains("stats"))count(e.target.querySelector("b"))}})},{threshold:.12,rootMargin:"0px 0px -5%"});
+ function reveal(root){
+  var scope=root||document;
+  scope.querySelectorAll(".head,.marq,.about>div,.story,.jt,.tl>div,.cap,.stats>div,.proj,.card,.enq,.blog-featured,.blog-card,.blog-layout,.contact h2,.contact p,.contact .btns,footer").forEach(function(el,i){
+   if(!el.classList.contains("rv")){
+    el.classList.add("rv");
+    el.style.transitionDelay=((i%5)*70)+"ms";
+    io.observe(el);
+   }
+  });
+ }
+ reveal(document);
+ if("MutationObserver" in window){
+  var motionObserver=new MutationObserver(function(records){
+   records.forEach(function(record){for(var i=0;i<record.addedNodes.length;i++){var node=record.addedNodes[i];if(node.nodeType===1){reveal(node);if(node.matches&&node.matches(".blog-featured,.blog-card,.proj,.cap,.card")){node.classList.add("rv");node.style.transitionDelay="70ms";io.observe(node)}}}});
+  });
+  motionObserver.observe(document.body,{childList:true,subtree:true});
+ }
 }
 var nm=document.getElementById("nm"),txt=nm.textContent.trim()||"Sania Kundu";nm.textContent="";
 txt.split("").forEach(function(c,i){var s=document.createElement("span");s.className="ch";s.setAttribute("aria-hidden","true");s.textContent=c===" "?"\u00a0":c;s.style.animationDelay=(0.5+i*0.13)+"s";nm.appendChild(s)});
