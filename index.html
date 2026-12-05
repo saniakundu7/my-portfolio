@@ -494,11 +494,23 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
     }
     var grid=document.getElementById("skillsGrid");
     if(grid){
+      var defaultIcons={};
+      [].forEach.call(grid.querySelectorAll(".cap"),function(cap){
+        var ic=cap.querySelector("i");
+        if(!ic)return;
+        var label="";
+        [].forEach.call(cap.childNodes,function(node){
+          if(node!==ic&&node.nodeType===3)label+=node.nodeValue||"";
+        });
+        label=label.trim();
+        if(label)defaultIcons[label]=ic.innerHTML;
+      });
       grid.textContent="";
       sk.items.forEach(function(item){
         if(!item)return;
         var label=typeof item==="string"?item:(item.name||"");
-        var icon=typeof item==="object"?(item.icon||""):"";
+        var icon=typeof item==="object"?(item.icon||""):("");
+        if(!icon)icon=defaultIcons[label]||"";
         if(!label)return;
         var cap=document.createElement("div");
         cap.className="cap";

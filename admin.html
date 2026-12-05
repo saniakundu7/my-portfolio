@@ -659,7 +659,12 @@ function addJourneyRow(year,text){var box=$("journeyRows"),row=document.createEl
   var b=document.createElement("button");b.type="button";b.className="danger tiny";b.textContent="Remove";b.onclick=function(){row.remove()};
   row.appendChild(y);row.appendChild(t);row.appendChild(b);box.appendChild(row)}
 function collectJourney(){var out=[];[].forEach.call(document.querySelectorAll("#journeyRows .repeatRow"),function(row){var y=row.querySelector(".jYear").value.trim(),t=row.querySelector(".jText").value.trim();if(y||t)out.push({year:y,text:t})});return out}
-function fillSkills(){var items=state.content.skills.items;var box=$("skillRows");box.textContent="";if(!Array.isArray(items))return;items.forEach(function(s){addSkillRow(s.name||s,s.icon||"")})}
+function fillSkills(){var items=state.content.skills.items;var box=$("skillRows");box.textContent="";if(!Array.isArray(items))return;items.forEach(function(s){
+  var name=typeof s==="string"?s:(s.name||"");
+  var icon=typeof s==="object"?(s.icon||""):"";
+  if(!icon){var defaults=DEFAULTS.skills.items||[];for(var i=0;i<defaults.length;i++){var d=defaults[i];if(d.name===name){icon=d.icon||"";break}}}
+  addSkillRow(name,icon);
+})}
 function addSkillRow(name,icon){name=name||"";icon=icon||"";var box=$("skillRows"),card=document.createElement("div");card.className="itemCard";
   var top=document.createElement("div");top.className="itemTop";var h=document.createElement("h4");h.textContent=name||"New tool";var rm=document.createElement("button");rm.type="button";rm.className="danger tiny";rm.textContent="Remove";rm.onclick=function(){card.remove()};top.appendChild(h);top.appendChild(rm);
   var g=document.createElement("div");g.className="grid2";
