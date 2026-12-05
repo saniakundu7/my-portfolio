@@ -247,7 +247,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 <p id="aboutP3">I care about building things people in my city can really use, like a website for a coaching institute.</p>
 <p class="cta" id="aboutCta">Have an idea? Let’s build something useful together.</p>
 </div>
-<div class="ap" id="ap">SK<em><i class="dot"></i>Kaithal, Haryana, India</em></div>
+<div class="ap" id="ap"><em>Kaithal, Haryana, India</em></div>
 </div>
 <div class="story"><h3>My Story</h3>
 <p id="storyP1">I learn by building real projects, one problem at a time.</p>
@@ -326,10 +326,10 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 for(var k=0;k<2;k++)names.forEach(function(n){h+="<span>"+n+"</span><span><i>✦</i></span>"});
 document.getElementById("trk").innerHTML=h;
 document.getElementById("file").addEventListener("change",function(e){
- var f=e.target.files[0];if(!f)return;
- var u=URL.createObjectURL(f),img=document.createElement("img");img.alt="Sania Kundu, web developer from Kaithal";img.src=u;
- document.getElementById("ph").appendChild(img);document.getElementById("hint").remove();
- var ap=document.getElementById("ap");ap.style.backgroundImage="url("+u+")";ap.firstChild.nodeValue="";
+  var f=e.target.files[0];if(!f)return;
+  var u=URL.createObjectURL(f),img=document.createElement("img");img.alt="Sania Kundu, web developer from Kaithal";img.src=u;
+  document.getElementById("ph").appendChild(img);document.getElementById("hint").remove();
+  var ap=document.getElementById("ap");ap.style.backgroundImage="url("+u+")";
 });
 var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function count(b){var t=b.firstChild,n=parseInt(t.nodeValue,10),s=null;if(!n||n<10)return;function f(ts){s=s||ts;var p=Math.min((ts-s)/1200,1);t.nodeValue=Math.round(n*p);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
@@ -343,9 +343,9 @@ txt.split("").forEach(function(c,i){var s=document.createElement("span");s.class
 var old=nm.querySelector(".caret");if(old)old.remove();var cr=document.createElement("span");cr.className="caret";cr.setAttribute("aria-hidden","true");nm.appendChild(cr);
 var PIC="profile.webp";
 (function(){var ph=document.getElementById("ph"),ap=document.getElementById("ap"),h=document.getElementById("hint");
- var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
- ph.firstChild.nodeValue="";ph.appendChild(im);if(h)h.remove();
- ap.firstChild.nodeValue="";ap.style.backgroundImage="url("+PIC+")";ap.style.backgroundPosition="50% 20%";})();
+  var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
+  ph.firstChild.nodeValue="";ph.appendChild(im);if(h)h.remove();
+  ap.style.backgroundImage="url("+PIC+")";ap.style.backgroundPosition="50% 20%";})();
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 var fm=document.getElementById("enq"),st=document.getElementById("enqs");
