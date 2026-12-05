@@ -28,7 +28,8 @@ a{color:var(--cyan)}
 .badge{min-width:22px;padding:1px 7px;border-radius:99px;background:rgba(108,196,212,.18);color:var(--cyan);font-size:12px;text-align:center}
 .tabs button.active .badge{background:rgba(11,26,31,.18);color:#0b1a1f}
 .sideFoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px}
-.main{flex:1;min-width:0;padding:28px;max-width:1400px;overflow-y:auto}
+.main{flex:1;min-width:0;padding:28px;overflow-y:auto}
+.main-inner{max-width:1400px;margin:0 auto}
 .panel{animation:up .3s ease both}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pageHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -210,7 +211,8 @@ tr:nth-child(even) td{background:var(--panel2)}
   </aside>
 
   <main class="main">
-    <div id="tab-dashboard" class="panel">
+    <div class="main-inner">
+      <div id="tab-dashboard" class="panel">
       <div class="pageHead"><div><h2>Dashboard</h2><p class="muted small" style="margin:0">Portfolio content and enquiry overview.</p></div><div class="row"><button class="main" id="publishAll">Publish all sections</button><button id="dashRefresh">Refresh data</button></div></div>
       <div class="stats">
         <div class="stat"><span>Signed in</span><b class="small" id="dashEmail">–</b></div>
@@ -553,6 +555,7 @@ tr:nth-child(even) td{background:var(--panel2)}
         <table id="tbl" class="hidden"><thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Message</th><th>Date</th><th>Actions</th></tr></thead><tbody></tbody></table>
         <p class="status" id="empty"></p>
       </div>
+    </div>
     </div>
   </main>
 </div>
