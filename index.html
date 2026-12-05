@@ -140,6 +140,9 @@ h2{font-size:clamp(30px,5.5vw,50px);line-height:1.1}h2 span{color:var(--cyan)}
     .hero>div:last-child{order:1}
     .btns{justify-content:center}
     .stage{width:min(100%,280px)}
+    .about{grid-template-columns:1fr;gap:20px;text-align:center}
+    .about .ap{order:0;width:min(100%,280px);margin:0 auto;aspect-ratio:1;border-radius:50%}
+    .ap em{left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap}
   }
 /* Scroll progress bar */
 #scrollProgress{position:fixed;top:0;left:0;height:4px;background:var(--cyan);transform:scaleX(0);transform-origin:0;z-index:50;transition:transform .1s linear;border-radius:0 0 4px 4px}
