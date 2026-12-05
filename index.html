@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 
 <section id="skills"><div class="wrap">
 <div class="head"><span class="tag">Tools I use</span><h2>My <span>Capabilities</span></h2></div>
-<div class="grid">
+<div class="grid" id="skillsGrid">
 <div class="cap"><i>📣</i>Digital marketing with AI</div><div class="cap"><i><img src="skill-1.webp" width="108" height="108" alt=""></i>HTML &amp; CSS</div>
 <div class="cap"><i><img src="skill-2.webp" width="108" height="108" alt=""></i>JavaScript</div>
 <div class="cap"><i><img src="skill-3.webp" width="108" height="108" alt=""></i>Google AI Studio</div>
@@ -371,7 +371,7 @@ fm.addEventListener("submit",function(e){e.preventDefault();
 // Scroll progress + back to top + active nav
 (function(){
  var progress=document.createElement("div");progress.id="scrollProgress";document.body.appendChild(progress);
- var topBtn=document.createElement("button");topBtn.id="backToTop";topBtn.setAttribute("aria-label":"Back to top");topBtn.textContent="↑";document.body.appendChild(topBtn);
+ var topBtn=document.createElement("button");topBtn.id="backToTop";topBtn.setAttribute("aria-label","Back to top");topBtn.textContent="↑";document.body.appendChild(topBtn);
  var sections=document.querySelectorAll("main section[id],.wrap.hero[id],.wrap.contact[id]");
  var navLinks=document.querySelectorAll("#navList a,nav ul a");
  function onScroll(){
@@ -477,23 +477,38 @@ links.forEach(function(a){a.addEventListener("click",function(){links.forEach(fu
   }
   var sk=c.skills;
   if(sk&&Array.isArray(sk.items)){
-    var grid=document.querySelector(".grid"),caps=grid?[].slice.call(grid.querySelectorAll(".cap")):[];
-    sk.items.forEach(function(item,i){
-      var label=typeof item==="string"?item:(item.name||"");
-      var icon=typeof item==="object"?(item.icon||""):"";
-      if(caps[i]){
-        var cap=caps[i],ic=cap.querySelector("i");
-        while(cap.lastChild&&cap.lastChild!==ic)cap.removeChild(cap.lastChild);
-        if(icon){ic.innerHTML=icon.startsWith("<")?icon:icon}
-        cap.appendChild(document.createTextNode(label||""));
-      }else if(grid){
-        var d=document.createElement("div");d.className="cap";
-        var ic=document.createElement("i");
-        if(icon){ic.innerHTML=icon.startsWith("<")?icon:icon}else{ic.textContent="✦"}
-        d.appendChild(ic);d.appendChild(document.createTextNode(label||""));grid.appendChild(d);
+    function setSkillIcon(el,icon){
+      el.textContent="";
+      if(icon.startsWith("<")){
+        el.innerHTML=icon;
+      }else if(icon.indexOf("http://")===0||icon.indexOf("https://")===0||icon.indexOf("data:image/")===0||icon.indexOf("/")===0||icon.indexOf("./")===0||icon.indexOf("../")===0||/\.(?:webp|png|jpe?g|gif|svg)(?:\?|#|$)/i.test(icon)){
+        var img=document.createElement("img");
+        img.src=icon;
+        img.alt="";
+        img.width=108;
+        img.height=108;
+        el.appendChild(img);
+      }else{
+        el.textContent=icon;
       }
-    });
-    for(var i2=sk.items.length;i2<caps.length;i2++)caps[i2].style.display="none";
+    }
+    var grid=document.getElementById("skillsGrid");
+    if(grid){
+      grid.textContent="";
+      sk.items.forEach(function(item){
+        if(!item)return;
+        var label=typeof item==="string"?item:(item.name||"");
+        var icon=typeof item==="object"?(item.icon||""):"";
+        if(!label)return;
+        var cap=document.createElement("div");
+        cap.className="cap";
+        var ic=document.createElement("i");
+        if(icon){setSkillIcon(ic,icon)}else{ic.textContent="✦"}
+        cap.appendChild(ic);
+        cap.appendChild(document.createTextNode(label));
+        grid.appendChild(cap);
+      });
+    }
   }
   var pr=c.projects;
   if(pr&&Array.isArray(pr.items)){
