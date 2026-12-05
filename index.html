@@ -199,7 +199,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 .stage{animation:pop .9s .2s ease both}.orbit{animation:spin 60s linear infinite}.ring{animation:glow 5s ease-in-out infinite}.dot{animation:ping 2s ease-out infinite}
 .chip{animation:bob 4.5s ease-in-out infinite}.ico{animation:unspin 24s linear infinite}.chip.c{animation-delay:-2.2s}@keyframes unspin{to{transform:rotate(-360deg)}}
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span{animation:none}.ch,.caret{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span{animation:none}.caret{animation:none;opacity:1;transform:none}}
 
 /* hover effects (magnifier on project shots) */
 .shot.pic img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -338,7 +338,7 @@ if(!rm&&"IntersectionObserver" in window){
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);if(e.target.parentNode.classList.contains("stats"))count(e.target.querySelector("b"))}})},{threshold:.15});
  document.querySelectorAll(".head,.about>div,.story,.jt,.tl>div,.cap,.stats>div,.proj,.card,.contact h2,.contact p,.contact .btns").forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
 }
-var nm=document.getElementById("nm"),txt=nm.textContent;nm.textContent="";
+var nm=document.getElementById("nm"),txt=nm.textContent.trim()||"Sania Kundu";nm.textContent="";
 txt.split("").forEach(function(c,i){var s=document.createElement("span");s.className="ch";s.setAttribute("aria-hidden","true");s.textContent=c===" "?"\u00a0":c;s.style.animationDelay=(0.5+i*0.13)+"s";nm.appendChild(s)});
 var old=nm.querySelector(".caret");if(old)old.remove();var cr=document.createElement("span");cr.className="caret";cr.setAttribute("aria-hidden","true");nm.appendChild(cr);
 var PIC="profile.webp";
