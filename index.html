@@ -128,14 +128,19 @@ h2{font-size:clamp(30px,5.5vw,50px);line-height:1.1}h2 span{color:var(--cyan)}
 .shot span{position:relative;z-index:1;animation:bob 4.5s ease-in-out infinite}.shot span::before,.shot span::after{content:"✦";position:absolute;color:var(--cyan);animation:twinkle 2.4s ease-in-out infinite}.shot span::after{right:-30px;top:-20px;font-size:18px}.shot span::before{left:-26px;bottom:-14px;font-size:12px;animation-delay:-1.2s}@keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(25deg)}}
 .shot.pic{display:block;padding:0}.shot.pic img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#0a0f16}.shot.pic::before{display:none}
 /* Mobile nav toggle */
-.navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
-@media(max-width:760px){
-  .navToggle{display:block}
-  #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
-  #navList.open{display:flex}
-  #navList li{margin:6px 0;width:100%;text-align:center}
-  #navList li a{padding:12px 20px;width:100%;display:block;font-size:16px}
-}
+  .navToggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:6px 10px}
+  @media(max-width:760px){
+    .navToggle{display:block}
+    #navList{position:fixed;inset:56px 0 0 0;background:rgba(16,21,28,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 0;gap:0;overflow-y:auto;display:none;z-index:6}
+    #navList.open{display:flex}
+    #navList li{margin:6px 0;width:100%;text-align:center}
+    #navList li a{padding:12px 20px;width:100%;display:block;font-size:16px}
+    .hero{grid-template-columns:1fr;min-height:auto;padding:30px 0;text-align:center}
+    .hero>div:first-child{order:2}
+    .hero>div:last-child{order:1}
+    .btns{justify-content:center}
+    .stage{width:min(100%,280px)}
+  }
 /* Scroll progress bar */
 #scrollProgress{position:fixed;top:0;left:0;height:4px;background:var(--cyan);transform:scaleX(0);transform-origin:0;z-index:50;transition:transform .1s linear;border-radius:0 0 4px 4px}
 /* Back to top */
