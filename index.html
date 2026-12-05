@@ -193,13 +193,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;color:v
 .blog-card-link{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:99px;color:var(--text);font-weight:600;font-size:13px}
 .blog-card-link:hover{border-color:var(--cyan);color:var(--cyan)}
 @media(max-width:760px){.blog-featured{grid-template-columns:1fr;gap:20px;padding:20px}.blog-grid{grid-template-columns:1fr}}
-.name{font:700 clamp(28px,4.4vw,42px)/1.2 "Exo 2",sans-serif;margin:22px 0 0;color:#eef2f7;text-shadow:0 0 8px rgba(108,196,212,.2)}::selection{background:rgba(108,196,212,.3);color:#fff}.name{user-select:none;-webkit-user-select:none}.name::before,.name::after{content:none !important}.ch{display:inline-block;opacity:0;transform:translateY(16px) scale(.7);animation:letter .5s ease forwards}.caret{display:inline-block;width:3px;height:.9em;margin-left:6px;vertical-align:-.1em;background:var(--cyan);animation:blink 1s steps(1) infinite}@keyframes letter{to{opacity:1;transform:none}}@keyframes blink{50%{opacity:0}}.hero>div:first-child>:nth-child(5){animation-delay:.6s}
+.name{font:700 clamp(28px,4.4vw,42px)/1.2 "Exo 2",sans-serif;margin:22px 0 0;color:#eef2f7}.name{user-select:none;-webkit-user-select:none}::selection{background:rgba(108,196,212,.3);color:#fff}.hero>div:first-child>:nth-child(5){animation-delay:.6s}
 @keyframes bob{50%{transform:translateY(-8px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes glow{50%{box-shadow:0 0 34px rgba(108,196,212,.18)}}@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes ping{0%{box-shadow:0 0 0 0 rgba(95,207,128,.6)}100%{box-shadow:0 0 0 10px rgba(95,207,128,0)}}
 .hero>div:first-child>*{animation:up .7s ease both}.hero>div:first-child>:nth-child(2){animation-delay:.15s}.hero>div:first-child>:nth-child(3){animation-delay:.3s}.hero>div:first-child>:nth-child(4){animation-delay:.45s}
 .stage{animation:pop .9s .2s ease both}.orbit{animation:spin 60s linear infinite}.ring{animation:glow 5s ease-in-out infinite}.dot{animation:ping 2s ease-out infinite}
 .chip{animation:bob 4.5s ease-in-out infinite}.ico{animation:unspin 24s linear infinite}.chip.c{animation-delay:-2.2s}@keyframes unspin{to{transform:rotate(-360deg)}}
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){body::before,.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span,header nav,.head h2::after,.story::after,.enq::after{animation:none}.caret{animation:none;opacity:1;transform:none}.js .rv{opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){body::before,.track{animation:none}html{scroll-behavior:auto}.hero>div:first-child>*,.stage,.orbit,.ring,.dot,.ico,.chip,.spin,.shot::after,.shot::before,.shot span,.shot span::before,.shot span::after,.pill,.proj .btn::after,.dh span,header nav,.head h2::after,.story::after,.enq::after{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
 
 /* hover effects (magnifier on project shots) */
 .shot.pic img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -386,9 +386,6 @@ if(!rm&&"IntersectionObserver" in window){
   motionObserver.observe(document.body,{childList:true,subtree:true});
  }
 }
-var nm=document.getElementById("nm"),txt=nm.textContent.trim()||"Sania Kundu";nm.textContent="";
-txt.split("").forEach(function(c,i){var s=document.createElement("span");s.className="ch";s.setAttribute("aria-hidden","true");s.textContent=c===" "?"\u00a0":c;s.style.animationDelay=(0.5+i*0.13)+"s";nm.appendChild(s)});
-var old=nm.querySelector(".caret");if(old)old.remove();var cr=document.createElement("span");cr.className="caret";cr.setAttribute("aria-hidden","true");nm.appendChild(cr);
 var PIC="profile.webp";
 (function(){var ph=document.getElementById("ph"),ap=document.getElementById("ap"),h=document.getElementById("hint");
   var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
