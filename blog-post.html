@@ -235,7 +235,15 @@ function hide(el){el.classList.add("hidden")}
 
 function fmtDate(d){if(!d)return "";var dt=new Date(d);return isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
 function readingTime(text){var words=(text||"").trim().split(/\s+/).length;var mins=Math.max(1,Math.ceil(words/200));return mins+" min read"}
-function getSlug(){var params=new URLSearchParams(window.location.search);return params.get("slug")||""}
+function getSlug(){
+  var params=new URLSearchParams(window.location.search);
+  var s=params.get("slug");
+  if(s)return s;
+  var path=window.location.pathname;
+  var m=path.match(/(?:^|\/)(?:blog|blog-post)\/([^\/]+)\/?$/);
+  if(m)return decodeURIComponent(m[1]);
+  return "";
+}
 function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
