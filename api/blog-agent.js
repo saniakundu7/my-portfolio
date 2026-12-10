@@ -114,7 +114,14 @@ async function getExistingPosts() {
 async function checkAdminJwt(token) {
   const { res, data } = await fetchJson(
     SUPABASE_URL + "/auth/v1/user",
-    { method: "GET", headers: await supabaseHeaders(token) },
+    {
+      method: "GET",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+    },
     8000
   );
   return res.ok && data && (data.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
