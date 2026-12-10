@@ -148,7 +148,7 @@ async function callGroq(settings, category, existingPosts, overrides) {
     "Language: " + settings.language,
     "Target reader: " + settings.targetReader,
     "Tone: " + (settings.tone || DEFAULT_SETTINGS.tone),
-    "Author's real experience points (weave at least 2 naturally in first person. NEVER invent numbers, prices, dates, client names or results): " + JSON.stringify(settings.authorPoints || []),
+    "Author's real experience points (true points from admin; write in first person 'I' using ONLY these. NEVER invent numbers, prices, dates, client names, results, or personal stories): " + JSON.stringify(settings.authorPoints || []),
     "",
     "Already published topics (do NOT repeat or nearly repeat any):",
     existingTitles || "(none yet)",
@@ -162,6 +162,8 @@ async function callGroq(settings, category, existingPosts, overrides) {
     "- Add a final h2 section 'Frequently Asked Questions' with 3 h3 questions and short answers.",
     "- Never mention that you are AI or that this was auto-generated. Write as the author herself.",
     "- Do not invent statistics, prices, rankings or quotes. If unsure, keep it general and practical.",
+    "- Do NOT invent any personal story, client name, shop, or city (for example do not make up 'Jaipur ka tailor' or 'Darjeeling ki chai stall'). Use only the experience points above.",
+    "- If the experience points are empty, write a general, educational post in third-person tone; do not write in first person 'I' and do not add personal examples.",
     "",
     "OUTPUT FORMAT (exactly this structure, nothing before JSON_START and nothing after HTML_END):",
     "JSON_START",
@@ -249,24 +251,47 @@ function uniqueSlug(base, existingPosts) {
   return candidate;
 }
 
+function pixabayKeywords(topic) {
+  var t = (topic || "technology").toLowerCase().trim().replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
+  var words = t.split(/\s+/).filter(Boolean);
+  var ks = [];
+  if (words.length) ks.push(words.slice(0, 3).join(" "));
+  if (words.length >= 2) ks.push(words.slice(0, 2).join(" "));
+  var fallback = ["small business", "digital marketing", "laptop", "smartphone", "social media"];
+  for (var i = 0; i < fallback.length && ks.length < 3; i++) {
+    if (t.indexOf(fallback[i]) < 0) ks.push(fallback[i]);
+  }
+  return ks;
+}
+
+var PIXABAY_ABSTRACT = ["scrabble", "tile", "tiles", "alphabet", "font", "abstract", "texture", "pattern", "background"];
+
 async function fetchPixabayImage(keyword, altText) {
   const key = process.env.PIXABAY_API_KEY;
   if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
-  const q = encodeURIComponent((keyword || "technology").replace(/[^\w\s]/g, " ").trim().slice(0, 60));
-  const url =
-    "https://pixabay.com/api/?key=" + key +
-    "&q=" + q +
-    "&image_type=photo&orientation=horizontal&category=computer,science,business&per_page=8&safesearch=true";
-  try {
-    const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
-    if (!res.ok || !data || !Array.isArray(data.hits) || !data.hits.length) {
-      return { image: "", imageError: "No Pixabay image found" };
+  var keywords = pixabayKeywords(keyword);
+  for (var i = 0; i < keywords.length; i++) {
+    var q = encodeURIComponent(keywords[i].slice(0, 60));
+    var url =
+      "https://pixabay.com/api/?key=" + key +
+      "&q=" + q +
+      "&image_type=photo&orientation=horizontal&category=computer,science,business&per_page=10&safesearch=true";
+    try {
+      const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
+      if (!res.ok || !data || !Array.isArray(data.hits)) continue;
+      for (var j = 0; j < data.hits.length; j++) {
+        var hit = data.hits[j];
+        var tags = (((hit.tags || "") + " " + (hit.user || "") + " " + (hit.type || "")).toLowerCase());
+        var bad = PIXABAY_ABSTRACT.some(function (w) { return tags.indexOf(w) >= 0; });
+        if (bad) continue;
+        var image = hit.largeImageURL || hit.webformatURL || "";
+        if (image) return { image: image, width: hit.imageWidth || 0 };
+      }
+    } catch (err) {
+      continue;
     }
-    const hit = data.hits[0];
-    return { image: hit.largeImageURL || hit.webformatURL || "", width: hit.imageWidth || 0 };
-  } catch (err) {
-    return { image: "", imageError: err.message };
   }
+  return { image: "", imageError: "No relevant Pixabay image found" };
 }
 
 async function publishToBlogger(post, html) {

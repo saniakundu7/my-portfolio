@@ -239,16 +239,16 @@ function getSlug(){var params=new URLSearchParams(window.location.search);return
 function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
-  var res=await sb.from("site_content").select("content").eq("section","blog").single();
-  if(res.error||!res.data||!res.data.content)return null;
   try{
+    var res=await sb.from("site_content").select("content").eq("section","blog").single();
+    if(res.error||!res.data||!res.data.content)return null;
     var data=JSON.parse(res.data.content);
-    var posts=Array.isArray(data.items)?data.items:[];
+    var posts=Array.isArray(data.items)?data.items.filter(function(p){return p&&p.published===true}):[];
     var post=posts.find(function(p){return p.slug===slug});
     if(post){
       var idx=posts.findIndex(function(p){return p.slug===slug});
       post._index=idx;
-      post._allPosts=posts.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+      post._allPosts=posts.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
     }
     return post;
   }catch(e){return null}
@@ -447,11 +447,15 @@ function showError(msg){
 
 async function init(){
   showLoading();
-  var slug=getSlug();
-  if(!slug){showError("No post specified.");return}
-  var post=await loadPost(slug);
-  if(!post){showError("Post not found.");return}
-  renderPost(post);
+  try{
+    var slug=getSlug();
+    if(!slug){showError("No post specified.");return}
+    var post=await loadPost(slug);
+    if(!post){showError("Post not found.");return}
+    renderPost(post);
+  }catch(e){
+    showError("Post not found.");
+  }
 }
 init();
 </script>
