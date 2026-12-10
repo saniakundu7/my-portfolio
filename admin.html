@@ -395,6 +395,27 @@ tr:nth-child(even) td{background:var(--panel2)}
           <button type="button" id="agentResetBtn" class="tiny">Reset agent fields</button>
         </div>
 
+        <div class="itemCard" style="margin-top:14px">
+          <div style="font-weight:700;color:var(--cyan)">🤖 Auto-Publish Blog Agent</div>
+          <p class="muted small" style="margin:6px 0 10px">ON karne par agent roz subah <strong>8:30 baje (IST)</strong> tumhari neeche wali settings ke hisaab se ek naya blog khud likhkar publish karega — pehle wale topics repeat nahi karega, cover image Pixabay se lega, aur Blogger + portfolio dono par post hoga. Language, Target Reader aur Experience Notes Step 1 wale hi use honge — ek baar bhar kar Save kar do.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+            <input type="checkbox" id="autoBlogEnabled" checked> Auto-publish ON (daily ek blog)
+          </label>
+          <div style="margin:10px 0 4px;font-weight:600">Categories (jinme se roz ek rotate hoga)</div>
+          <div class="row" style="gap:14px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="autoBlogCat" value="AI" checked>AI</label>
+            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="autoBlogCat" value="Web Development" checked>Web Development</label>
+            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="autoBlogCat" value="Digital Marketing" checked>Digital Marketing</label>
+            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="autoBlogCat" value="Career" checked>Career</label>
+          </div>
+          <div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap">
+            <button type="button" class="main" id="autoBlogSaveBtn">💾 Save Auto Settings</button>
+            <button type="button" id="autoBlogPublishNowBtn">🚀 Publish One Blog Now</button>
+            <button type="button" class="tiny" id="autoBlogStatusBtn">Agent Status Check Karo</button>
+          </div>
+          <div class="status" id="autoBlogStatus" style="margin-top:8px" role="status"></div>
+        </div>
+
         <div style="font-weight:600;color:var(--cyan);margin:14px 0 8px">Step 1 — You fill (AI needs these)</div>
         <div class="grid2" style="margin-bottom:10px">
           <label>Focus Keyword <span class="muted small">(2–5 words)</span>
@@ -427,6 +448,8 @@ tr:nth-child(even) td{background:var(--panel2)}
         </label>
         <label>Cover Image URL <span class="muted small">(best 1200×630, under 300 KB)</span>
           <input type="url" id="agentCoverImage" placeholder="https://example.com/image.jpg" aria-label="Cover image URL">
+          <span class="muted small">Paste an image URL or upload an image below.</span>
+          <input type="file" id="agentCoverImageFile" accept="image/*" aria-label="Upload cover image" style="max-width:260px;margin-top:6px">
           <img id="agentCoverPreview" class="imgPreview hidden" alt="Cover image preview">
         </label>
 
@@ -721,7 +744,7 @@ function compressImage(file,done){
 }
 async function uploadToStorage(file,folder){
   if(!state.user){toast("Sign in to upload images",true);return null}
-  var ext=file.name.split(".").pop();
+  var ext=file.name&&file.name.indexOf(".")>=0?file.name.split(".").pop():(file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp");
   var path=folder+"/"+state.user.id+"-"+Date.now()+"."+ext;
   var res=await sb.storage.from("portfolio").upload(path,file,{cacheControl:"3600",upsert:true});
   if(res.error){toast(res.error.message,true);return null}
@@ -1400,7 +1423,7 @@ function handleSession(session){
   if(session){
     hide("loginScreen");show("app");
     $("authInfo").textContent=session.user.email||"";
-    if(state.userId!==session.user.id){state.userId=session.user.id;loadContent();loadEnquiries()}
+    if(state.userId!==session.user.id){state.userId=session.user.id;loadContent();loadEnquiries();loadAutoBlogSettings()}
   }else{
     state.userId=null;state.ready=false;show("loginScreen");hide("app");
   }
@@ -1717,6 +1740,18 @@ function agentRenderChecklist(){
 $("agentFactsChecked").addEventListener("change",agentUpdatePublishBtn);
 $("agentHideGoogle").addEventListener("change",function(){agentState.hideGoogle=this.checked;});
 $("agentCoverImage").addEventListener("input",function(){var p=$("agentCoverPreview");if(this.value){p.src=this.value;p.classList.remove("hidden")}else{p.classList.add("hidden");p.removeAttribute("src")}});
+$("agentCoverImageFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast("Choose an image file",true);return}
+  compressImage(f,async function(data){
+    var blob=await fetch(data).then(function(r){return r.blob()});
+    var url=await uploadToStorage(blob,"blog");
+    if(!url)return;
+    $("agentCoverImage").value=url;
+    var preview=$("agentCoverPreview");preview.src=url;preview.classList.remove("hidden");
+    toast("Cover image uploaded to bucket");
+  });
+});
 
 $("agentSaveDraftBtn").onclick=async function(){
   var data=agentCollectPostData(false);
@@ -1764,6 +1799,92 @@ async function agentSavePost(data,isPublish){
 function agentReset(){
   $("agentResetBtn").click();
 }
+
+async function loadAutoBlogSettings(){
+  try{
+    var res=await sb.from("site_content").select("content").eq("section","blog_agent").single();
+    if(res.error||!res.data||!res.data.content)return;
+    var data=res.data.content;
+    if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return}}
+    if(!data||typeof data!=="object")return;
+    $("autoBlogEnabled").checked=data.enabled!==false;
+    document.querySelectorAll(".autoBlogCat").forEach(function(cb){
+      cb.checked=!Array.isArray(data.categories)||data.categories.indexOf(cb.value)>=0;
+    });
+    if(data.language)$("agentLanguage").value=data.language;
+    if(data.targetReader)$("agentTargetReader").value=data.targetReader;
+    if(Array.isArray(data.authorPoints)&&data.authorPoints.length)$("agentExperience").value=data.authorPoints.join("\n");
+  }catch(e){console.error("loadAutoBlogSettings failed",e)}
+}
+
+function autoBlogStatus(msg,isErr){
+  var el=$("autoBlogStatus");el.textContent=msg;el.className="status"+(isErr?" err":"");
+}
+
+async function autoBlogToken(){
+  var sess=await sb.auth.getSession();
+  return sess&&sess.data&&sess.data.session?sess.data.session.access_token:"";
+}
+
+$("autoBlogSaveBtn").onclick=async function(){
+  var cats=[];
+  document.querySelectorAll(".autoBlogCat").forEach(function(cb){if(cb.checked)cats.push(cb.value)});
+  if(!cats.length){autoBlogStatus("Kam se kam 1 category select karo.",true);return}
+  var data={
+    enabled:$("autoBlogEnabled").checked,
+    language:$("agentLanguage").value||"English",
+    targetReader:$("agentTargetReader").value.trim(),
+    authorPoints:($("agentExperience").value||"").split("\n").map(function(s){return s.trim()}).filter(Boolean),
+    categories:cats,
+    authorName:"Sania Kundu"
+  };
+  var points=$("agentExperience").value.trim().split("\n").filter(Boolean).length;
+  if(data.enabled&&(points<3||!data.targetReader)){autoBlogStatus("Auto agent ke liye Step 1 me Target Reader aur kam se kam 3 Experience points bharna zaroori hai.",true);toast("Fill Target Reader + 3 experience points first",true);return}
+  this.disabled=true;autoBlogStatus("Saving auto settings…");
+  try{
+    var res=await sb.from("site_content").upsert({section:"blog_agent",content:JSON.stringify(data),updated_at:new Date().toISOString()});
+    if(res.error)throw res.error;
+    autoBlogStatus(data.enabled?"✅ Auto-Publish ON hai. Roz 8:30 baje (IST) ek naya blog publish hoga.":"⏸ Auto-Publish OFF hai. Blog tabhi publish hoga jab tum 'Publish One Blog Now' dabao.");
+    toast("Auto blog settings saved");
+  }catch(e){autoBlogStatus("Save failed: "+e.message,true)}
+  finally{this.disabled=false}
+};
+
+$("autoBlogPublishNowBtn").onclick=async function(){
+  var token=await autoBlogToken();
+  if(!token){autoBlogStatus("Please sign in first",true);return}
+  this.disabled=true;autoBlogStatus("🤖 Agent blog likh raha hai… isme 20-40 second lag sakte hain, page mat band karo.");
+  try{
+    var res=await fetch("/api/blog-agent",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({force:true})});
+    var data=await res.json();
+    if(!res.ok||!data.ok)throw new Error(data.error||"Publish failed");
+    if(data.skipped){autoBlogStatus(data.reason,true);return}
+    var parts=["✅ Published: "+data.title];
+    if(data.blogger&&data.blogger.ok)parts.push("Blogger: "+data.blogger.url);
+    else if(data.blogger&&data.blogger.error)parts.push("Blogger error: "+data.blogger.error);
+    if(data.site&&data.site.ok)parts.push("Portfolio blog par live hai: "+data.siteUrl);
+    else if(data.site&&data.site.error)parts.push("Portfolio note: "+data.site.error);
+    autoBlogStatus(parts.join(" | "));
+    toast("Auto blog published");
+    loadContent();
+  }catch(e){autoBlogStatus("Publish failed: "+e.message,true);toast("Publish failed: "+e.message,true)}
+  finally{this.disabled=false}
+};
+
+$("autoBlogStatusBtn").onclick=async function(){
+  var token=await autoBlogToken();
+  if(!token){autoBlogStatus("Please sign in first",true);return}
+  this.disabled=true;autoBlogStatus("Checking agent status…");
+  try{
+    var res=await fetch("/api/blog-agent?action=status",{headers:{"Authorization":"Bearer "+token}});
+    var data=await res.json();
+    if(!res.ok||!data.ok)throw new Error(data.error||"Status check failed");
+    var c=data.configured;
+    var mark=function(v){return v?"✓":"✗ MISSING"};
+    autoBlogStatus("Agent "+(data.settings.enabled?"ON":"OFF")+" | Groq: "+mark(c.groq)+" | Pixabay: "+mark(c.pixabay)+" | Blogger: "+mark(c.blogger)+" | Portfolio write (SUPABASE_SERVICE_ROLE_KEY): "+mark(c.supabaseWrite)+" | Email: "+mark(c.brevo)+" | Existing posts: "+data.existingPosts+" | Language: "+data.settings.language);
+  }catch(e){autoBlogStatus("Status failed: "+e.message,true)}
+  finally{this.disabled=false}
+};
 </script>
 </body>
 </html>

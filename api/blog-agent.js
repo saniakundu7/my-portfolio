@@ -1,0 +1,516 @@
+export const config = { maxDuration: 60 };
+
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://rjmkuescftmslqchvrbx.supabase.co";
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY ||
+  "sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "saniakundu7@gmail.com";
+const SITE_URL = (process.env.SITE_URL || "https://saniakundu.vercel.app").replace(/\/+$/, "");
+
+const DEFAULT_SETTINGS = {
+  enabled: true,
+  language: "English",
+  categories: ["AI", "Web Development", "Digital Marketing", "Career"],
+  targetReader:
+    "Beginners, students and small business owners in India who want practical, honest guidance on AI, websites and digital marketing.",
+  authorPoints: [
+    "I build websites, AI tools and digital marketing projects for students and small businesses.",
+    "I work on AI and web projects at Brain Buzz and learn by shipping real projects at Disha Institute.",
+    "I explain technology in simple language with real examples, no hype.",
+  ],
+  authorName: "Sania Kundu",
+  tone: "Friendly, practical, honest. No clickbait, no fake promises.",
+};
+
+function slugify(text) {
+  return (text || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function todayISODate() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function dayOfYear(date) {
+  const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+  return Math.floor((date - start) / 86400000);
+}
+
+async function fetchJson(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {}
+    return { res, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function supabaseHeaders(key, extra) {
+  return {
+    apikey: key,
+    Authorization: "Bearer " + key,
+    "Content-Type": "application/json",
+    ...(extra || {}),
+  };
+}
+
+async function readSiteContent(section) {
+  const url =
+    SUPABASE_URL +
+    "/rest/v1/site_content?section=eq." +
+    encodeURIComponent(section) +
+    "&select=content,updated_at";
+  const { res, data } = await fetchJson(url, {
+    method: "GET",
+    headers: await supabaseHeaders(SUPABASE_ANON_KEY),
+  }, 8000);
+  if (!res.ok || !Array.isArray(data) || !data.length) return null;
+  return data[0];
+}
+
+function parseContent(raw) {
+  if (!raw) return {};
+  if (typeof raw === "object") return raw;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+async function getSettings() {
+  try {
+    const row = await readSiteContent("blog_agent");
+    const saved = parseContent(row ? row.content : null);
+    return { ...DEFAULT_SETTINGS, ...(saved && typeof saved === "object" ? saved : {}) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+async function getExistingPosts() {
+  try {
+    const row = await readSiteContent("blog");
+    const parsed = parseContent(row ? row.content : null);
+    return Array.isArray(parsed.items) ? parsed.items : [];
+  } catch {
+    return [];
+  }
+}
+
+async function checkAdminJwt(token) {
+  const { res, data } = await fetchJson(
+    SUPABASE_URL + "/auth/v1/user",
+    { method: "GET", headers: await supabaseHeaders(token) },
+    8000
+  );
+  return res.ok && data && (data.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+
+async function authenticate(req) {
+  const auth = req.headers.authorization || "";
+  const secret = process.env.CRON_SECRET || "";
+  if (secret && auth === "Bearer " + secret) return { ok: true, via: "cron" };
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (token) {
+    try {
+      if (await checkAdminJwt(token)) return { ok: true, via: "admin" };
+    } catch {}
+  }
+  return { ok: false };
+}
+
+async function callGroq(settings, category, existingPosts, overrides) {
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  const existingTitles = existingPosts
+    .slice(0, 40)
+    .map((p) => "- " + (p.title || "") + " [" + (p.slug || "") + "]")
+    .join("\n");
+  const now = new Date();
+  const prompt = [
+    "You are the automatic blog agent for " + settings.authorName + ", who works on AI, web development and digital marketing projects (Brain Buzz, Disha Institute).",
+    "TASK: Write ONE complete, ready-to-publish blog post for today, " + todayISODate() + ".",
+    "Category for this post (do not change): " + category,
+    overrides.keyword ? "Focus keyword (do not change): " + overrides.keyword : "Choose one practical, searchable focus keyword (2-5 words) for this category that an Indian beginner would search. Use a topic that has NOT been covered below.",
+    "Language: " + settings.language,
+    "Target reader: " + settings.targetReader,
+    "Tone: " + (settings.tone || DEFAULT_SETTINGS.tone),
+    "Author's real experience points (weave at least 2 naturally in first person. NEVER invent numbers, prices, dates, client names or results): " + JSON.stringify(settings.authorPoints || []),
+    "",
+    "Already published topics (do NOT repeat or nearly repeat any):",
+    existingTitles || "(none yet)",
+    "",
+    "STRICT RULES:",
+    "- 900-1300 words of real, useful content. Short paragraphs of 2-4 lines.",
+    "- HTML only in the content part: use h2, h3, p, ul, li, strong, em, blockquote. NO h1 tag (the site adds its own title). No markdown.",
+    "- Use 5-8 h2 headings, h3 only under an h2. Include the focus keyword in exactly one h2.",
+    "- Put the focus keyword in the title and in the first 2-3 lines of the content.",
+    "- Start with a warm intro paragraph, use bullet lists where helpful, add a practical step-by-step section, real-life Indian examples, common mistakes to avoid, and end with a short conclusion.",
+    "- Add a final h2 section 'Frequently Asked Questions' with 3 h3 questions and short answers.",
+    "- Never mention that you are AI or that this was auto-generated. Write as the author herself.",
+    "- Do not invent statistics, prices, rankings or quotes. If unsure, keep it general and practical.",
+    "",
+    "OUTPUT FORMAT (exactly this structure, nothing before JSON_START and nothing after HTML_END):",
+    "JSON_START",
+    '{"focusKeyword":"...","title":"40-65 chars, includes focus keyword","category":"' + category + '","slug":"3-6 words, lowercase, hyphens only","excerpt":"max 200 chars","metaTitle":"max 60 chars, format: Title | ' + settings.authorName + '","metaDescription":"140-160 chars, focus keyword once","tags":["3-6 lowercase tags"],"altText":"1 short sentence, 5-15 words"}',
+    "JSON_END",
+    "HTML_START",
+    "...full blog HTML content here...",
+    "HTML_END",
+  ].join("\n");
+
+  const { res, data } = await fetchJson(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + process.env.GROQ_API_KEY,
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are an expert blog writer who writes in first person as the named author. Follow the output format exactly. Return only the meta JSON block and the HTML block, no markdown code fences.",
+          },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 6000,
+      }),
+    },
+    45000
+  );
+
+  if (!res.ok) {
+    throw new Error("Groq failed (" + res.status + "): " + ((data && data.error && data.error.message) || "request failed"));
+  }
+  const text = ((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
+  if (!text) throw new Error("Groq returned empty response");
+
+  const metaMatch = text.match(/JSON_START([\s\S]*?)JSON_END/);
+  const htmlMatch = text.match(/HTML_START([\s\S]*?)HTML_END/);
+  let meta = null;
+  if (metaMatch) {
+    const raw = metaMatch[1].trim().replace(/^```(?:json)?|```$/g, "").trim();
+    try {
+      meta = JSON.parse(raw);
+    } catch {
+      const obj = raw.match(/\{[\s\S]*\}/);
+      if (obj) {
+        try {
+          meta = JSON.parse(obj[0]);
+        } catch {}
+      }
+    }
+  }
+  if (!meta || !meta.title) throw new Error("Could not parse blog metadata from AI output");
+  let html = htmlMatch ? htmlMatch[1].trim() : "";
+  html = html.replace(/^```(?:html)?\s*/i, "").replace(/\s*```$/, "").trim();
+  if (!html || html.length < 800) throw new Error("AI content too short or missing");
+
+  return { meta, html };
+}
+
+function cleanHtml(html) {
+  return html
+    .replace(/<h1[\s\S]*?<\/h1>/gi, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+    .replace(/\son\w+="[^"]*"/gi, "")
+    .trim();
+}
+
+function uniqueSlug(base, existingPosts) {
+  let slug = slugify(base) || "blog-post";
+  const taken = new Set(existingPosts.map((p) => p.slug));
+  let candidate = slug;
+  let n = 2;
+  while (taken.has(candidate)) {
+    candidate = slug + "-" + n;
+    n += 1;
+  }
+  return candidate;
+}
+
+async function fetchPixabayImage(keyword, altText) {
+  const key = process.env.PIXABAY_API_KEY;
+  if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
+  const q = encodeURIComponent((keyword || "technology").replace(/[^\w\s]/g, " ").trim().slice(0, 60));
+  const url =
+    "https://pixabay.com/api/?key=" + key +
+    "&q=" + q +
+    "&image_type=photo&orientation=horizontal&category=computer,science,business&per_page=8&safesearch=true";
+  try {
+    const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
+    if (!res.ok || !data || !Array.isArray(data.hits) || !data.hits.length) {
+      return { image: "", imageError: "No Pixabay image found" };
+    }
+    const hit = data.hits[0];
+    return { image: hit.largeImageURL || hit.webformatURL || "", width: hit.imageWidth || 0 };
+  } catch (err) {
+    return { image: "", imageError: err.message };
+  }
+}
+
+async function publishToBlogger(post, html) {
+  const blogId = process.env.BLOG_ID;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+  if (!blogId || !clientId || !clientSecret || !refreshToken) {
+    return { ok: false, error: "Blogger env vars missing (BLOG_ID / GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REFRESH_TOKEN)" };
+  }
+  const tokenRes = await fetchJson(
+    "https://oauth2.googleapis.com/token",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      }).toString(),
+    },
+    10000
+  );
+  if (!tokenRes.res.ok || !tokenRes.data || !tokenRes.data.access_token) {
+    return { ok: false, error: "Google token refresh failed: " + ((tokenRes.data && tokenRes.data.error_description) || tokenRes.res.status) };
+  }
+  const accessToken = tokenRes.data.access_token;
+  let content = html;
+  if (post.image) {
+    content =
+      '<p><img src="' + post.image + '" alt="' + String(post.altText || post.title).replace(/"/g, "&quot;") + '" style="max-width:100%;height:auto;" /></p>\n' + html;
+  }
+  const labels = [...new Set([post.categories[0], ...(post.tags || [])].filter(Boolean))];
+  const { res, data } = await fetchJson(
+    "https://www.googleapis.com/blogger/v3/blogs/" + encodeURIComponent(blogId) + "/posts?isDraft=false",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+      body: JSON.stringify({ kind: "blogger#post", title: post.title, content: content, labels: labels }),
+    },
+    15000
+  );
+  if (!res.ok) {
+    return { ok: false, error: "Blogger publish failed (" + res.status + "): " + ((data && data.error && data.error.message) || "unknown error") };
+  }
+  return { ok: true, id: data.id, url: data.url };
+}
+
+async function publishToSupabase(post, existingPosts) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) {
+    return {
+      ok: false,
+      skipped: true,
+      error:
+        "SUPABASE_SERVICE_ROLE_KEY Vercel me missing hai. Vercel Settings > Environment Variables me Supabase Dashboard (Settings > API > service_role) ki key add karke redeploy karo, phir post portfolio /blog par bhi auto dikhega. Blogger par publish ho gaya hai.",
+    };
+  }
+  const items = [...existingPosts, post];
+  const body = JSON.stringify([
+    { section: "blog", content: JSON.stringify({ items: items }), updated_at: new Date().toISOString() },
+  ]);
+  const { res, data } = await fetchJson(
+    SUPABASE_URL + "/rest/v1/site_content?on_conflict=section",
+    {
+      method: "POST",
+      headers: { ...(await supabaseHeaders(serviceKey)), Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: body,
+    },
+    10000
+  );
+  if (!res.ok) {
+    return { ok: false, error: "Supabase write failed (" + res.status + "): " + ((data && (data.message || data.hint)) || "unknown error") };
+  }
+  return { ok: true, count: items.length };
+}
+
+async function notifyByEmail(post, bloggerResult) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const fromEmail = process.env.FROM_EMAIL;
+  if (!apiKey || !fromEmail) return { ok: false, skipped: true };
+  const toEmail = process.env.TO_EMAIL || ADMIN_EMAIL;
+  const siteLink = SITE_URL + "/blog/" + post.slug;
+  const html =
+    "<h2>New blog post auto-published by your Blog Agent</h2>" +
+    "<p><strong>Title:</strong> " + post.title + "</p>" +
+    "<p><strong>Category:</strong> " + post.categories.join(", ") + "</p>" +
+    "<p><strong>Portfolio:</strong> <a href=\"" + siteLink + "\">" + siteLink + "</a></p>" +
+    (bloggerResult && bloggerResult.url ? "<p><strong>Blogger:</strong> <a href=\"" + bloggerResult.url + "\">" + bloggerResult.url + "</a></p>" : "") +
+    "<p>" + (post.excerpt || "") + "</p>";
+  try {
+    const { res } = await fetchJson(
+      "https://api.brevo.com/v3/smtp/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "api-key": apiKey, Accept: "application/json" },
+        body: JSON.stringify({
+          sender: { name: process.env.FROM_NAME || "Sania Kundu Blog Agent", email: fromEmail },
+          to: [{ email: toEmail }],
+          subject: "Auto Blog Published: " + post.title,
+          htmlContent: html,
+        }),
+      },
+      8000
+    );
+    return { ok: res.ok };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export default async function handler(req, res) {
+  const url = new URL(req.url || "/", "http://localhost");
+  const action = url.searchParams.get("action") || (req.body && req.body.action) || "";
+  const auth = await authenticate(req);
+  if (!auth.ok) {
+    return res.status(401).json({ ok: false, error: "Unauthorized. Cron secret ya admin login required hai." });
+  }
+
+  try {
+    const settings = await getSettings();
+
+    if (action === "status") {
+      const existing = await getExistingPosts();
+      return res.status(200).json({
+        ok: true,
+        via: auth.via,
+        configured: {
+          groq: !!process.env.GROQ_API_KEY,
+          pixabay: !!process.env.PIXABAY_API_KEY,
+          blogger: !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN),
+          supabaseWrite: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+          brevo: !!(process.env.BREVO_API_KEY && process.env.FROM_EMAIL),
+          cronSecret: !!process.env.CRON_SECRET,
+        },
+        settings: {
+          enabled: settings.enabled !== false,
+          language: settings.language,
+          categories: settings.categories,
+          targetReader: settings.targetReader,
+          authorName: settings.authorName,
+        },
+        existingPosts: existing.length,
+        siteUrl: SITE_URL,
+      });
+    }
+
+    const body = req.method === "POST" && req.body && typeof req.body === "object" ? req.body : {};
+    const force = url.searchParams.get("force") === "1" || body.force === true;
+    const dryRun = url.searchParams.get("dryRun") === "1" || body.dryRun === true;
+
+    if (settings.enabled === false && !force && !dryRun) {
+      return res.status(200).json({ ok: true, skipped: true, reason: "Auto blog agent disabled hai (admin panel se ON karo, ya force=true se abhi publish karo)." });
+    }
+
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(500).json({ ok: false, error: "GROQ_API_KEY Vercel me configured nahi hai." });
+    }
+    const hasBlogger = !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN);
+    const hasSupabaseWrite = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!hasBlogger && !hasSupabaseWrite && !dryRun) {
+      return res.status(500).json({
+        ok: false,
+        error: "Publish destination configured nahi hai. Blogger ke liye BLOG_ID + GOOGLE_* vars, ya portfolio ke liye SUPABASE_SERVICE_ROLE_KEY add karo.",
+      });
+    }
+
+    const categories = Array.isArray(settings.categories) && settings.categories.length ? settings.categories : DEFAULT_SETTINGS.categories;
+    const now = new Date();
+    const rotatedCategory = categories[dayOfYear(now) % categories.length];
+    const category = body.category && categories.includes(body.category) ? body.category : rotatedCategory;
+
+    const existingPosts = await getExistingPosts();
+    const overrides = { keyword: body.keyword || url.searchParams.get("keyword") || "" };
+
+    const { meta, html } = await callGroq(settings, category, existingPosts, overrides);
+    const cleanContent = cleanHtml(html);
+    const slug = uniqueSlug(meta.slug || meta.title, existingPosts);
+    const tags = Array.isArray(meta.tags) ? meta.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [];
+
+    const pix = await fetchPixabayImage(meta.focusKeyword || meta.title, meta.altText || "");
+    const image = pix.image || "";
+
+    const post = {
+      id: "auto-" + Date.now(),
+      title: String(meta.title || "").trim(),
+      slug: slug,
+      categories: [category],
+      date: todayISODate(),
+      published: true,
+      excerpt: String(meta.excerpt || "").slice(0, 200),
+      content: cleanContent,
+      image: image,
+      tags: tags,
+      seoTitle: String(meta.metaTitle || "").slice(0, 60),
+      seoDescription: String(meta.metaDescription || "").slice(0, 160),
+      updated_at: new Date().toISOString(),
+      author: settings.authorName || DEFAULT_SETTINGS.authorName,
+      hideGoogle: false,
+      source: "blog-agent",
+      focusKeyword: String(meta.focusKeyword || ""),
+      altText: String(meta.altText || ""),
+    };
+
+    if (dryRun) {
+      return res.status(200).json({
+        ok: true,
+        dryRun: true,
+        post: { ...post, content: undefined, contentLength: cleanContent.length },
+        imageError: pix.imageError || null,
+      });
+    }
+
+    const blogger = hasBlogger
+      ? await publishToBlogger(post, cleanContent)
+      : { ok: false, skipped: true, error: "Blogger env vars missing" };
+    if (blogger.ok && blogger.url) post.bloggerUrl = blogger.url;
+
+    const site = await publishToSupabase(post, existingPosts);
+
+    let email = { ok: false, skipped: true };
+    if (blogger.ok || site.ok) email = await notifyByEmail(post, blogger);
+
+    const okAny = blogger.ok || site.ok;
+    return res.status(okAny ? 200 : 502).json({
+      ok: okAny,
+      via: auth.via,
+      title: post.title,
+      slug: post.slug,
+      category: category,
+      keyword: post.focusKeyword,
+      date: post.date,
+      image: image || null,
+      imageError: pix.imageError || null,
+      excerpt: post.excerpt,
+      tags: post.tags,
+      siteUrl: SITE_URL + "/blog/" + post.slug,
+      blogger: blogger,
+      site: site,
+      email: email,
+    });
+  } catch (err) {
+    console.error("blog-agent error:", err);
+    return res.status(500).json({ ok: false, error: err.message || "Blog agent failed" });
+  }
+}

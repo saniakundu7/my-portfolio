@@ -9,7 +9,11 @@
     { "source": "/blog/:slug/", "destination": "/blog-post.html?slug=:slug" },
     { "source": "/api/ai", "destination": "/api/ai.js" },
     { "source": "/api/send-enquiry", "destination": "/api/send-enquiry.js" },
-    { "source": "/api/cron", "destination": "/api/cron.js" }
+    { "source": "/api/cron", "destination": "/api/cron.js" },
+    { "source": "/api/blog-agent", "destination": "/api/blog-agent.js" }
+  ],
+  "crons": [
+    { "path": "/api/blog-agent", "schedule": "0 3 * * *" }
   ],
   "headers": [
     {
