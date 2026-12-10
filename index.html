@@ -659,7 +659,7 @@ if(bl&&Array.isArray(bl.items)){
  var bg=document.getElementById("blogLayout"),be=document.getElementById("blogEmpty");
  if(bg){
   bg.textContent="";
-  var posts=bl.items.filter(Boolean);
+  var posts=bl.items.filter(function(p){return p&&p.published===true});
   if(posts.length>0){
    be.style.display="none";
    var first=posts[0];

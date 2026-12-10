@@ -317,7 +317,7 @@ async function publishToBlogger(post, html) {
 }
 
 async function publishToSupabase(post, existingPosts) {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!serviceKey) {
     return {
       ok: false,
@@ -399,7 +399,7 @@ export default async function handler(req, res) {
           groq: !!process.env.GROQ_API_KEY,
           pixabay: !!process.env.PIXABAY_API_KEY,
           blogger: !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN),
-          supabaseWrite: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+          supabaseWrite: !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY),
           brevo: !!(process.env.BREVO_API_KEY && process.env.FROM_EMAIL),
           cronSecret: !!process.env.CRON_SECRET,
         },
@@ -427,7 +427,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ ok: false, error: "GROQ_API_KEY Vercel me configured nahi hai." });
     }
     const hasBlogger = !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN);
-    const hasSupabaseWrite = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const hasSupabaseWrite = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
     if (!hasBlogger && !hasSupabaseWrite && !dryRun) {
       return res.status(500).json({
         ok: false,
