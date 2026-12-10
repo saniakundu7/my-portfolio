@@ -5,8 +5,8 @@
   "rewrites": [
     { "source": "/blog", "destination": "/blog.html" },
     { "source": "/blog/", "destination": "/blog.html" },
-    { "source": "/blog/:slug", "destination": "/blog-post.html?slug=:slug" },
-    { "source": "/blog/:slug/", "destination": "/blog-post.html?slug=:slug" },
+    { "source": "/blog/:slug", "destination": "/blog-post?slug=:slug" },
+    { "source": "/blog/:slug/", "destination": "/blog-post?slug=:slug" },
     { "source": "/api/ai", "destination": "/api/ai.js" },
     { "source": "/api/send-enquiry", "destination": "/api/send-enquiry.js" },
     { "source": "/api/cron", "destination": "/api/cron.js" },
