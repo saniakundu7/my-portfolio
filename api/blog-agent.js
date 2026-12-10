@@ -127,7 +127,7 @@ async function authenticate(req) {
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   if (token) {
     try {
-      if (await checkAdminJwt(token)) return { ok: true, via: "admin" };
+      if (await checkAdminJwt(token)) return { ok: true, via: "admin", token: token };
     } catch {}
   }
   return { ok: false };
@@ -316,9 +316,9 @@ async function publishToBlogger(post, html) {
   return { ok: true, id: data.id, url: data.url };
 }
 
-async function publishToSupabase(post, existingPosts) {
+async function publishToSupabase(post, existingPosts, adminToken) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
-  if (!serviceKey) {
+  if (!serviceKey && !adminToken) {
     return {
       ok: false,
       skipped: true,
@@ -330,17 +330,24 @@ async function publishToSupabase(post, existingPosts) {
   const body = JSON.stringify([
     { section: "blog", content: JSON.stringify({ items: items }), updated_at: new Date().toISOString() },
   ]);
+  const headers = adminToken
+    ? { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + adminToken, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }
+    : { ...(await supabaseHeaders(serviceKey)), Prefer: "resolution=merge-duplicates,return=minimal" };
   const { res, data } = await fetchJson(
     SUPABASE_URL + "/rest/v1/site_content?on_conflict=section",
     {
       method: "POST",
-      headers: { ...(await supabaseHeaders(serviceKey)), Prefer: "resolution=merge-duplicates,return=minimal" },
+      headers: headers,
       body: body,
     },
     10000
   );
   if (!res.ok) {
-    return { ok: false, error: "Supabase write failed (" + res.status + "): " + ((data && (data.message || data.hint)) || "unknown error") };
+    const msg = (data && (data.message || data.hint)) || "unknown error";
+    const hint = /permission denied/i.test(msg)
+      ? " Supabase SQL Editor mein ye chalao: grant all on public.site_content to service_role;"
+      : "";
+    return { ok: false, error: "Supabase write failed (" + res.status + "): " + msg + hint };
   }
   return { ok: true, count: items.length };
 }
@@ -486,7 +493,7 @@ export default async function handler(req, res) {
       : { ok: false, skipped: true, error: "Blogger env vars missing" };
     if (blogger.ok && blogger.url) post.bloggerUrl = blogger.url;
 
-    const site = await publishToSupabase(post, existingPosts);
+    const site = await publishToSupabase(post, existingPosts, auth.via === "admin" ? auth.token : "");
 
     let email = { ok: false, skipped: true };
     if (blogger.ok || site.ok) email = await notifyByEmail(post, blogger);
