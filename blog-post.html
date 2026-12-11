@@ -232,6 +232,15 @@ var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function $(id){return document.getElementById(id)}
 function show(el){el.classList.remove("hidden")}
 function hide(el){el.classList.add("hidden")}
+function showDebug(msg){
+  var d=document.getElementById("dbgPanel");
+  if(!d){
+    d=document.createElement("div");d.id="dbgPanel";
+    d.style.cssText="position:fixed;bottom:10px;left:10px;right:10px;background:#fff;color:#000;padding:10px;font-family:monospace;font-size:11px;z-index:99999;max-height:200px;overflow:auto;border:3px solid #f00;";
+    document.body.appendChild(d);
+  }
+  var line=document.createElement("div");line.textContent=msg;d.appendChild(line);
+}
 
 function fmtDate(d){if(!d)return "";var dt=new Date(d);return isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
 function readingTime(text){var words=(text||"").trim().split(/\s+/).length;var mins=Math.max(1,Math.ceil(words/200));return mins+" min read"}
@@ -251,16 +260,19 @@ async function loadPost(slug){
   try{
     var res=await sb.from("site_content").select("content").eq("section","blog");
     if(res.error){
+      showDebug("Supabase error: "+JSON.stringify(res.error));
       return null;
     }
     var rows=Array.isArray(res.data)?res.data:[];
     if(rows.length===0||!rows[0]||!rows[0].content){
+      showDebug("No rows or content");
       return null;
     }
     var data=JSON.parse(rows[0].content);
     var items=Array.isArray(data.items)?data.items:[];
     var posts=items.filter(function(p){return p&&(p.published===true||p.published==="true")});
     var target=normSlug(slug);
+    showDebug("slug="+slug+" target="+target+" items="+items.length+" published="+posts.length+" slugs="+JSON.stringify(posts.map(function(p){return p&&p.slug})));
     var post=null,postIdx=-1;
     post=posts.find(function(p,i){
       if(!p)return false;
@@ -282,12 +294,14 @@ async function loadPost(slug){
         return false;
       });
     }
+    showDebug("post found="+!!post+" matched="+ (post?post.slug:null));
     if(post){
       post._index=postIdx;
       post._allPosts=posts.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
     }
     return post;
   }catch(e){
+    showDebug("loadPost exception: "+String(e));
     return null;
   }
 }
@@ -297,6 +311,7 @@ function renderPost(post){
   if(loader)loader.remove();
   var main=$("postMain");
   Array.from(main.children||[]).forEach(function(c){c.style.display=""});
+  var d=document.getElementById("dbgPanel");if(d)d.remove();
   document.title=post.title+" | Sania Kundu";
   $("pageTitle").textContent=post.title+" | Sania Kundu";
   $("ogTitle").setAttribute("content",post.title+" | Sania Kundu");
@@ -497,12 +512,12 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
-    if(!slug){showError("No post specified.");return}
+    if(!slug){showError("No post specified. slug="+String(slug)+" url="+window.location.href);return}
     var post=await loadPost(slug);
-    if(!post){showError("Post not found.");return}
+    if(!post){showError("Post not found. slug="+String(slug));return}
     renderPost(post);
   }catch(e){
-    showError("Post not found.");
+    showError("Error: "+String(e));
   }
 }
 init();
