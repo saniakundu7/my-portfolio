@@ -496,6 +496,8 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
+    showDebug("blog-post: URL: "+window.location.href);
+    showDebug("blog-post: search: "+window.location.search);
     showDebug("blog-post: getSlug returned: "+slug);
     if(!slug){showError("No post specified.");return}
     var post=await loadPost(slug);
