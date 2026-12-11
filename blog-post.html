@@ -493,12 +493,12 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
-    if(!slug){showError("No post specified.");return}
+    if(!slug){showError("No post specified. URL: "+window.location.href);return}
     var post=await loadPost(slug);
-    if(!post){showError("Post not found.");return}
+    if(!post){showError("Post not found. Received slug: "+slug);return}
     renderPost(post);
   }catch(e){
-    showError("Post not found.");
+    showError("Error: "+String(e));
   }
 }
 init();
