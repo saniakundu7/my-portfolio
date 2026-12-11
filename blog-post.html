@@ -483,6 +483,11 @@ function showError(msg){
   if(!main)return;
   main.innerHTML='<div class="error"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><p>'+(msg||"Post not found.")+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';
 }
+window.onerror=function(msg,url,line,col,err){
+  var main=$("postMain");
+  if(main){main.innerHTML='<div class="error"><p style="color:#ff8f8f">JS Error: '+String(msg)+' at '+String(url)+':'+String(line)+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';}
+  return true;
+};
 
 async function init(){
   showLoading();
