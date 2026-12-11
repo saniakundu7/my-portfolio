@@ -244,6 +244,7 @@ function getSlug(){
   if(m)return decodeURIComponent(m[1]);
   return "";
 }
+function normSlug(s){return String(s||"").toLowerCase().trim()}
 function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
@@ -252,10 +253,23 @@ async function loadPost(slug){
     if(res.error||!res.data||!res.data.content)return null;
     var data=JSON.parse(res.data.content);
     var posts=Array.isArray(data.items)?data.items.filter(function(p){return p&&p.published===true}):[];
-    var post=posts.find(function(p){return p.slug===slug});
+    var target=normSlug(slug);
+    var post=null,postIdx=-1;
+    post=posts.find(function(p,i){
+      if(!p)return false;
+      if(normSlug(p.slug)===target){postIdx=i;return true;}
+      return false;
+    });
+    if(!post&&slug){
+      var targetTitle=String(slug).toLowerCase().trim();
+      post=posts.find(function(p,i){
+        if(!p)return false;
+        if(String(p.title||"").toLowerCase().trim()===targetTitle){postIdx=i;return true;}
+        return false;
+      });
+    }
     if(post){
-      var idx=posts.findIndex(function(p){return p.slug===slug});
-      post._index=idx;
+      post._index=postIdx;
       post._allPosts=posts.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
     }
     return post;
