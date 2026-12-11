@@ -332,7 +332,7 @@ function renderPost(post){
 
   var heroImg=$("postHeroImg");
   if(post.image){
-    heroImg.innerHTML='<img src="'+post.image+'" alt="'+(post.title||"Blog post")+'" loading="eager">';
+    heroImg.innerHTML='<img src="'+post.image+'" alt="'+(post.title||"Blog post")+'" loading="eager" onerror="this.onerror=null;this.src=\'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 9\'%3E%3Crect fill=\'%23141a22\' width=\'16\' height=\'9\'/%3E%3Crect fill=\'%23232e3c\' x=\'2\' y=\'2\' width=\'12\' height=\'5\' rx=\'1\'/%3E%3C/svg%3E\';this.alt=\'\';this.style.objectFit=\'cover\'">';
     show(heroImg);
     $("ogImage").setAttribute("content",post.image);
     $("ogImageAlt").setAttribute("content",post.title||"Blog post");
@@ -444,7 +444,16 @@ function renderRelatedPosts(post){
   related.forEach(function(p){
     var card=document.createElement("article");card.className="related-card";
     var img=document.createElement("div");img.className="related-img";
-    if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Related post";im.loading="lazy";img.appendChild(im)}else{img.textContent="No image"}
+    if(p.image){
+      var im=document.createElement("img");
+      im.src=p.image;
+      im.alt=p.title||"Related post";
+      im.loading="lazy";
+      im.onerror=function(){this.onerror=null;this.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect fill='%23141a22' width='16' height='9'/%3E%3Crect fill='%23232e3c' x='2' y='2' width='12' height='5' rx='1'/%3E%3C/svg%3E";this.alt="";this.style.objectFit="cover"};
+      img.appendChild(im)
+    }else{
+      img.textContent="No image"
+    }
     var body=document.createElement("div");body.className="related-body";
     if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("span");cat.className="related-cat";cat.textContent=p.categories.join(" · ");body.appendChild(cat)}
     var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="related-title-link";a.textContent=p.title||"Related post";body.appendChild(a);

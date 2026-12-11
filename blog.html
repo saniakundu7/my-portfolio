@@ -348,7 +348,16 @@ function renderFeatured(p){
   var featured=$("blogFeatured");
   featured.innerHTML="";
   var imgDiv=document.createElement("div");imgDiv.className="blog-feat-img";
-  if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Blog post";im.loading="lazy";imgDiv.appendChild(im)}else{imgDiv.textContent="No image"}
+  if(p.image){
+    var im=document.createElement("img");
+    im.src=p.image;
+    im.alt=p.title||"Blog post";
+    im.loading="lazy";
+    im.onerror=function(){this.onerror=null;this.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect fill='%23141a22' width='16' height='9'/%3E%3Crect fill='%23232e3c' x='2' y='2' width='12' height='5' rx='1'/%3E%3C/svg%3E";this.alt="";this.style.objectFit="cover"};
+    imgDiv.appendChild(im)
+  }else{
+    imgDiv.textContent="No image"
+  }
   var textDiv=document.createElement("div");textDiv.className="blog-feat-text";
   if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("div");cat.className="blog-feat-cat";cat.textContent=p.categories.join(" · ");textDiv.appendChild(cat)}
   var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="blog-feat-title";a.textContent=p.title||"Blog post";textDiv.appendChild(a);
@@ -362,7 +371,16 @@ function renderFeatured(p){
 function createCard(p){
   var card=document.createElement("article");card.className="blog-card";card.setAttribute("role","listitem");
   var imgDiv=document.createElement("div");imgDiv.className="blog-card-img";
-  if(p.image){var im=document.createElement("img");im.src=p.image;im.alt=p.title||"Blog post";im.loading="lazy";imgDiv.appendChild(im)}else{imgDiv.textContent="No image"}
+  if(p.image){
+    var im=document.createElement("img");
+    im.src=p.image;
+    im.alt=p.title||"Blog post";
+    im.loading="lazy";
+    im.onerror=function(){this.onerror=null;this.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect fill='%23141a22' width='16' height='9'/%3E%3Crect fill='%23232e3c' x='2' y='2' width='12' height='5' rx='1'/%3E%3C/svg%3E";this.alt="";this.style.objectFit="cover"};
+    imgDiv.appendChild(im)
+  }else{
+    imgDiv.textContent="No image"
+  }
   var body=document.createElement("div");body.className="blog-card-body";
   if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("div");cat.className="blog-card-cat";cat.textContent=p.categories.join(" · ");body.appendChild(cat)}
   var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="blog-card-title";a.textContent=p.title||"Blog post";body.appendChild(a);

@@ -4,8 +4,11 @@ const SUPABASE_URL = process.env.SUPABASE_URL || "https://rjmkuescftmslqchvrbx.s
 const SUPABASE_ANON_KEY =
   process.env.SUPABASE_ANON_KEY ||
   "sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "saniakundu7@gmail.com";
 const SITE_URL = (process.env.SITE_URL || "https://saniakundu.vercel.app").replace(/\/+$/, "");
+const STORAGE_BUCKET = "portfolio";
+const STORAGE_BLOG_FOLDER = "blog";
 
 const DEFAULT_SETTINGS = {
   enabled: true,
@@ -329,6 +332,63 @@ function isPixabayImageUrl(url) {
   }
 }
 
+async function downloadImage(url) {
+  try {
+    const { res, data } = await fetchJson(url, { method: "GET" }, 15000);
+    if (!res.ok || !data) return { ok: false, error: "Download failed: " + res.status };
+    const buffer = Buffer.from(await res.arrayBuffer());
+    const contentType = res.headers.get("content-type") || "image/jpeg";
+    return { ok: true, buffer, contentType };
+  } catch (err) {
+    return { ok: false, error: err.message || "Download error" };
+  }
+}
+
+async function uploadToSupabaseStorage(buffer, contentType, fileName) {
+  if (!SUPABASE_SERVICE_ROLE_KEY) {
+    return { ok: false, error: "SUPABASE_SERVICE_ROLE_KEY not configured" };
+  }
+  const storageUrl = SUPABASE_URL + "/storage/v1/object/" + STORAGE_BUCKET + "/" + STORAGE_BLOG_FOLDER + "/" + fileName;
+  const { res, data } = await fetchJson(
+    storageUrl,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY,
+        "Content-Type": contentType,
+        "x-upsert": "true",
+      },
+      body: buffer,
+    },
+    20000
+  );
+  if (!res.ok) {
+    const msg = (data && (data.message || data.error)) || "Upload failed";
+    return { ok: false, error: "Supabase storage upload failed (" + res.status + "): " + msg };
+  }
+  const publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + STORAGE_BUCKET + "/" + STORAGE_BLOG_FOLDER + "/" + fileName;
+  return { ok: true, publicUrl };
+}
+
+async function processPixabayImage(pixabayUrl, slug, altText) {
+  if (!pixabayUrl || !isPixabayImageUrl(pixabayUrl)) {
+    return { permanentUrl: "", imageError: "Invalid or non-Pixabay URL" };
+  }
+  const download = await downloadImage(pixabayUrl);
+  if (!download.ok) {
+    return { permanentUrl: "", imageError: "Download failed: " + download.error };
+  }
+  const ext = download.contentType.split("/")[1] || "jpg";
+  const safeAlt = (altText || slug || "blog").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 50);
+  const fileName = safeAlt + "-" + Date.now() + "." + ext;
+  const upload = await uploadToSupabaseStorage(download.buffer, download.contentType, fileName);
+  if (!upload.ok) {
+    return { permanentUrl: "", imageError: "Upload failed: " + upload.error };
+  }
+  return { permanentUrl: upload.publicUrl, imageError: "" };
+}
+
 async function fetchPixabayImage(keyword, altText, blogCategory, title) {
   const key = process.env.PIXABAY_API_KEY;
   if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
@@ -556,7 +616,18 @@ export default async function handler(req, res) {
     const tags = Array.isArray(meta.tags) ? meta.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [];
 
     const pix = await fetchPixabayImage(meta.focusKeyword || "", meta.altText || "", category, meta.title || "");
-    const image = pix.image || "";
+    let image = pix.image || "";
+    let imageError = pix.imageError || "";
+    if (image) {
+      const processed = await processPixabayImage(image, slug, meta.altText || "");
+      if (processed.permanentUrl) {
+        image = processed.permanentUrl;
+        imageError = "";
+      } else {
+        imageError = processed.imageError || "Image processing failed";
+        image = "";
+      }
+    }
 
     const post = {
       id: "auto-" + Date.now(),
@@ -584,7 +655,7 @@ export default async function handler(req, res) {
         ok: true,
         dryRun: true,
         post: { ...post, content: undefined, contentLength: cleanContent.length },
-        imageError: pix.imageError || null,
+        imageError: imageError || null,
       });
     }
 
@@ -608,7 +679,7 @@ export default async function handler(req, res) {
       keyword: post.focusKeyword,
       date: post.date,
       image: image || null,
-      imageError: pix.imageError || null,
+      imageError: imageError || null,
       excerpt: post.excerpt,
       tags: post.tags,
       siteUrl: SITE_URL + "/blog/" + post.slug,
