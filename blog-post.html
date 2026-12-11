@@ -293,6 +293,10 @@ async function loadPost(slug){
 }
 
 function renderPost(post){
+  var loader=$("blogPostLoader");
+  if(loader)loader.remove();
+  var main=$("postMain");
+  Array.from(main.children||[]).forEach(function(c){c.style.display=""});
   document.title=post.title+" | Sania Kundu";
   $("pageTitle").textContent=post.title+" | Sania Kundu";
   $("ogTitle").setAttribute("content",post.title+" | Sania Kundu");
@@ -476,29 +480,29 @@ function updateJSONLD(post){
 
 function showLoading(){
   var main=$("postMain");
-  main.innerHTML='<div class="loading"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><p>Loading post...</p></div>';
+  Array.from(main.children||[]).forEach(function(c){c.style.display="none"});
+  var loader=document.createElement("div");
+  loader.id="blogPostLoader";
+  loader.className="loading";
+  loader.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><p>Loading post...</p></div>';
+  main.insertBefore(loader,main.firstChild);
 }
 function showError(msg){
   var main=$("postMain");
   if(!main)return;
   main.innerHTML='<div class="error"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><p>'+(msg||"Post not found.")+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';
 }
-window.onerror=function(msg,url,line,col,err){
-  var main=$("postMain");
-  if(main){main.innerHTML='<div class="error"><p style="color:#ff8f8f">JS Error: '+String(msg)+' at '+String(url)+':'+String(line)+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';}
-  return true;
-};
 
 async function init(){
   showLoading();
   try{
     var slug=getSlug();
-    if(!slug){showError("No post specified. URL: "+window.location.href+" supabase="+!!window.supabase+" sb="+!!sb);return}
+    if(!slug){showError("No post specified.");return}
     var post=await loadPost(slug);
-    if(!post){showError("Post not found. Received slug: "+slug+" supabase="+!!window.supabase+" sb="+!!sb);return}
+    if(!post){showError("Post not found.");return}
     renderPost(post);
   }catch(e){
-    showError("Error: "+String(e)+" supabase="+!!window.supabase+" sb="+!!sb);
+    showError("Post not found.");
   }
 }
 init();
