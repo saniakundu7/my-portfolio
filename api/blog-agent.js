@@ -258,46 +258,92 @@ function uniqueSlug(base, existingPosts) {
   return candidate;
 }
 
-function pixabayKeywords(topic) {
-  var t = (topic || "technology").toLowerCase().trim().replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
-  var words = t.split(/\s+/).filter(Boolean);
-  var ks = [];
-  if (words.length) ks.push(words.slice(0, 3).join(" "));
-  if (words.length >= 2) ks.push(words.slice(0, 2).join(" "));
-  var fallback = ["small business", "digital marketing", "laptop", "smartphone", "social media"];
-  for (var i = 0; i < fallback.length && ks.length < 3; i++) {
-    if (t.indexOf(fallback[i]) < 0) ks.push(fallback[i]);
-  }
-  return ks;
+function cleanSearchWords(text, maxWords) {
+  var stop = ["a", "an", "the", "for", "to", "of", "in", "on", "and", "or", "how", "with", "your", "you", "best", "simple", "easy", "guide", "tips", "ways"];
+  return (text || "")
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .split(/\s+/)
+    .filter(function (w) { return w && stop.indexOf(w) < 0; })
+    .slice(0, maxWords || 5)
+    .join(" ")
+    .trim();
 }
 
-var PIXABAY_ABSTRACT = ["scrabble", "tile", "tiles", "alphabet", "font", "abstract", "texture", "pattern", "background"];
+function pixabayCategory(blogCategory) {
+  var c = (blogCategory || "").toLowerCase();
+  if (c.indexOf("market") >= 0 || c.indexOf("business") >= 0 || c.indexOf("career") >= 0) return "business";
+  if (c.indexOf("web") >= 0 || c.indexOf("develop") >= 0 || c.indexOf("programming") >= 0 || c.indexOf("computer") >= 0) return "computer";
+  if (/(^|\W)ai(\W|$)/.test(c)) return "computer";
+  return "computer";
+}
 
-async function fetchPixabayImage(keyword, altText) {
+function pixabaySearchQueries(keyword, title) {
+  var queries = [];
+  var kw = cleanSearchWords(keyword, 5);
+  if (kw) queries.push(kw);
+  var tq = cleanSearchWords(title, 4);
+  if (tq && queries.indexOf(tq) < 0) queries.push(tq);
+  var t3 = cleanSearchWords(title, 3);
+  if (t3 && queries.indexOf(t3) < 0) queries.push(t3);
+  if (queries.indexOf("laptop desk") < 0) queries.push("laptop desk");
+  return queries;
+}
+
+var PIXABAY_BAD_WORDS = ["scrabble", "tile", "tiles", "alphabet", "font", "abstract", "texture", "pattern", "background", "airplane", "airplanes", "aircraft", "plane", "planes", "jet", "jets", "helicopter", "military", "war", "wars", "warfare", "weapon", "weapons", "gun", "guns", "soldier", "soldiers", "army", "navy", "battle", "tank", "missile", "warship", "ship", "ships", "boat", "boats", "animal", "animals", "dog", "cat", "bird", "birds", "horse", "fish", "wildlife"];
+var PIXABAY_PREFERRED_WORDS = ["laptop", "computer", "website", "business", "smartphone", "office", "student"];
+
+function tagTokens(tags) {
+  return (tags || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function hasWord(tokens, word) {
+  return tokens.indexOf(word) >= 0 || tokens.indexOf(word + "s") >= 0;
+}
+
+function scorePixabayHit(tokens, focusWords) {
+  var score = 0;
+  PIXABAY_PREFERRED_WORDS.forEach(function (w) { if (hasWord(tokens, w)) score += 2; });
+  focusWords.forEach(function (w) { if (w.length > 2 && hasWord(tokens, w)) score += 1; });
+  return score;
+}
+
+async function fetchPixabayImage(keyword, altText, blogCategory, title) {
   const key = process.env.PIXABAY_API_KEY;
   if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
-  var keywords = pixabayKeywords(keyword);
-  for (var i = 0; i < keywords.length; i++) {
-    var q = encodeURIComponent(keywords[i].slice(0, 60));
+  var category = pixabayCategory(blogCategory);
+  var focusWords = cleanSearchWords((keyword || "") + " " + (title || ""), 10).split(/\s+/).filter(Boolean);
+  var queries = pixabaySearchQueries(keyword, title);
+  var lastResort = "";
+  for (var i = 0; i < queries.length; i++) {
+    var q = encodeURIComponent(queries[i].slice(0, 60));
     var url =
       "https://pixabay.com/api/?key=" + key +
       "&q=" + q +
-      "&image_type=photo&orientation=horizontal&category=computer,science,business&per_page=10&safesearch=true";
+      "&image_type=photo&orientation=horizontal&category=" + category +
+      "&per_page=20&safesearch=true";
     try {
       const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
       if (!res.ok || !data || !Array.isArray(data.hits)) continue;
+      var best = null;
+      var bestScore = 0;
       for (var j = 0; j < data.hits.length; j++) {
         var hit = data.hits[j];
-        var tags = (((hit.tags || "") + " " + (hit.user || "") + " " + (hit.type || "")).toLowerCase());
-        var bad = PIXABAY_ABSTRACT.some(function (w) { return tags.indexOf(w) >= 0; });
-        if (bad) continue;
         var image = hit.largeImageURL || hit.webformatURL || "";
-        if (image) return { image: image, width: hit.imageWidth || 0 };
+        if (!image) continue;
+        var tokens = tagTokens(hit.tags || "");
+        var bad = PIXABAY_BAD_WORDS.some(function (w) { return tokens.indexOf(w) >= 0; });
+        if (bad) continue;
+        if (!lastResort) lastResort = image;
+        var score = scorePixabayHit(tokens, focusWords);
+        if (score > bestScore) { bestScore = score; best = image; }
       }
+      if (best) return { image: best, imageError: "" };
     } catch (err) {
       continue;
     }
   }
+  if (lastResort) return { image: lastResort, imageError: "" };
   return { image: "", imageError: "No relevant Pixabay image found" };
 }
 
@@ -487,7 +533,7 @@ export default async function handler(req, res) {
     const slug = uniqueSlug(meta.slug || meta.title, existingPosts);
     const tags = Array.isArray(meta.tags) ? meta.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [];
 
-    const pix = await fetchPixabayImage(meta.focusKeyword || meta.title, meta.altText || "");
+    const pix = await fetchPixabayImage(meta.focusKeyword || "", meta.altText || "", category, meta.title || "");
     const image = pix.image || "";
 
     const post = {
