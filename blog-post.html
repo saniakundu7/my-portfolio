@@ -249,11 +249,23 @@ function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
   try{
+    console.debug("blog-post: getSlug returned:", slug);
     var res=await sb.from("site_content").select("content").eq("section","blog").single();
-    if(res.error||!res.data||!res.data.content)return null;
+    if(res.error){
+      console.debug("blog-post: Supabase error:", res.error);
+      return null;
+    }
+    if(!res.data||!res.data.content){
+      console.debug("blog-post: no data or content");
+      return null;
+    }
     var data=JSON.parse(res.data.content);
-    var posts=Array.isArray(data.items)?data.items.filter(function(p){return p&&p.published===true}):[];
+    var items=Array.isArray(data.items)?data.items:[];
+    console.debug("blog-post: total items:", items.length, "slugs:", items.map(function(p){return p&&p.slug}));
+    var posts=items.filter(function(p){return p&&(p.published===true||p.published==="true")});
+    console.debug("blog-post: published items:", posts.length, "slugs:", posts.map(function(p){return p&&p.slug}));
     var target=normSlug(slug);
+    console.debug("blog-post: target slug:", target);
     var post=null,postIdx=-1;
     post=posts.find(function(p,i){
       if(!p)return false;
@@ -268,12 +280,16 @@ async function loadPost(slug){
         return false;
       });
     }
+    console.debug("blog-post: post found:", !!post, "matched slug:", post?post.slug:null);
     if(post){
       post._index=postIdx;
       post._allPosts=posts.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
     }
     return post;
-  }catch(e){return null}
+  }catch(e){
+    console.debug("blog-post: loadPost exception:", e);
+    return null;
+  }
 }
 
 function renderPost(post){
@@ -471,11 +487,13 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
+    console.debug("blog-post: getSlug returned:", slug);
     if(!slug){showError("No post specified.");return}
     var post=await loadPost(slug);
     if(!post){showError("Post not found.");return}
     renderPost(post);
   }catch(e){
+    console.debug("blog-post: init exception:", e);
     showError("Post not found.");
   }
 }
