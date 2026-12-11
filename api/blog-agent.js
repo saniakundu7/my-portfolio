@@ -301,11 +301,32 @@ function hasWord(tokens, word) {
   return tokens.indexOf(word) >= 0 || tokens.indexOf(word + "s") >= 0;
 }
 
-function scorePixabayHit(tokens, focusWords) {
-  var score = 0;
-  PIXABAY_PREFERRED_WORDS.forEach(function (w) { if (hasWord(tokens, w)) score += 2; });
-  focusWords.forEach(function (w) { if (w.length > 2 && hasWord(tokens, w)) score += 1; });
-  return score;
+function evaluatePixabayHit(hit, focusWords) {
+  var tokens = tagTokens(hit.tags || "");
+  var bad = PIXABAY_BAD_WORDS.some(function (w) { return tokens.indexOf(w) >= 0; });
+  var preferredHits = 0;
+  PIXABAY_PREFERRED_WORDS.forEach(function (w) { if (hasWord(tokens, w)) preferredHits++; });
+  var focusHits = 0;
+  focusWords.forEach(function (w) { if (w.length > 2 && hasWord(tokens, w)) focusHits++; });
+  var width = hit.imageWidth || 0;
+  return {
+    image: hit.fullHDURL || hit.largeImageURL || hit.webformatURL || hit.imageURL || "",
+    width: width,
+    bad: bad,
+    focusHits: focusHits,
+    preferredHits: preferredHits,
+    score: preferredHits * 2 + focusHits,
+    relevant: focusHits >= 1 || preferredHits >= 2,
+    hd: !width || width >= 1280,
+  };
+}
+
+function isPixabayImageUrl(url) {
+  try {
+    return new URL(url).hostname.indexOf("pixabay.com") >= 0;
+  } catch {
+    return false;
+  }
 }
 
 async function fetchPixabayImage(keyword, altText, blogCategory, title) {
@@ -315,34 +336,32 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title) {
   var focusWords = cleanSearchWords((keyword || "") + " " + (title || ""), 10).split(/\s+/).filter(Boolean);
   var queries = pixabaySearchQueries(keyword, title);
   var lastResort = "";
+  var fallbackImage = "";
   for (var i = 0; i < queries.length; i++) {
     var q = encodeURIComponent(queries[i].slice(0, 60));
     var url =
       "https://pixabay.com/api/?key=" + key +
       "&q=" + q +
       "&image_type=photo&orientation=horizontal&category=" + category +
-      "&per_page=20&safesearch=true";
+      "&per_page=30&safesearch=true";
     try {
       const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
       if (!res.ok || !data || !Array.isArray(data.hits)) continue;
       var best = null;
-      var bestScore = 0;
       for (var j = 0; j < data.hits.length; j++) {
-        var hit = data.hits[j];
-        var image = hit.largeImageURL || hit.webformatURL || "";
-        if (!image) continue;
-        var tokens = tagTokens(hit.tags || "");
-        var bad = PIXABAY_BAD_WORDS.some(function (w) { return tokens.indexOf(w) >= 0; });
-        if (bad) continue;
-        if (!lastResort) lastResort = image;
-        var score = scorePixabayHit(tokens, focusWords);
-        if (score > bestScore) { bestScore = score; best = image; }
+        var ev = evaluatePixabayHit(data.hits[j], focusWords);
+        if (ev.bad || !ev.image || !ev.hd) continue;
+        if (!lastResort) lastResort = ev.image;
+        if (i === queries.length - 1 && !fallbackImage) fallbackImage = ev.image;
+        if (!ev.relevant) continue;
+        if (!best || ev.score > best.score || (ev.score === best.score && ev.width > best.width)) best = ev;
       }
-      if (best) return { image: best, imageError: "" };
+      if (best) return { image: best.image, imageError: "" };
     } catch (err) {
       continue;
     }
   }
+  if (fallbackImage) return { image: fallbackImage, imageError: "" };
   if (lastResort) return { image: lastResort, imageError: "" };
   return { image: "", imageError: "No relevant Pixabay image found" };
 }
@@ -394,7 +413,7 @@ async function publishToBlogger(post, html) {
   return { ok: true, id: data.id, url: data.url };
 }
 
-async function publishToSupabase(post, existingPosts, adminToken) {
+async function saveBlogItems(items, adminToken) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!serviceKey && !adminToken) {
     return {
@@ -404,7 +423,6 @@ async function publishToSupabase(post, existingPosts, adminToken) {
         "SUPABASE_SERVICE_ROLE_KEY Vercel me missing hai. Vercel Settings > Environment Variables me Supabase Dashboard (Settings > API > service_role) ki key add karke redeploy karo, phir post portfolio /blog par bhi auto dikhega. Blogger par publish ho gaya hai.",
     };
   }
-  const items = [...existingPosts, post];
   const body = JSON.stringify([
     { section: "blog", content: JSON.stringify({ items: items }), updated_at: new Date().toISOString() },
   ]);
@@ -428,6 +446,10 @@ async function publishToSupabase(post, existingPosts, adminToken) {
     return { ok: false, error: "Supabase write failed (" + res.status + "): " + msg + hint };
   }
   return { ok: true, count: items.length };
+}
+
+async function publishToSupabase(post, existingPosts, adminToken) {
+  return saveBlogItems([...existingPosts, post], adminToken);
 }
 
 async function notifyByEmail(post, bloggerResult) {
