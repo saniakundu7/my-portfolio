@@ -227,7 +227,14 @@ nav li a:hover,nav li a.on{color:var(--cyan);background:rgba(108,196,212,.1)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
-var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+var sb=null;
+try{
+  if(window.supabase){
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  }
+}catch(e){
+  sb=null;
+}
 
 function $(id){return document.getElementById(id)}
 function show(el){el.classList.remove("hidden")}
@@ -249,6 +256,9 @@ function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
   try{
+    if(!sb){
+      return null;
+    }
     var res=await sb.from("site_content").select("content").eq("section","blog");
     if(res.error){
       return null;
