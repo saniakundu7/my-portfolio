@@ -503,12 +503,12 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
-    if(!slug){showError("No post specified. URL: "+window.location.href);return}
+    if(!slug){showError("No post specified. URL: "+window.location.href+" supabase="+!!window.supabase+" sb="+!!sb);return}
     var post=await loadPost(slug);
-    if(!post){showError("Post not found. Received slug: "+slug);return}
+    if(!post){showError("Post not found. Received slug: "+slug+" supabase="+!!window.supabase+" sb="+!!sb);return}
     renderPost(post);
   }catch(e){
-    showError("Error: "+String(e));
+    showError("Error: "+String(e)+" supabase="+!!window.supabase+" sb="+!!sb);
   }
 }
 init();
