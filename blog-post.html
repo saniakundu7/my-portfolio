@@ -232,15 +232,7 @@ var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 function $(id){return document.getElementById(id)}
 function show(el){el.classList.remove("hidden")}
 function hide(el){el.classList.add("hidden")}
-function showDebug(msg){
-  var d=document.getElementById("dbgPanel");
-  if(!d){
-    d=document.createElement("div");d.id="dbgPanel";
-    d.style.cssText="position:fixed;bottom:10px;left:10px;right:10px;background:#fff;color:#000;padding:10px;font-family:monospace;font-size:11px;z-index:99999;max-height:250px;overflow:auto;border:3px solid #f00;box-shadow:0 4px 12px rgba(0,0,0,.3);";
-    document.body.appendChild(d);
-  }
-  var line=document.createElement("div");line.textContent=msg;d.appendChild(line);
-}
+
 function fmtDate(d){if(!d)return "";var dt=new Date(d);return isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}
 function readingTime(text){var words=(text||"").trim().split(/\s+/).length;var mins=Math.max(1,Math.ceil(words/200));return mins+" min read"}
 function getSlug(){
@@ -257,30 +249,31 @@ function absoluteUrl(path){return "https://saniakundu.vercel.app"+path}
 
 async function loadPost(slug){
   try{
-    showDebug("blog-post: getSlug returned: "+slug);
     var res=await sb.from("site_content").select("content").eq("section","blog");
     if(res.error){
-      showDebug("blog-post: Supabase error: "+JSON.stringify(res.error));
       return null;
     }
     var rows=Array.isArray(res.data)?res.data:[];
     if(rows.length===0||!rows[0]||!rows[0].content){
-      showDebug("blog-post: no rows or content");
       return null;
     }
     var data=JSON.parse(rows[0].content);
     var items=Array.isArray(data.items)?data.items:[];
-    showDebug("blog-post: total items: "+items.length+" slugs: "+JSON.stringify(items.map(function(p){return p&&p.slug})));
     var posts=items.filter(function(p){return p&&(p.published===true||p.published==="true")});
-    showDebug("blog-post: published items: "+posts.length+" slugs: "+JSON.stringify(posts.map(function(p){return p&&p.slug})));
     var target=normSlug(slug);
-    showDebug("blog-post: target slug: "+target);
     var post=null,postIdx=-1;
     post=posts.find(function(p,i){
       if(!p)return false;
       if(normSlug(p.slug)===target){postIdx=i;return true;}
       return false;
     });
+    if(!post&&slug){
+      post=posts.find(function(p,i){
+        if(!p)return false;
+        if(normSlug(p.slug).indexOf(target)===0){postIdx=i;return true;}
+        return false;
+      });
+    }
     if(!post&&slug){
       var targetTitle=String(slug).toLowerCase().trim();
       post=posts.find(function(p,i){
@@ -289,14 +282,12 @@ async function loadPost(slug){
         return false;
       });
     }
-    showDebug("blog-post: post found: "+!!post+" matched slug: "+(post?post.slug:null));
     if(post){
       post._index=postIdx;
       post._allPosts=posts.slice().sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
     }
     return post;
   }catch(e){
-    showDebug("blog-post: loadPost exception: "+String(e));
     return null;
   }
 }
@@ -489,6 +480,7 @@ function showLoading(){
 }
 function showError(msg){
   var main=$("postMain");
+  if(!main)return;
   main.innerHTML='<div class="error"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><p>'+(msg||"Post not found.")+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';
 }
 
@@ -496,16 +488,11 @@ async function init(){
   showLoading();
   try{
     var slug=getSlug();
-    showDebug("blog-post: URL: "+window.location.href);
-    showDebug("blog-post: search: "+window.location.search);
-    showDebug("blog-post: getSlug returned: "+slug);
     if(!slug){showError("No post specified.");return}
     var post=await loadPost(slug);
     if(!post){showError("Post not found.");return}
-    var d=document.getElementById("dbgPanel");if(d)d.remove();
     renderPost(post);
   }catch(e){
-    showDebug("blog-post: init exception: "+String(e));
     showError("Post not found.");
   }
 }
