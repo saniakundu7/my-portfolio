@@ -9,9 +9,7 @@ export default async function handler(req, res) {
   try {
     const targets = [
       process.env.SITE_URL || "https://saniakundu7.github.io/my-portfolio/",
-      process.env.SITE_URL ? process.env.SITE_URL + "/about" : "https://saniakundu7.github.io/my-portfolio/#about",
-      process.env.SITE_URL ? process.env.SITE_URL + "/projects" : "https://saniakundu7.github.io/my-portfolio/#projects",
-      process.env.SITE_URL ? process.env.SITE_URL + "/contact" : "https://saniakundu7.github.io/my-portfolio/#contact",
+      process.env.SITE_URL ? process.env.SITE_URL + "/blog" : "https://saniakundu7.github.io/my-portfolio/blog",
     ];
 
     const results = [];

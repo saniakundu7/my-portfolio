@@ -58,6 +58,61 @@ async function fetchJson(url, options, timeoutMs) {
   }
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(url, options, timeoutMs, maxRetries = 2) {
+  let lastErr = "";
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const { res, data } = await fetchJson(url, options, timeoutMs);
+    if (res.ok) return { res, data };
+    const status = res.status || 0;
+    lastErr = (data && (data.error || data.message || data.error_description)) || "HTTP " + status;
+    if (status === 429 || status === 402 || status === 503) {
+      if (attempt < maxRetries) {
+        await sleep(1500 * (attempt + 1));
+        continue;
+      }
+      return { res, data, _quota: true, _error: lastErr };
+    }
+    return { res, data, _error: lastErr };
+  }
+  return { res: { ok: false, status: 0 }, data: null, _quota: true, _error: lastErr };
+}
+
+const DAILY_LIMIT_SECTION = "blog_agent_usage";
+const MAX_DAILY_GENERATIONS = 10;
+const COOLDOWN_MS = 60000;
+
+async function readDailyUsage() {
+  try {
+    const url = SUPABASE_URL + "/rest/v1/site_content?section=eq." + encodeURIComponent(DAILY_LIMIT_SECTION) + "&select=content,updated_at";
+    const { res, data } = await fetchJson(url, { method: "GET", headers: await supabaseHeaders(SUPABASE_ANON_KEY) }, 8000);
+    if (!res.ok || !Array.isArray(data) || !data.length) return { date: todayISODate(), count: 0, lastGen: 0 };
+    const parsed = parseContent(data[0] && data[0].content);
+    if (!parsed || typeof parsed !== "object") return { date: todayISODate(), count: 0, lastGen: 0 };
+    if (parsed.date !== todayISODate()) return { date: todayISODate(), count: 0, lastGen: 0 };
+    return { date: parsed.date, count: parsed.count || 0, lastGen: parsed.lastGen || 0 };
+  } catch {
+    return { date: todayISODate(), count: 0, lastGen: 0 };
+  }
+}
+
+async function writeDailyUsage(usage) {
+  try {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
+    if (!serviceKey) return;
+    const url = SUPABASE_URL + "/rest/v1/site_content?on_conflict=section";
+    const { res } = await fetchJson(url, {
+      method: "POST",
+      headers: { ...(await supabaseHeaders(serviceKey)), Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify([{ section: DAILY_LIMIT_SECTION, content: JSON.stringify(usage), updated_at: new Date().toISOString() }]),
+    }, 10000);
+    return res.ok;
+  } catch {}
+}
+
 async function supabaseHeaders(key, extra) {
   return {
     apikey: key,
@@ -184,34 +239,42 @@ async function callGroq(settings, category, existingPosts, overrides) {
     "HTML_END",
   ].join("\n");
 
-  const { res, data } = await fetchJson(
-    "https://api.groq.com/openai/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + process.env.GROQ_API_KEY,
+  const groqUrl = "https://api.groq.com/openai/v1/chat/completions";
+  let groqRes = null;
+  for (let attempt = 0; attempt <= 2; attempt++) {
+    const result = await fetchWithRetry(
+      groqUrl,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + process.env.GROQ_API_KEY,
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an expert blog writer who writes in first person as the named author. Follow the output format exactly. Return only the meta JSON block and the HTML block, no markdown code fences.",
+            },
+            { role: "user", content: prompt },
+          ],
+          temperature: 0.7,
+          max_tokens: 2500,
+        }),
       },
-      body: JSON.stringify({
-        model: model,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are an expert blog writer who writes in first person as the named author. Follow the output format exactly. Return only the meta JSON block and the HTML block, no markdown code fences.",
-          },
-          { role: "user", content: prompt },
-        ],
-        temperature: 0.7,
-        max_tokens: 6000,
-      }),
-    },
-    45000
-  );
-
-  if (!res.ok) {
-    throw new Error("Groq failed (" + res.status + "): " + ((data && data.error && data.error.message) || "request failed"));
+      45000
+    );
+    groqRes = result;
+    if (!result._quota && result.res && result.res.ok) break;
+    if (attempt < 2) await sleep(1500 * (attempt + 1));
   }
+  if (!groqRes || !groqRes.res || !groqRes.res.ok) {
+    const errMsg = groqRes && groqRes._error ? groqRes._error : "Groq request failed";
+    throw new Error("Groq failed: " + errMsg);
+  }
+  const data = groqRes.data || {};
   const text = ((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
   if (!text) throw new Error("Groq returned empty response");
 
@@ -262,7 +325,7 @@ function uniqueSlug(base, existingPosts) {
 }
 
 function cleanSearchWords(text, maxWords) {
-  var stop = ["a", "an", "the", "for", "to", "of", "in", "on", "and", "or", "how", "with", "your", "you", "best", "simple", "easy", "guide", "tips", "ways"];
+  var stop = ["a", "an", "the", "for", "to", "of", "in", "on", "and", "or", "how", "with", "your", "you", "best", "simple", "easy", "guide", "tips", "ways", "small", "business", "learn", "learning", "start", "getting"];
   return (text || "")
     .toLowerCase()
     .replace(/[^\w\s]/g, " ")
@@ -281,16 +344,30 @@ function pixabayCategory(blogCategory) {
   return "computer";
 }
 
-function pixabaySearchQueries(keyword, title) {
+function pixabaySearchQueries(keyword, title, tags) {
   var queries = [];
-  var kw = cleanSearchWords(keyword, 5);
-  if (kw) queries.push(kw);
-  var tq = cleanSearchWords(title, 4);
-  if (tq && queries.indexOf(tq) < 0) queries.push(tq);
-  var t3 = cleanSearchWords(title, 3);
-  if (t3 && queries.indexOf(t3) < 0) queries.push(t3);
-  if (queries.indexOf("laptop desk") < 0) queries.push("laptop desk");
-  return queries;
+  var seen = {};
+  function add(q) {
+    q = (q || "").trim();
+    if (!q || seen[q]) return;
+    seen[q] = true;
+    queries.push(q);
+  }
+  // 1. Specific keywords from title: 3-word, then 2-word phrases, then singles
+  var titleWords = cleanSearchWords(title, 8).split(/\s+/).filter(Boolean);
+  for (var n = 3; n >= 2; n--) {
+    for (var i = 0; i + n <= titleWords.length; i++) {
+      add(titleWords.slice(i, i + n).join(" "));
+    }
+  }
+  titleWords.forEach(add);
+  // 2. Keywords from tags
+  if (Array.isArray(tags)) {
+    tags.forEach(function (t) { add(cleanSearchWords(t, 3)); });
+  }
+  // 3. Focus keyword fallback
+  add(cleanSearchWords(keyword, 4));
+  return queries.slice(0, 6);
 }
 
 var PIXABAY_BAD_WORDS = ["scrabble", "tile", "tiles", "alphabet", "font", "abstract", "texture", "pattern", "background", "airplane", "airplanes", "aircraft", "plane", "planes", "jet", "jets", "helicopter", "military", "war", "wars", "warfare", "weapon", "weapons", "gun", "guns", "soldier", "soldiers", "army", "navy", "battle", "tank", "missile", "warship", "ship", "ships", "boat", "boats", "animal", "animals", "dog", "cat", "bird", "birds", "horse", "fish", "wildlife"];
@@ -320,7 +397,7 @@ function evaluatePixabayHit(hit, focusWords) {
     preferredHits: preferredHits,
     score: preferredHits * 2 + focusHits,
     relevant: focusHits >= 1 || preferredHits >= 2,
-    hd: !width || width >= 1280,
+    hd: !width || width >= 1200,
   };
 }
 
@@ -333,15 +410,19 @@ function isPixabayImageUrl(url) {
 }
 
 async function downloadImage(url) {
-  try {
-    const { res, data } = await fetchJson(url, { method: "GET" }, 15000);
-    if (!res.ok || !data) return { ok: false, error: "Download failed: " + res.status };
-    const buffer = Buffer.from(await res.arrayBuffer());
-    const contentType = res.headers.get("content-type") || "image/jpeg";
-    return { ok: true, buffer, contentType };
-  } catch (err) {
-    return { ok: false, error: err.message || "Download error" };
+  let res = null;
+  for (let attempt = 0; attempt <= 2; attempt++) {
+    const result = await fetchWithRetry(url, { method: "GET" }, 15000);
+    res = result;
+    if (!result._quota && result.res && result.res.ok) break;
+    if (attempt < 2) await sleep(1500 * (attempt + 1));
   }
+  if (!res || !res.res || !res.res.ok || !res.data) {
+    return { ok: false, error: "Download failed: " + (res && res._error ? res._error : "no data") };
+  }
+  const buffer = Buffer.from(await res.res.arrayBuffer());
+  const contentType = res.res.headers.get("content-type") || "image/jpeg";
+  return { ok: true, buffer, contentType };
 }
 
 async function uploadToSupabaseStorage(buffer, contentType, fileName) {
@@ -389,39 +470,49 @@ async function processPixabayImage(pixabayUrl, slug, altText) {
   return { permanentUrl: upload.publicUrl, imageError: "" };
 }
 
-async function fetchPixabayImage(keyword, altText, blogCategory, title) {
+async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
   const key = process.env.PIXABAY_API_KEY;
   if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
   var category = pixabayCategory(blogCategory);
+  // Collect images already used by existing posts so we don't reuse one.
+  var usedImages = new Set();
+  try {
+    var existing = await getExistingPosts();
+    existing.forEach(function (p) { if (p.image) usedImages.add(p.image); });
+  } catch {}
   var focusWords = cleanSearchWords((keyword || "") + " " + (title || ""), 10).split(/\s+/).filter(Boolean);
-  var queries = pixabaySearchQueries(keyword, title);
+  var queries = pixabaySearchQueries(keyword, title, tags);
+  // Broader category query as last resort before fallback
+  if (category && queries.indexOf(category) < 0) queries.push(category);
+  // Max 3 searches per post
+  queries = queries.slice(0, 3);
   var lastResort = "";
-  var fallbackImage = "";
   for (var i = 0; i < queries.length; i++) {
     var q = encodeURIComponent(queries[i].slice(0, 60));
     var url =
       "https://pixabay.com/api/?key=" + key +
       "&q=" + q +
-      "&image_type=photo&orientation=horizontal&category=" + category +
-      "&per_page=30&safesearch=true";
-    try {
-      const { res, data } = await fetchJson(url, { method: "GET" }, 8000);
-      if (!res.ok || !data || !Array.isArray(data.hits)) continue;
-      var best = null;
-      for (var j = 0; j < data.hits.length; j++) {
-        var ev = evaluatePixabayHit(data.hits[j], focusWords);
-        if (ev.bad || !ev.image || !ev.hd) continue;
-        if (!lastResort) lastResort = ev.image;
-        if (i === queries.length - 1 && !fallbackImage) fallbackImage = ev.image;
-        if (!ev.relevant) continue;
-        if (!best || ev.score > best.score || (ev.score === best.score && ev.width > best.width)) best = ev;
-      }
-      if (best) return { image: best.image, imageError: "" };
-    } catch (err) {
-      continue;
+      "&image_type=photo&orientation=horizontal&order=popular&category=" + category +
+      "&per_page=20&safesearch=true";
+    let pixRes = null;
+    for (let attempt = 0; attempt <= 2; attempt++) {
+      const result = await fetchWithRetry(url, { method: "GET" }, 8000);
+      pixRes = result;
+      if (!result._quota && result.res && result.res.ok) break;
+      if (attempt < 2) await sleep(1500 * (attempt + 1));
+    }
+    if (!pixRes || !pixRes.res || !pixRes.res.ok) continue;
+    const data = pixRes.data || {};
+    if (!data || !Array.isArray(data.hits)) continue;
+    for (var j = 0; j < data.hits.length; j++) {
+      var ev = evaluatePixabayHit(data.hits[j], focusWords);
+      if (ev.bad || !ev.image || !ev.hd) continue;
+      if (usedImages.has(ev.image)) continue;
+      if (!lastResort) lastResort = ev.image;
+      if (!ev.relevant) continue;
+      return { image: ev.image, imageError: "" };
     }
   }
-  if (fallbackImage) return { image: fallbackImage, imageError: "" };
   if (lastResort) return { image: lastResort, imageError: "" };
   return { image: "", imageError: "No relevant Pixabay image found" };
 }
@@ -554,6 +645,24 @@ export default async function handler(req, res) {
     return res.status(401).json({ ok: false, error: "Unauthorized. Cron secret ya admin login required hai." });
   }
 
+  // Daily generation limit + cooldown
+  const usage = await readDailyUsage();
+  if (usage.count >= MAX_DAILY_GENERATIONS) {
+    return res.status(429).json({
+      ok: false,
+      error: "Daily blog generation limit reached (" + MAX_DAILY_GENERATIONS + " per day). Try again tomorrow.",
+      dailyLimit: true,
+    });
+  }
+  const now = Date.now();
+  if (usage.lastGen && now - usage.lastGen < COOLDOWN_MS) {
+    return res.status(429).json({
+      ok: false,
+      error: "Cooldown active. Wait " + Math.ceil((COOLDOWN_MS - (now - usage.lastGen)) / 1000) + " seconds before generating again.",
+      cooldown: true,
+    });
+  }
+
   try {
     const settings = await getSettings();
 
@@ -615,7 +724,7 @@ export default async function handler(req, res) {
     const slug = uniqueSlug(meta.slug || meta.title, existingPosts);
     const tags = Array.isArray(meta.tags) ? meta.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [];
 
-    const pix = await fetchPixabayImage(meta.focusKeyword || "", meta.altText || "", category, meta.title || "");
+    const pix = await fetchPixabayImage(meta.focusKeyword || "", meta.altText || "", category, meta.title || "", tags);
     let image = pix.image || "";
     let imageError = pix.imageError || "";
     if (image) {
@@ -627,6 +736,10 @@ export default async function handler(req, res) {
         imageError = processed.imageError || "Image processing failed";
         image = "";
       }
+    }
+    if (!image) {
+      image = SITE_URL + "/og-cover.jpg";
+      imageError = "";
     }
 
     const post = {
@@ -670,6 +783,11 @@ export default async function handler(req, res) {
     if (blogger.ok || site.ok) email = await notifyByEmail(post, blogger);
 
     const okAny = blogger.ok || site.ok;
+    if (okAny) {
+      usage.count += 1;
+      usage.lastGen = Date.now();
+      await writeDailyUsage(usage);
+    }
     return res.status(okAny ? 200 : 502).json({
       ok: okAny,
       via: auth.via,

@@ -1019,6 +1019,7 @@ function collectPostData(isDraft){
   var excerpt=$("postExcerpt").value.trim();
   var content=quill?quill.root.innerHTML:"";
   var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden")?$("postImagePreview").src:"";
+  if(!image)image="https://saniakundu.vercel.app/og-cover.jpg";
   var tags=postTags.slice();
   var seoTitle=$("postSeoTitle").value.trim();
   var seoDesc=$("postSeoDesc").value.trim();
@@ -1287,7 +1288,11 @@ $("closePreview").onclick=function(){previewMode=false;hide($("previewPane"));$(
 async function callAI(prompt,system){
   if(!state.user){toast("Please sign in first",true);return null}
   try{
-    var res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt,system:system})});
+    var sess=await sb.auth.getSession();
+    var token=sess&&sess.data&&sess.data.session?sess.data.session.access_token:"";
+    var headers={"Content-Type":"application/json"};
+    if(token)headers.Authorization="Bearer "+token;
+    var res=await fetch("/api/ai",{method:"POST",headers:headers,body:JSON.stringify({prompt:prompt,system:system})});
     var data=await res.json();
     if(!res.ok)throw new Error(data.error||"AI request failed");
     return data.result;
@@ -1524,7 +1529,11 @@ function agentRenderFacts(){
 async function agentCallAI(prompt,system){
   if(!state.user){toast("Please sign in first",true);return null}
   try{
-    var res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt,system:system})});
+    var sess=await sb.auth.getSession();
+    var token=sess&&sess.data&&sess.data.session?sess.data.session.access_token:"";
+    var headers={"Content-Type":"application/json"};
+    if(token)headers.Authorization="Bearer "+token;
+    var res=await fetch("/api/ai",{method:"POST",headers:headers,body:JSON.stringify({prompt:prompt,system:system})});
     var data=await res.json();
     if(!res.ok)throw new Error(data.error||"AI request failed");
     return data.result;
