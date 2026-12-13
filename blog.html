@@ -354,7 +354,7 @@ function renderFeatured(p){
   if(p.image){
     var im=document.createElement("img");
     im.src=p.image;
-    im.alt=p.title||"Blog post";
+    im.alt=p.imageAlt||p.title||"Blog post";
     im.loading="lazy";
     im.onerror=function(){this.onerror=null;this.src="https://saniakundu.vercel.app/og-cover.jpg";this.alt="";this.style.objectFit="cover"};
     imgDiv.appendChild(im)
@@ -380,7 +380,7 @@ function createCard(p){
   var imgDiv=document.createElement("div");imgDiv.className="blog-card-img";
   var im=document.createElement("img");
   im.src=p.image||"https://saniakundu.vercel.app/og-cover.jpg";
-  im.alt=p.title||"Blog post";
+  im.alt=p.imageAlt||p.title||"Blog post";
   im.loading="lazy";
   im.onerror=function(){this.onerror=null;this.src="https://saniakundu.vercel.app/og-cover.jpg";this.alt="";this.style.objectFit="cover"};
   imgDiv.appendChild(im)

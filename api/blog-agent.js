@@ -23,6 +23,7 @@ const DEFAULT_SETTINGS = {
   ],
   authorName: "Sania Kundu",
   tone: "Friendly, practical, honest. No clickbait, no fake promises.",
+  saveAsDraft: true,
 };
 
 function slugify(text) {
@@ -748,7 +749,7 @@ export default async function handler(req, res) {
       slug: slug,
       categories: [category],
       date: todayISODate(),
-      published: true,
+      published: settings.saveAsDraft !== true,
       excerpt: String(meta.excerpt || "").slice(0, 200),
       content: cleanContent,
       image: image,
@@ -772,7 +773,9 @@ export default async function handler(req, res) {
       });
     }
 
-    const blogger = hasBlogger
+    const blogger = settings.saveAsDraft === true
+      ? { ok: false, skipped: true, error: "Saved as draft; Blogger publish skipped" }
+      : hasBlogger
       ? await publishToBlogger(post, cleanContent)
       : { ok: false, skipped: true, error: "Blogger env vars missing" };
     if (blogger.ok && blogger.url) post.bloggerUrl = blogger.url;

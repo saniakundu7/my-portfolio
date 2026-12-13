@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="noindex, nofollow">
 <title>Sania Kundu · Admin Panel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700&family=Outfit:wght@400;500;600&display=swap">
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
@@ -139,7 +139,7 @@ tr:nth-child(even) td{background:var(--panel2)}
 @media(max-width:820px){
   .wrap{flex-direction:column}
   .sidebar{width:100%;height:auto;position:static;flex-direction:column}
-  .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px;padding-right:14px}
   .tabs button{white-space:nowrap;width:auto}
   .sideFoot{flex-direction:row}
   .main{padding:18px}
@@ -233,6 +233,11 @@ tr:nth-child(even) td{background:var(--panel2)}
           <div class="secRow"><span><code>enquiries</code> table</span><span id="enqTag" class="tagOff">Unknown</span></div>
         </div>
         <p class="muted small" style="margin:14px 0 0">If a table is missing, run <code>supabase-rls.sql</code> in the Supabase SQL editor.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Latest Enquiries</h3>
+        <p class="muted small" style="margin:0 0 12px">Three most recent messages from the contact form.</p>
+        <div class="secList" id="dashLatestEnquiries"></div>
       </div>
     </div>
 
@@ -349,6 +354,7 @@ tr:nth-child(even) td{background:var(--panel2)}
           <div>
             <label>Featured image URL<input type="url" id="postImageUrl" placeholder="https://example.com/image.jpg" aria-label="Featured image URL"></label>
             <label>Upload featured image<input type="file" id="postImageFile" accept="image/*" style="max-width:260px;margin-top:6px"><img id="postImagePreview" class="imgPreview hidden" alt="Featured image preview"></label>
+            <label>Image alt text<input type="text" id="postImageAlt" placeholder="Alt text for the featured image" aria-label="Image alt text"></label>
           </div>
         </div>
         
@@ -547,7 +553,8 @@ tr:nth-child(even) td{background:var(--panel2)}
             <input type="checkbox" id="agentHideGoogle"> Hide from Google (noindex)
           </label>
         </div>
-        <div class="row" style="margin-top:14px;gap:10px">
+        <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap;align-items:center">
+          <label style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="agentSaveAsDraft" checked> Save as draft instead of publishing</label>
           <button type="button" class="main" id="agentPublishBtn" disabled>🚀 Publish Blog</button>
           <button type="button" id="agentSaveDraftBtn">Save as Draft</button>
           <span class="status" id="agentPublishStatus" role="status"></span>
@@ -834,6 +841,34 @@ function updateDashboard(){
   SECTIONS.forEach(function(s){var row=document.createElement("div");row.className="secRow";var n=document.createElement("span");n.textContent=SECTION_LABELS[s];var tag=document.createElement("span");var isSaved=!!state.updated[s];tag.className=isSaved?"tagOk":"tagOff";tag.textContent=isSaved?"Saved":"Default";row.appendChild(n);row.appendChild(tag);list.appendChild(row)});
   var conn=$("connTag");conn.textContent="Connected";conn.className="tagOk";
   $("enqTag").textContent=state.enqError?"Missing":"Ready";$("enqTag").className=state.enqError?"tagOff":"tagOk";
+  renderLatestEnquiries();
+}
+
+function renderLatestEnquiries(){
+  var box=$("dashLatestEnquiries");if(!box)return;
+  box.textContent="";
+  var latest=(state.enquiries||[]).slice(0,3);
+  if(!latest.length){box.textContent="No enquiries yet.";return}
+  latest.forEach(function(e){
+    var row=document.createElement("div");row.className="secRow";
+    var info=document.createElement("div");
+    var name=document.createElement("div");name.style.fontWeight="600";name.style.color="#eef2f7";name.textContent=e.name||"";
+    var email=document.createElement("div");email.style.fontSize="12px";email.style.color="#95a2b3";email.textContent=e.email||"";
+    var msg=document.createElement("div");msg.style.fontSize="12px";msg.style.color="#cdd6e2";msg.style.marginTop="4px";msg.textContent=(e.message||"").slice(0,90)+(e.message&&e.message.length>90?"…":"");
+    var date=document.createElement("div");date.style.fontSize="11px";date.style.color="#95a2b3";date.textContent=e.created_at?new Date(e.created_at).toLocaleDateString():"";
+    info.appendChild(name);info.appendChild(email);info.appendChild(msg);info.appendChild(date);
+    var actions=document.createElement("div");actions.style.display="flex";actions.style.flexDirection="column";actions.style.gap="6px";actions.style.alignItems="flex-end";
+    var reply=document.createElement("a");reply.href="mailto:"+(e.email||"")+"?subject=Re%3A%20your%20enquiry&body=Hi%20"+encodeURIComponent(e.name||"")+",";reply.className="tiny";reply.textContent="Reply by email";
+    var toggle=document.createElement("label");toggle.style.display="flex";toggle.style.alignItems="center";toggle.style.gap="6px";toggle.style.fontSize="12px";
+    var cb=document.createElement("input");cb.type="checkbox";cb.checked=e.replied===true;
+    var lbl=document.createElement("span");lbl.textContent=e.replied?"Replied":"Not replied";lbl.style.color="#95a2b3";
+    cb.onchange=async function(){
+      try{await sb.from("enquiries").update({replied:cb.checked}).eq("id",e.id);e.replied=cb.checked;lbl.textContent=cb.checked?"Replied":"Not replied";lbl.style.color=cb.checked?"#5fcf80":"#95a2b3";toast("Replied status updated");}catch(err){toast("Could not update: "+err.message,true)}
+    };
+    toggle.appendChild(cb);toggle.appendChild(lbl);
+    actions.appendChild(reply);actions.appendChild(toggle);
+    row.appendChild(info);row.appendChild(actions);box.appendChild(row);
+  });
 }
 
 async function loadEnquiries(){
@@ -983,6 +1018,20 @@ function updateCharCounters(){
   var seoDesc=$("postSeoDesc").value;var sd=$("seoDescCounter");sd.textContent=seoDesc.length+"/155";sd.className="char-counter"+(seoDesc.length>140?" warning":"")+(seoDesc.length>155?" over":"");
 }
 
+function publishChecklistMissing(){
+  var missing=[];
+  var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden");
+  if(!image)missing.push("Featured image");
+  var seoTitle=$("postSeoTitle").value.trim();
+  if(!seoTitle||seoTitle.length>60)missing.push("SEO title (max 60 chars)");
+  var seoDesc=$("postSeoDesc").value.trim();
+  if(!seoDesc||seoDesc.length>155)missing.push("Meta description (max 155 chars)");
+  if(postTags.length===0)missing.push("At least one tag");
+  var excerpt=$("postExcerpt").value.trim();
+  if(!excerpt)missing.push("Excerpt");
+  return missing;
+}
+
 function scheduleAutoSave(){
   if(autoSaveTimer)clearTimeout(autoSaveTimer);
   autoSaveTimer=setTimeout(function(){autoSaveDraft()},2000);
@@ -1023,9 +1072,10 @@ function collectPostData(isDraft){
   var tags=postTags.slice();
   var seoTitle=$("postSeoTitle").value.trim();
   var seoDesc=$("postSeoDesc").value.trim();
+  var imageAlt=$("postImageAlt").value.trim();
   if(!title&&!isDraft){toast("Title is required",true);return null}
   if(!slug&&!isDraft){toast("Slug is required",true);return null}
-  return {id:editingPostId||"temp-"+Date.now(),title:title,slug:slug,categories:categories,date:date,published:published,excerpt:excerpt,content:content,image:image,tags:tags,seoTitle:seoTitle,seoDescription:seoDesc,updated_at:new Date().toISOString()};
+  return {id:editingPostId||"temp-"+Date.now(),title:title,slug:slug,categories:categories,date:date,published:published,excerpt:excerpt,content:content,image:image,imageAlt:imageAlt,tags:tags,seoTitle:seoTitle,seoDescription:seoDesc,updated_at:new Date().toISOString()};
 }
 
 function fillBlogList(){
@@ -1087,6 +1137,7 @@ function openPostEditor(post){
   
   var preview=$("postImagePreview");
   if(post.image){preview.src=post.image;preview.classList.remove("hidden")}else{preview.classList.add("hidden");preview.removeAttribute("src")}
+  $("postImageAlt").value=post.imageAlt||"";
   
   if(quill){quill.root.innerHTML=post.content||"";updatePreview();}
   
@@ -1108,7 +1159,7 @@ function resetEditor(){
   $("postSeoTitle").value="";
   $("postSeoDesc").value="";
   $("postImagePreview").classList.add("hidden");$("postImagePreview").removeAttribute("src");
-  $("postImageUrl").value="";$("postImageFile").value="";
+  $("postImageUrl").value="";$("postImageFile").value="";$("postImageAlt").value="";
   if(quill){quill.root.innerHTML="";}
   editingPostId=null;
   updateCharCounters();
@@ -1265,9 +1316,26 @@ $("addBlog").onclick=function(){editingPostId=null;resetEditor();show($("blogEdi
 $("cancelEditBtn").onclick=cancelEditor;
 $("saveDraftBtn").onclick=savePost;
 $("publishBtn").onclick=function(){
-  postPublished=!postPublished;
-  $("postStatusBadge").textContent="Status: "+(postPublished?"Published":"Draft");
-  this.textContent=postPublished?"Published":"Publish";
+  if(!postPublished){
+    postPublished=true;
+    $("postStatusBadge").textContent="Status: Published";
+    this.textContent="Published";
+    savePost();
+    return;
+  }
+  var missing=publishChecklistMissing();
+  if(missing.length){
+    showConfirm("Publish checklist","The following items are missing or incomplete:\\n• "+missing.join("\\n• ")+"\\n\\nPublish anyway?",function(){
+      postPublished=true;
+      $("postStatusBadge").textContent="Status: Published";
+      $("publishBtn").textContent="Published";
+      savePost();
+    });
+    return;
+  }
+  postPublished=true;
+  $("postStatusBadge").textContent="Status: Published";
+  this.textContent="Published";
   savePost();
 };
 
@@ -1465,7 +1533,7 @@ sb.auth.onAuthStateChange(function(_event,session){handleSession(session)});
 var agentState={
   keyword:"",language:"English",targetReader:"",experience:[],category:"",coverImage:"",
   outline:"",content:"",title:"",slug:"",metaTitle:"",metaDesc:"",excerpt:"",altText:"",
-  tags:[],faqs:[],internalLinks:[],facts:[],factsChecked:false,hideGoogle:false,
+  tags:[],faqs:[],internalLinks:[],facts:[],factsChecked:false,hideGoogle:false,saveAsDraft:true,
   status:"draft",authorName:"Sania Kundu"
 };
 var agentTags=[];
@@ -1686,7 +1754,7 @@ $("agentResetBtn").onclick=function(){
   $("agentKeyword").value="";$("agentLanguage").value="English";$("agentTargetReader").value="";$("agentExperience").value="";$("agentCategory").value="";$("agentCoverImage").value="";$("agentCoverPreview").classList.add("hidden");$("agentCoverPreview").removeAttribute("src");
   $("agentOutline").value="";$("agentTitle").value="";$("agentSlug").value="";$("agentMetaTitle").value="";$("agentMetaDesc").value="";$("agentExcerpt").value="";$("agentAltText").value="";$("agentTagsInput").value="";$("agentTagsChips").innerHTML="";$("agentFaqs").innerHTML="";$("agentInternalLinks").innerHTML="";$("agentFactsList").innerHTML="";$("agentChecklist").innerHTML="";
   agentCounter("agentKeywordCounter",5);agentCounter("agentExperienceCounter",0);agentCounter("agentTitleCounter",65);agentCounter("agentMetaTitleCounter",60);agentCounter("agentMetaDescCounter",160);agentCounter("agentExcerptCounter",200);
-  $("agentWriteBtn").disabled=true;$("agentFactsChecked").checked=false;$("agentHideGoogle").checked=false;agentUpdatePublishBtn();
+  $("agentWriteBtn").disabled=true;$("agentFactsChecked").checked=false;$("agentHideGoogle").checked=false;$("agentSaveAsDraft").checked=true;agentUpdatePublishBtn();
 };
 
 function agentUpdatePublishBtn(){
@@ -1748,6 +1816,7 @@ function agentRenderChecklist(){
 
 $("agentFactsChecked").addEventListener("change",agentUpdatePublishBtn);
 $("agentHideGoogle").addEventListener("change",function(){agentState.hideGoogle=this.checked;});
+$("agentSaveAsDraft").addEventListener("change",function(){agentState.saveAsDraft=this.checked;});
 $("agentCoverImage").addEventListener("input",function(){var p=$("agentCoverPreview");if(this.value){p.src=this.value;p.classList.remove("hidden")}else{p.classList.add("hidden");p.removeAttribute("src")}});
 $("agentCoverImageFile").addEventListener("change",function(){
   var f=this.files&&this.files[0];if(!f)return;
@@ -1771,9 +1840,10 @@ $("agentSaveDraftBtn").onclick=async function(){
 
 $("agentPublishBtn").onclick=async function(){
   if(!$("agentFactsChecked").checked){toast("Tick Facts Checked before publishing",true);return}
-  var data=agentCollectPostData(true);
+  var isPublish=!$("agentSaveAsDraft").checked;
+  var data=agentCollectPostData(isPublish);
   if(!data)return;
-  agentSavePost(data,true);
+  agentSavePost(data,isPublish);
 };
 
 function agentCollectPostData(isPublish){

@@ -331,20 +331,21 @@ function renderPost(post){
   meta.appendChild(rt);
 
   var heroImg=$("postHeroImg");
+  var altText=post.altText||post.title||"Blog post";
   if(post.image){
-    heroImg.innerHTML='<img src="'+post.image+'" alt="'+(post.title||"Blog post")+'" loading="eager" onerror="this.onerror=null;this.src=\'https://saniakundu.vercel.app/og-cover.jpg\';this.alt=\'\';this.style.objectFit=\'cover\'">';
+    heroImg.innerHTML='<img src="'+post.image+'" alt="'+altText+'" loading="eager" onerror="this.onerror=null;this.src=\'https://saniakundu.vercel.app/og-cover.jpg\';this.alt=\'\';this.style.objectFit=\'cover\'">';
     show(heroImg);
     $("ogImage").setAttribute("content",post.image);
-    $("ogImageAlt").setAttribute("content",post.title||"Blog post");
+    $("ogImageAlt").setAttribute("content",altText);
     $("twitterImage").setAttribute("content",post.image);
-    $("twitterImageAlt").setAttribute("content",post.title||"Blog post");
+    $("twitterImageAlt").setAttribute("content",altText);
   }else{
-    heroImg.innerHTML='<img src="https://saniakundu.vercel.app/og-cover.jpg" alt="'+(post.title||"Blog post")+'" loading="eager" style="object-fit:cover">';
+    heroImg.innerHTML='<img src="https://saniakundu.vercel.app/og-cover.jpg" alt="'+altText+'" loading="eager" style="object-fit:cover">';
     show(heroImg);
     $("ogImage").setAttribute("content","https://saniakundu.vercel.app/og-cover.jpg");
-    $("ogImageAlt").setAttribute("content",post.title||"Blog post");
+    $("ogImageAlt").setAttribute("content",altText);
     $("twitterImage").setAttribute("content","https://saniakundu.vercel.app/og-cover.jpg");
-    $("twitterImageAlt").setAttribute("content",post.title||"Blog post");
+    $("twitterImageAlt").setAttribute("content",altText);
   }
 
   $("postContent").innerHTML=post.content||"";
@@ -451,7 +452,7 @@ function renderRelatedPosts(post){
     var img=document.createElement("div");img.className="related-img";
     var im=document.createElement("img");
     im.src=p.image||"https://saniakundu.vercel.app/og-cover.jpg";
-    im.alt=p.title||"Related post";
+    im.alt=p.altText||p.title||"Related post";
     im.loading="lazy";
     im.onerror=function(){this.onerror=null;this.src="https://saniakundu.vercel.app/og-cover.jpg";this.alt="";this.style.objectFit="cover"};
     img.appendChild(im)
