@@ -13,7 +13,7 @@
     { "source": "/api/blog-agent", "destination": "/api/blog-agent.js" }
   ],
   "crons": [
-    { "path": "/api/blog-agent", "schedule": "0 3 * * *" }
+    { "path": "/api/blog-agent", "schedule": "0 3 * * 1,3,5" }
   ],
   "headers": [
     {

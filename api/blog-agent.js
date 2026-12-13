@@ -313,6 +313,18 @@ function cleanHtml(html) {
     .trim();
 }
 
+function publishChecklist(post, image) {
+  const missing = [];
+  const ogCover = SITE_URL + "/og-cover.jpg";
+  if (!image || image === ogCover) missing.push("featured image (real image, not og-cover fallback)");
+  if (!post.seoTitle || post.seoTitle.length > 60) missing.push("SEO title (<= 60 chars)");
+  if (!post.seoDescription || post.seoDescription.length > 155) missing.push("meta description (<= 155 chars)");
+  if (!Array.isArray(post.tags) || post.tags.length < 1) missing.push("at least 1 tag");
+  if (!post.excerpt) missing.push("excerpt");
+  if (!post.altText) missing.push("image alt text");
+  return missing;
+}
+
 function uniqueSlug(base, existingPosts) {
   let slug = slugify(base) || "blog-post";
   const taken = new Set(existingPosts.map((p) => p.slug));
@@ -604,17 +616,20 @@ async function publishToSupabase(post, existingPosts, adminToken) {
   return saveBlogItems([...existingPosts, post], adminToken);
 }
 
-async function notifyByEmail(post, bloggerResult) {
+async function notifyByEmail(post, { status, reason, link, bloggerResult }) {
   const apiKey = process.env.BREVO_API_KEY;
   const fromEmail = process.env.FROM_EMAIL;
   if (!apiKey || !fromEmail) return { ok: false, skipped: true };
   const toEmail = process.env.TO_EMAIL || ADMIN_EMAIL;
-  const siteLink = SITE_URL + "/blog/" + post.slug;
+  const statusLabel = status === "published" ? "Published" : "Draft";
+  const siteLink = link || (post.slug ? SITE_URL + "/blog/" + post.slug : SITE_URL + "/admin.html");
+  const reasonHtml = reason ? "<p><strong>Reason (saved as draft):</strong> " + reason + "</p>" : "";
   const html =
-    "<h2>New blog post auto-published by your Blog Agent</h2>" +
-    "<p><strong>Title:</strong> " + post.title + "</p>" +
+    "<h2>Blog Agent ran: " + post.title + "</h2>" +
+    "<p><strong>Status:</strong> " + statusLabel + "</p>" +
+    reasonHtml +
     "<p><strong>Category:</strong> " + post.categories.join(", ") + "</p>" +
-    "<p><strong>Portfolio:</strong> <a href=\"" + siteLink + "\">" + siteLink + "</a></p>" +
+    "<p><strong>Link:</strong> <a href=\"" + siteLink + "\">" + siteLink + "</a></p>" +
     (bloggerResult && bloggerResult.url ? "<p><strong>Blogger:</strong> <a href=\"" + bloggerResult.url + "\">" + bloggerResult.url + "</a></p>" : "") +
     "<p>" + (post.excerpt || "") + "</p>";
   try {
@@ -626,7 +641,7 @@ async function notifyByEmail(post, bloggerResult) {
         body: JSON.stringify({
           sender: { name: process.env.FROM_NAME || "Sania Kundu Blog Agent", email: fromEmail },
           to: [{ email: toEmail }],
-          subject: "Auto Blog Published: " + post.title,
+          subject: "Blog Agent: " + post.title + " (" + statusLabel + ")",
           htmlContent: html,
         }),
       },
@@ -749,7 +764,6 @@ export default async function handler(req, res) {
       slug: slug,
       categories: [category],
       date: todayISODate(),
-      published: settings.saveAsDraft !== true,
       excerpt: String(meta.excerpt || "").slice(0, 200),
       content: cleanContent,
       image: image,
@@ -764,36 +778,56 @@ export default async function handler(req, res) {
       altText: String(meta.altText || ""),
     };
 
+    let shouldPublish = false;
+    let publishReason = "";
+    if (settings.saveAsDraft === true) {
+      shouldPublish = false;
+      publishReason = "Save as draft is ON";
+    } else {
+      const missing = publishChecklist(post, image);
+      if (missing.length > 0) {
+        shouldPublish = false;
+        publishReason = "Checklist failed: " + missing.join(", ");
+      } else {
+        shouldPublish = true;
+        publishReason = "";
+      }
+    }
+    post.published = shouldPublish;
+
     if (dryRun) {
       return res.status(200).json({
         ok: true,
         dryRun: true,
+        status: shouldPublish ? "published" : "draft",
+        reason: publishReason,
         post: { ...post, content: undefined, contentLength: cleanContent.length },
         imageError: imageError || null,
       });
     }
 
-    const blogger = settings.saveAsDraft === true
-      ? { ok: false, skipped: true, error: "Saved as draft; Blogger publish skipped" }
-      : hasBlogger
-      ? await publishToBlogger(post, cleanContent)
-      : { ok: false, skipped: true, error: "Blogger env vars missing" };
+    const blogger = shouldPublish
+      ? (hasBlogger ? await publishToBlogger(post, cleanContent) : { ok: false, skipped: true, error: "Blogger env vars missing" })
+      : { ok: false, skipped: true, error: "Saved as draft; Blogger publish skipped" };
     if (blogger.ok && blogger.url) post.bloggerUrl = blogger.url;
 
     const site = await publishToSupabase(post, existingPosts, auth.via === "admin" ? auth.token : "");
 
-    let email = { ok: false, skipped: true };
-    if (blogger.ok || site.ok) email = await notifyByEmail(post, blogger);
+    const statusLabel = shouldPublish ? "published" : "draft";
+    const link = shouldPublish ? (SITE_URL + "/blog/" + post.slug) : (SITE_URL + "/admin.html");
+    const email = await notifyByEmail(post, { status: statusLabel, reason: publishReason, link: link, bloggerResult: blogger });
 
-    const okAny = blogger.ok || site.ok;
-    if (okAny) {
+    const siteOk = site.ok;
+    if (siteOk) {
       usage.count += 1;
       usage.lastGen = Date.now();
       await writeDailyUsage(usage);
     }
-    return res.status(okAny ? 200 : 502).json({
-      ok: okAny,
+    return res.status(siteOk ? 200 : 502).json({
+      ok: siteOk,
       via: auth.via,
+      status: statusLabel,
+      reason: publishReason,
       title: post.title,
       slug: post.slug,
       category: category,
