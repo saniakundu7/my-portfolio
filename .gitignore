@@ -1,2 +1,3 @@
 .vercel
 .env*
+backfill-blog-images.js
