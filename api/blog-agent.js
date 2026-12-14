@@ -435,19 +435,29 @@ function isPixabayImageUrl(url) {
 }
 
 async function downloadImage(url) {
-  let res = null;
+  let lastError = "";
   for (let attempt = 0; attempt <= 2; attempt++) {
-    const result = await fetchWithRetry(url, { method: "GET" }, 15000);
-    res = result;
-    if (!result._quota && result.res && result.res.ok) break;
-    if (attempt < 2) await sleep(1500 * (attempt + 1));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(url, { method: "GET", signal: controller.signal });
+      if (!res.ok) {
+        lastError = "HTTP " + res.status;
+        try { await res.text(); } catch {}
+        if (attempt < 2) await sleep(1500 * (attempt + 1));
+        continue;
+      }
+      const buffer = Buffer.from(await res.arrayBuffer());
+      const contentType = res.headers.get("content-type") || "image/jpeg";
+      return { ok: true, buffer, contentType };
+    } catch (e) {
+      lastError = e && e.message ? e.message : String(e);
+      if (attempt < 2) await sleep(1500 * (attempt + 1));
+    } finally {
+      clearTimeout(timer);
+    }
   }
-  if (!res || !res.res || !res.res.ok || !res.data) {
-    return { ok: false, error: "Download failed: " + (res && res._error ? res._error : "no data") };
-  }
-  const buffer = Buffer.from(await res.res.arrayBuffer());
-  const contentType = res.res.headers.get("content-type") || "image/jpeg";
-  return { ok: true, buffer, contentType };
+  return { ok: false, error: "Download failed: " + lastError };
 }
 
 async function uploadToSupabaseStorage(buffer, contentType, fileName) {
@@ -787,12 +797,19 @@ export default async function handler(req, res) {
     let image = pix.image || "";
     let imageError = pix.imageError || "";
     if (image) {
-      const processed = await processPixabayImage(image, slug, meta.altText || "");
-      if (processed.permanentUrl) {
-        image = processed.permanentUrl;
-        imageError = "";
-      } else {
-        imageError = processed.imageError || "Image processing failed";
+      try {
+        const processed = await processPixabayImage(image, slug, meta.altText || "");
+        if (processed.permanentUrl) {
+          image = processed.permanentUrl;
+          imageError = "";
+        } else {
+          imageError = processed.imageError || "Image processing failed";
+          console.log("[Pixabay] processPixabayImage failed for slug=" + slug + " err=" + processed.imageError);
+          image = "";
+        }
+      } catch (e) {
+        imageError = e && e.message ? e.message : String(e);
+        console.log("[Pixabay] processPixabayImage error for slug=" + slug + " err=" + imageError);
         image = "";
       }
     }
@@ -805,12 +822,19 @@ export default async function handler(req, res) {
           if (processed.permanentUrl) {
             image = processed.permanentUrl;
             imageError = "";
+          } else {
+            console.log("[Pixabay] generic processPixabayImage failed for slug=" + slug + " err=" + processed.imageError);
           }
+        } else {
+          console.log("[Pixabay] generic fetchPixabayImage returned no image for slug=" + slug + " err=" + generic.imageError);
         }
-      } catch {}
+      } catch (e) {
+        console.log("[Pixabay] generic fallback error: " + (e && e.message ? e.message : String(e)));
+      }
       if (!image) {
         image = SITE_URL + "/og-cover.jpg";
         imageError = "";
+        console.log("[Pixabay] all fallbacks exhausted, using og-cover for slug=" + slug);
       }
     }
 
