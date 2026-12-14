@@ -551,19 +551,18 @@ tr:nth-child(even) td{background:var(--panel2)}
         <button type="button" class="tiny ai-btn" id="agentRegenFacts">Regenerate facts list</button>
 
         <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 5 — Publish Checklist</div>
-        <div id="agentChecklist" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"></div>
+        <div id="agentChecklist" style="display:flex;flex-direction:column;gap:8px"></div>
         <div style="margin-top:10px">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-            <input type="checkbox" id="agentFactsChecked"> Facts Checked — I have verified every fact above
+          <label style="display:flex;align-items:center;gap:10px;font-weight:600">
+            <input type="checkbox" id="agentFactsChecked" style="width:18px;height:18px"> Facts Checked — I have verified every fact above
           </label>
         </div>
         <div style="margin-top:10px">
-          <label style="display:flex;align-items:center;gap:8px">
-            <input type="checkbox" id="agentHideGoogle"> Hide from Google (noindex)
+          <label style="display:flex;align-items:center;gap:10px">
+            <input type="checkbox" id="agentHideGoogle" style="width:18px;height:18px"> Hide from Google (noindex)
           </label>
         </div>
         <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap;align-items:center">
-          <label style="margin:0;display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="agentSaveAsDraft" checked> Save as draft instead of publishing</label>
           <button type="button" class="main" id="agentPublishBtn" disabled>🚀 Publish Blog</button>
           <button type="button" id="agentSaveDraftBtn">Save as Draft</button>
           <span class="status" id="agentPublishStatus" role="status"></span>
@@ -1763,7 +1762,7 @@ $("agentResetBtn").onclick=function(){
   $("agentKeyword").value="";$("agentLanguage").value="English";$("agentTargetReader").value="";$("agentExperience").value="";$("agentCategory").value="";$("agentCoverImage").value="";$("agentCoverPreview").classList.add("hidden");$("agentCoverPreview").removeAttribute("src");
   $("agentOutline").value="";$("agentTitle").value="";$("agentSlug").value="";$("agentMetaTitle").value="";$("agentMetaDesc").value="";$("agentExcerpt").value="";$("agentAltText").value="";$("agentTagsInput").value="";$("agentTagsChips").innerHTML="";$("agentFaqs").innerHTML="";$("agentInternalLinks").innerHTML="";$("agentFactsList").innerHTML="";$("agentChecklist").innerHTML="";
   agentCounter("agentKeywordCounter",5);agentCounter("agentExperienceCounter",0);agentCounter("agentTitleCounter",65);agentCounter("agentMetaTitleCounter",60);agentCounter("agentMetaDescCounter",160);agentCounter("agentExcerptCounter",200);
-  $("agentWriteBtn").disabled=true;$("agentFactsChecked").checked=false;$("agentHideGoogle").checked=false;$("agentSaveAsDraft").checked=true;agentUpdatePublishBtn();
+  $("agentWriteBtn").disabled=true;$("agentFactsChecked").checked=false;$("agentHideGoogle").checked=false;agentUpdatePublishBtn();
 };
 
 function agentUpdatePublishBtn(){
@@ -1825,7 +1824,6 @@ function agentRenderChecklist(){
 
 $("agentFactsChecked").addEventListener("change",agentUpdatePublishBtn);
 $("agentHideGoogle").addEventListener("change",function(){agentState.hideGoogle=this.checked;});
-$("agentSaveAsDraft").addEventListener("change",function(){agentState.saveAsDraft=this.checked;});
 $("agentCoverImage").addEventListener("input",function(){var p=$("agentCoverPreview");if(this.value){p.src=this.value;p.classList.remove("hidden")}else{p.classList.add("hidden");p.removeAttribute("src")}});
 $("agentCoverImageFile").addEventListener("change",function(){
   var f=this.files&&this.files[0];if(!f)return;
@@ -1849,10 +1847,9 @@ $("agentSaveDraftBtn").onclick=async function(){
 
 $("agentPublishBtn").onclick=async function(){
   if(!$("agentFactsChecked").checked){toast("Tick Facts Checked before publishing",true);return}
-  var isPublish=!$("agentSaveAsDraft").checked;
-  var data=agentCollectPostData(isPublish);
+  var data=agentCollectPostData(true);
   if(!data)return;
-  agentSavePost(data,isPublish);
+  agentSavePost(data,true);
 };
 
 function agentCollectPostData(isPublish){
