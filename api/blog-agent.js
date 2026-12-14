@@ -521,10 +521,13 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
     if (i >= 3 && broadQueries.indexOf(queries[i]) < 0) continue;
     if (tried >= maxSearches) break;
     var q = encodeURIComponent(queries[i].slice(0, 60));
+    // Broad fallbacks: skip category filter (Pixabay category too restrictive for generic terms)
+    var useCategory = (i < 3) || (queries[i] === category);
     var url =
       "https://pixabay.com/api/?key=" + key +
       "&q=" + q +
-      "&image_type=photo&orientation=horizontal&order=popular&category=" + category +
+      "&image_type=photo&orientation=horizontal&order=popular" +
+      (useCategory ? "&category=" + category : "") +
       "&per_page=20&safesearch=true";
     let pixRes = null;
     for (let attempt = 0; attempt <= 2; attempt++) {
@@ -533,9 +536,16 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
       if (!result._quota && result.res && result.res.ok) break;
       if (attempt < 2) await sleep(1500 * (attempt + 1));
     }
-    if (!pixRes || !pixRes.res || !pixRes.res.ok) { tried++; continue; }
+    if (!pixRes || !pixRes.res || !pixRes.res.ok) {
+      console.log("[Pixabay] request failed q=" + queries[i] + " status=" + (pixRes && pixRes.res ? pixRes.res.status : 0) + " err=" + (pixRes && pixRes._error ? pixRes._error : "no response"));
+      tried++; continue;
+    }
     const data = pixRes.data || {};
-    if (!data || !Array.isArray(data.hits)) { tried++; continue; }
+    if (!data || !Array.isArray(data.hits)) {
+      console.log("[Pixabay] invalid response q=" + queries[i] + " status=" + (pixRes.res.status || 0));
+      tried++; continue;
+    }
+    console.log("[Pixabay] q=" + queries[i] + " hits=" + data.hits.length + " status=" + (pixRes.res.status || 0));
     tried++;
     for (var j = 0; j < data.hits.length; j++) {
       var ev = evaluatePixabayHit(data.hits[j], focusWords);
