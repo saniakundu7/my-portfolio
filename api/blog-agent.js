@@ -499,20 +499,27 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
   const key = process.env.PIXABAY_API_KEY;
   if (!key) return { image: "", imageError: "PIXABAY_API_KEY not configured" };
   var category = pixabayCategory(blogCategory);
-  // Collect images already used by existing posts so we don't reuse one.
   var usedImages = new Set();
   try {
     var existing = await getExistingPosts();
     existing.forEach(function (p) { if (p.image) usedImages.add(p.image); });
   } catch {}
   var focusWords = cleanSearchWords((keyword || "") + " " + (title || ""), 10).split(/\s+/).filter(Boolean);
+
+  // 1. Topic-specific queries from title/tags/keyword
   var queries = pixabaySearchQueries(keyword, title, tags);
-  // Broader category query as last resort before fallback
   if (category && queries.indexOf(category) < 0) queries.push(category);
-  // Max 3 searches per post
-  queries = queries.slice(0, 3);
+  // 2. Broad fallback queries when topic-specific ones return nothing
+  var broadQueries = ["artificial intelligence", "digital art", "technology", "computer", "blogging"];
+  broadQueries.forEach(function (q) { if (queries.indexOf(q) < 0) queries.push(q); });
+
   var lastResort = "";
+  var tried = 0;
+  var maxSearches = 6;
   for (var i = 0; i < queries.length; i++) {
+    // Prioritize topic-specific (first 3), then broad fallbacks; cap total searches
+    if (i >= 3 && broadQueries.indexOf(queries[i]) < 0) continue;
+    if (tried >= maxSearches) break;
     var q = encodeURIComponent(queries[i].slice(0, 60));
     var url =
       "https://pixabay.com/api/?key=" + key +
@@ -526,9 +533,10 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
       if (!result._quota && result.res && result.res.ok) break;
       if (attempt < 2) await sleep(1500 * (attempt + 1));
     }
-    if (!pixRes || !pixRes.res || !pixRes.res.ok) continue;
+    if (!pixRes || !pixRes.res || !pixRes.res.ok) { tried++; continue; }
     const data = pixRes.data || {};
-    if (!data || !Array.isArray(data.hits)) continue;
+    if (!data || !Array.isArray(data.hits)) { tried++; continue; }
+    tried++;
     for (var j = 0; j < data.hits.length; j++) {
       var ev = evaluatePixabayHit(data.hits[j], focusWords);
       if (ev.bad || !ev.image || !ev.hd) continue;
@@ -779,8 +787,21 @@ export default async function handler(req, res) {
       }
     }
     if (!image) {
-      image = SITE_URL + "/og-cover.jpg";
-      imageError = "";
+      // Generic topic image fallback (not og-cover intro card) — runs for draft & publish alike
+      try {
+        var generic = await fetchPixabayImage(category || "technology", meta.altText || "", category, category || "technology", []);
+        if (generic.image) {
+          var processed = await processPixabayImage(generic.image, slug, meta.altText || (category || "blog"));
+          if (processed.permanentUrl) {
+            image = processed.permanentUrl;
+            imageError = "";
+          }
+        }
+      } catch {}
+      if (!image) {
+        image = SITE_URL + "/og-cover.jpg";
+        imageError = "";
+      }
     }
 
     const post = {
@@ -800,7 +821,7 @@ export default async function handler(req, res) {
       hideGoogle: false,
       source: "blog-agent",
       focusKeyword: String(meta.focusKeyword || ""),
-      altText: String(meta.altText || ""),
+      altText: String(meta.altText || "") || String((category || "blog") + " blog post: " + (meta.title || "")).slice(0, 120),
     };
 
     let shouldPublish = false;
