@@ -403,9 +403,12 @@ tr:nth-child(even) td{background:var(--panel2)}
 
         <div class="itemCard" style="margin-top:14px">
           <div style="font-weight:700;color:var(--cyan)">🤖 Auto-Publish Blog Agent</div>
-          <p class="muted small" style="margin:6px 0 10px">ON karne par agent roz subah <strong>8:30 baje (IST)</strong> tumhari neeche wali settings ke hisaab se ek naya blog khud likhkar publish karega — pehle wale topics repeat nahi karega, cover image Pixabay se lega, aur Blogger + portfolio dono par post hoga. Language, Target Reader aur Experience Notes Step 1 wale hi use honge — ek baar bhar kar Save kar do.</p>
+          <p class="muted small" style="margin:6px 0 10px">ON karne par agent <strong>har doosre din subah 8:30 baje (IST)</strong> tumhari neeche wali settings ke hisaab se ek naya blog khud likhkar publish karega — pehle wale topics repeat nahi karega, cover image Pixabay se lega, aur Blogger + portfolio dono par post hoga. Language, Target Reader aur Experience Notes Step 1 wale hi use honge — ek baar bhar kar Save kar do.</p>
           <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-            <input type="checkbox" id="autoBlogEnabled" checked> Auto-publish ON (daily ek blog)
+            <input type="checkbox" id="autoBlogEnabled" checked> Auto-publish ON (har doosre din ek blog)
+          </label>
+          <label style="margin:8px 0 0 24px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)">
+            <input type="checkbox" id="autoBlogSaveAsDraft"> Pehle draft mein save karo (portfolio/Blogger par public nahi hoga)
           </label>
           <div style="margin:10px 0 4px;font-weight:600">Categories (jinme se roz ek rotate hoga)</div>
           <div class="row" style="gap:14px;flex-wrap:wrap">
@@ -418,6 +421,12 @@ tr:nth-child(even) td{background:var(--panel2)}
             <button type="button" class="main" id="autoBlogSaveBtn">💾 Save Auto Settings</button>
             <button type="button" id="autoBlogPublishNowBtn">🚀 Publish One Blog Now</button>
             <button type="button" class="tiny" id="autoBlogStatusBtn">Agent Status Check Karo</button>
+          </div>
+          <div style="font-size:12px;color:var(--mute);margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
+            <strong>Settings guide (3 lines):</strong><br>
+            1️⃣ <strong>Auto-publish ON/OFF</strong> — controls only scheduled cron runs (har doosre din 8:30 IST).<br>
+            2️⃣ <strong>Save as draft (auto settings)</strong> — cron runs save as draft instead of publishing to portfolio/Blogger.<br>
+            3️⃣ <strong>Save as draft (editor)</strong> — manual "Publish Blog" saves as portfolio draft, skips Blogger; unchecked publishes to both.
           </div>
           <div class="status" id="autoBlogStatus" style="margin-top:8px" role="status"></div>
         </div>
@@ -542,7 +551,7 @@ tr:nth-child(even) td{background:var(--panel2)}
         <button type="button" class="tiny ai-btn" id="agentRegenFacts">Regenerate facts list</button>
 
         <div style="font-weight:600;color:var(--cyan);margin:18px 0 8px">Step 5 — Publish Checklist</div>
-        <div id="agentChecklist" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="agentChecklist" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"></div>
         <div style="margin-top:10px">
           <label style="display:flex;align-items:center;gap:8px;font-weight:600">
             <input type="checkbox" id="agentFactsChecked"> Facts Checked — I have verified every fact above
@@ -1806,7 +1815,7 @@ function agentRenderChecklist(){
     {id:"facts",label:"Every item in Facts to Check is checked",check:function(){return agentState.facts.length>0&&agentState.facts.every(function(f){return f.checked===true});}}
   ];
   checks.forEach(function(c){
-    var row=document.createElement("div");row.style.display="flex";row.style.alignItems="center";row.style.gap="8px";row.style.fontSize="13px";
+    var row=document.createElement("div");row.style.display="flex";row.style.alignItems="center";row.style.gap="8px";row.style.fontSize="13px";row.style.flex="0 0 auto";row.style.minWidth="200px";
     var cb=document.createElement("input");cb.type="checkbox";cb.disabled=true;
     var span=document.createElement("span");span.textContent=c.label;span.style.color="#cdd6e2";
     row.appendChild(cb);row.appendChild(span);box.appendChild(row);
@@ -1887,6 +1896,7 @@ async function loadAutoBlogSettings(){
     if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return}}
     if(!data||typeof data!=="object")return;
     $("autoBlogEnabled").checked=data.enabled!==false;
+    $("autoBlogSaveAsDraft").checked=data.saveAsDraft===true;
     document.querySelectorAll(".autoBlogCat").forEach(function(cb){
       cb.checked=!Array.isArray(data.categories)||data.categories.indexOf(cb.value)>=0;
     });
@@ -1911,6 +1921,7 @@ $("autoBlogSaveBtn").onclick=async function(){
   if(!cats.length){autoBlogStatus("Kam se kam 1 category select karo.",true);return}
   var data={
     enabled:$("autoBlogEnabled").checked,
+    saveAsDraft:$("autoBlogSaveAsDraft").checked,
     language:$("agentLanguage").value||"English",
     targetReader:$("agentTargetReader").value.trim(),
     authorPoints:($("agentExperience").value||"").split("\n").map(function(s){return s.trim()}).filter(Boolean),
@@ -1923,7 +1934,7 @@ $("autoBlogSaveBtn").onclick=async function(){
   try{
     var res=await sb.from("site_content").upsert({section:"blog_agent",content:JSON.stringify(data),updated_at:new Date().toISOString()});
     if(res.error)throw res.error;
-    autoBlogStatus(data.enabled?"✅ Auto-Publish ON hai. Roz 8:30 baje (IST) ek naya blog publish hoga.":"⏸ Auto-Publish OFF hai. Blog tabhi publish hoga jab tum 'Publish One Blog Now' dabao.");
+    autoBlogStatus(data.enabled?"✅ Auto-Publish ON hai. Har doosre din subah 8:30 baje (IST) ek naya blog publish hoga.":"⏸ Auto-Publish OFF hai. Blog tabhi publish hoga jab tum 'Publish One Blog Now' dabao.");
     toast("Auto blog settings saved");
   }catch(e){autoBlogStatus("Save failed: "+e.message,true)}
   finally{this.disabled=false}

@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = {
   ],
   authorName: "Sania Kundu",
   tone: "Friendly, practical, honest. No clickbait, no fake promises.",
-  saveAsDraft: true,
+  saveAsDraft: false,
 };
 
 function slugify(text) {
@@ -296,9 +296,21 @@ async function callGroq(settings, category, existingPosts, overrides) {
     }
   }
   if (!meta || !meta.title) throw new Error("Could not parse blog metadata from AI output");
-  let html = htmlMatch ? htmlMatch[1].trim() : "";
+  let html = "";
+  if (htmlMatch) {
+    html = htmlMatch[1].trim();
+  } else {
+    // Fallback 1: content inside ```html ... ``` code fence
+    const fenceMatch = text.match(/```(?:html)?\s*\n([\s\S]*?)\n```/);
+    if (fenceMatch) html = fenceMatch[1].trim();
+    // Fallback 2: from first HTML tag to end
+    if (!html || html.length < 100) {
+      const tagIdx = text.search(/<(h[1-6]|p|ul|ol|blockquote|div|section)/i);
+      if (tagIdx >= 0) html = text.slice(tagIdx).trim();
+    }
+  }
   html = html.replace(/^```(?:html)?\s*/i, "").replace(/\s*```$/, "").trim();
-  if (!html || html.length < 800) throw new Error("AI content too short or missing");
+  if (!html || html.length < 400) throw new Error("AI content too short or missing");
 
   return { meta, html };
 }
@@ -711,6 +723,19 @@ export default async function handler(req, res) {
     const force = url.searchParams.get("force") === "1" || body.force === true;
     const dryRun = url.searchParams.get("dryRun") === "1" || body.dryRun === true;
 
+    // Alternate-day gate: publish only every other day
+    const today = todayISODate();
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+    const lastPublishDate = settings.lastPublishDate || "";
+    if (!force && !dryRun) {
+      if (lastPublishDate === today) {
+        return res.status(200).json({ ok: true, skipped: true, reason: "Aaj pehle hi publish ho chuka hai. Kal publish hoga." });
+      }
+      if (lastPublishDate === yesterday) {
+        return res.status(200).json({ ok: true, skipped: true, reason: "Kal publish hua tha — alternate day pe next blog publish hoga." });
+      }
+    }
+
     if (settings.enabled === false && !force && !dryRun) {
       return res.status(200).json({ ok: true, skipped: true, reason: "Auto blog agent disabled hai (admin panel se ON karo, ya force=true se abhi publish karo)." });
     }
@@ -780,7 +805,19 @@ export default async function handler(req, res) {
 
     let shouldPublish = false;
     let publishReason = "";
-    if (settings.saveAsDraft === true) {
+    const isManualPublish = auth.via === "admin";
+    if (isManualPublish) {
+      // Manual "Publish One Blog Now" always publishes (checklist only); ignore auto-publish saveAsDraft
+      const missing = publishChecklist(post, image);
+      if (missing.length > 0) {
+        shouldPublish = false;
+        publishReason = "Checklist failed: " + missing.join(", ");
+      } else {
+        shouldPublish = true;
+        publishReason = "";
+      }
+    } else if (settings.saveAsDraft === true) {
+      // Scheduled cron: respect auto-publish saveAsDraft setting
       shouldPublish = false;
       publishReason = "Save as draft is ON";
     } else {
@@ -819,6 +856,17 @@ export default async function handler(req, res) {
 
     const siteOk = site.ok;
     if (siteOk) {
+      settings.lastPublishDate = today;
+      try {
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
+        if (serviceKey) {
+          await fetchJson(SUPABASE_URL + "/rest/v1/site_content?on_conflict=section", {
+            method: "POST",
+            headers: { ...(await supabaseHeaders(serviceKey)), Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify([{ section: "blog_agent", content: JSON.stringify(settings), updated_at: new Date().toISOString() }]),
+          }, 10000);
+        }
+      } catch {}
       usage.count += 1;
       usage.lastGen = Date.now();
       await writeDailyUsage(usage);
