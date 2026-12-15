@@ -87,6 +87,9 @@ header nav li a:hover,header nav li a.on{color:var(--cyan);background:rgba(108,1
 .post-content hr{margin:28px 0;border:none;border-top:1px solid var(--line)}
 .post-content strong{color:#eef2f7}
 .post-content em{font-style:italic}
+.post-content .faq{margin:24px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.post-content .faq h3{font:600 19px/1.4 "Exo 2",sans-serif;color:#eef2f7;margin:20px 0 6px;cursor:pointer}
+.post-content .faq p{margin:0 0 14px}
 .post-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .post-tag{font-size:11px;font-weight:600;color:var(--cyan);padding:4px 10px;border:1px solid rgba(108,196,212,.4);border-radius:99px;transition:border-color .2s,background .2s,color .2s}
 .post-tag:hover{background:rgba(108,196,212,.15);border-color:var(--cyan)}
@@ -349,6 +352,19 @@ function renderPost(post){
   }
 
   $("postContent").innerHTML=post.content||"";
+
+  var faqContainer=$("postContent").querySelector(".faq");
+  if(faqContainer){
+    var qs=faqContainer.querySelectorAll("h3"),pairs=[];
+    qs.forEach(function(q){
+      var a=q.nextElementSibling;
+      if(a&&a.tagName==="P")pairs.push({question:q.textContent.trim(),answer:a.textContent.trim()});
+    });
+    if(pairs.length>=2){
+      var faqLd={"@context":"https://schema.org","@type":"FAQPage","mainEntity":pairs.map(function(p){return {"@type":"Question","name":p.question,"acceptedAnswer":{"@type":"Answer","text":p.answer}}})};
+      var s=document.createElement("script");s.type="application/ld+json";s.id="faqLdScript";s.textContent=JSON.stringify(faqLd);document.head.appendChild(s);
+    }
+  }
 
   var tags=$("postTags");
   tags.innerHTML="";
