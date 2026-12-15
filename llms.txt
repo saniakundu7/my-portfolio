@@ -1,0 +1,14 @@
+Sania Kundu
+
+Sania Kundu is a web developer and digital marketer from Kaithal, Haryana, India.
+She builds websites, AI tools and games.
+
+## Links
+
+- Portfolio: https://saniakundu.vercel.app/
+- Blog: https://saniakundu.vercel.app/blog
+- Projects: Disha Institute website: https://disha-institute.vercel.app/
+- Projects: Brain Buzz game: https://brain-buzz-1.ai.studio/
+- GitHub: https://github.com/saniakundu7
+- LinkedIn: https://www.linkedin.com/in/saniakundu
+- Blogger: https://saniakundu.blogspot.com
