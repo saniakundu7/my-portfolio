@@ -234,10 +234,11 @@ async function callGroq(settings, category, existingPosts, overrides) {
     "- Do not invent statistics, prices, rankings or quotes. If unsure, keep it general and practical.",
     "- Do NOT invent any personal story, client name, shop, or city (for example do not make up 'Jaipur ka tailor' or 'Darjeeling ki chai stall').",
     "- At the end of the post, add an h2 section 'Facts to verify' with a bulleted list of 3-5 things that must be manually checked before publishing (for example: tool names, free-tier limits, official website links, prices, steps).",
+    "- Meta description: maximum 150 characters (hard limit 155). Count every character and keep it short.",
     "",
     "OUTPUT FORMAT (exactly this structure, nothing before JSON_START and nothing after HTML_END):",
     "JSON_START",
-    '{"focusKeyword":"...","title":"40-65 chars, includes focus keyword","category":"' + category + '","slug":"3-6 words, lowercase, hyphens only","excerpt":"max 200 chars","metaTitle":"max 60 chars, format: Title | ' + settings.authorName + '","metaDescription":"140-160 chars, focus keyword once","tags":["3-6 lowercase tags"],"altText":"1 short sentence, 5-15 words"}',
+    '{"focusKeyword":"...","title":"40-65 chars, includes focus keyword","category":"' + category + '","slug":"3-6 words, lowercase, hyphens only","excerpt":"max 200 chars","metaTitle":"max 60 chars, format: Title | ' + settings.authorName + '","metaDescription":"max 150 chars, focus keyword once, count every character","tags":["3-6 lowercase tags"],"altText":"1 short sentence, 5-15 words"}',
     "JSON_END",
     "HTML_START",
     "...full blog HTML content here...",
@@ -300,6 +301,20 @@ async function callGroq(settings, category, existingPosts, overrides) {
     }
   }
   if (!meta || !meta.title) throw new Error("Could not parse blog metadata from AI output");
+
+  // Hard-enforce meta description <= 155 chars: ask AI once to shorten, else truncate at last whole word + "."
+  if (meta.metaDescription && String(meta.metaDescription).length > 155) {
+    var shortened = await shortenMetaDescription(String(meta.metaDescription), meta.focusKeyword || "");
+    if (shortened && String(shortened).length <= 155) {
+      meta.metaDescription = shortened;
+    } else {
+      meta.metaDescription = enforceMetaDesc(String(meta.metaDescription));
+    }
+  }
+  if (meta.metaDescription && String(meta.metaDescription).length > 155) {
+    meta.metaDescription = enforceMetaDesc(String(meta.metaDescription));
+  }
+
   let html = "";
   if (htmlMatch) {
     html = htmlMatch[1].trim();
@@ -327,6 +342,41 @@ function cleanHtml(html) {
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
     .replace(/\son\w+="[^"]*"/gi, "")
     .trim();
+}
+
+function enforceMetaDesc(text) {
+  if (!text) return text;
+  var s = String(text).trim();
+  if (s.length <= 155) return s;
+  var cut = s.lastIndexOf(" ", 154);
+  if (cut <= 0) cut = 154;
+  var out = s.slice(0, cut).trim();
+  if (!out) out = s.slice(0, 154).trim();
+  if (!/[.!?]$/.test(out)) out += ".";
+  return out;
+}
+
+async function shortenMetaDescription(desc, keyword) {
+  try {
+    const groqUrl = "https://api.groq.com/openai/v1/chat/completions";
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+    var body = JSON.stringify({
+      model: model,
+      messages: [
+        { role: "system", content: "You are an SEO expert. Shorten the meta description to maximum 150 characters. Return only the shortened description text, no quotes, no markdown." },
+        { role: "user", content: "Shorten this meta description to <=150 characters, keep the focus keyword \"" + (keyword || "") + "\" if it fits naturally: " + desc }
+      ],
+      temperature: 0.3,
+      max_tokens: 200
+    });
+    var result = await fetchWithRetry(groqUrl, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.GROQ_API_KEY }, body: body }, 30000);
+    if (!result.res || !result.res.ok) return null;
+    var data = result.data || {};
+    var txt = ((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
+    return txt || null;
+  } catch {
+    return null;
+  }
 }
 
 function publishChecklist(post, image) {
@@ -853,7 +903,7 @@ export default async function handler(req, res) {
       image: image,
       tags: tags,
       seoTitle: String(meta.metaTitle || "").slice(0, 60),
-      seoDescription: String(meta.metaDescription || "").slice(0, 160),
+      seoDescription: String(meta.metaDescription || "").slice(0, 155),
       updated_at: new Date().toISOString(),
       author: settings.authorName || DEFAULT_SETTINGS.authorName,
       hideGoogle: false,

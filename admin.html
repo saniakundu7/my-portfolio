@@ -506,12 +506,12 @@ tr:nth-child(even) td{background:var(--panel2)}
             </div>
             <span class="char-counter" id="agentMetaTitleCounter">0/60</span>
           </label>
-          <label>Meta Description <span class="muted small">(140–160 chars)</span>
+          <label>Meta Description <span class="muted small">(max 150 chars, hard limit 155)</span>
             <div class="row" style="align-items:flex-end;gap:6px">
-              <textarea id="agentMetaDesc" rows="2" placeholder="..." aria-label="Agent meta description" maxlength="160" style="flex:1"></textarea>
+              <textarea id="agentMetaDesc" rows="2" placeholder="..." aria-label="Agent meta description" maxlength="155" style="flex:1"></textarea>
               <button type="button" class="tiny ai-btn" id="agentRegenMetaDesc">Regenerate</button>
             </div>
-            <span class="char-counter" id="agentMetaDescCounter">0/160</span>
+            <span class="char-counter" id="agentMetaDescCounter">0/155</span>
           </label>
         </div>
         <div class="grid2">
@@ -1026,6 +1026,18 @@ function updateCharCounters(){
   var seoDesc=$("postSeoDesc").value;var sd=$("seoDescCounter");sd.textContent=seoDesc.length+"/155";sd.className="char-counter"+(seoDesc.length>140?" warning":"")+(seoDesc.length>155?" over":"");
 }
 
+function seoDesc155(text){
+  if(!text)return text;
+  var s=String(text).trim();
+  if(s.length<=155)return s;
+  var cut=s.lastIndexOf(" ",154);
+  if(cut<=0)cut=154;
+  var out=s.slice(0,cut).trim();
+  if(!out)out=s.slice(0,154).trim();
+  if(!/[.!?]$/.test(out))out+=".";
+  return out;
+}
+
 function publishChecklistMissing(){
   var missing=[];
   var image=$("postImagePreview").src&&!$("postImagePreview").classList.contains("hidden");
@@ -1455,9 +1467,9 @@ $("aiSeoDescBtn").onclick=async function(){
   var title=$("postTitle").value.trim();
   if(!excerpt&&!title){toast("Add title or excerpt first",true);return}
   this.disabled=true;
-  var result=await callAI("Write an SEO-optimized meta description (max 155 characters) for a blog post titled: "+title+". Excerpt: "+excerpt+". Return only the description text.","You are an SEO expert. Return only the meta description, max 155 chars.");
+  var result=await callAI("Write an SEO-optimized meta description (maximum 150 characters, hard limit 155) for a blog post titled: "+title+". Excerpt: "+excerpt+". Return only the description text.","You are an SEO expert. Return only the meta description, max 150 chars.");
   this.disabled=false;
-  if(result){$("postSeoDesc").value=result.trim();updateCharCounters();toast("SEO description generated")}
+  if(result){$("postSeoDesc").value=seoDesc155(result.trim());updateCharCounters();toast("SEO description generated")}
 };
 
 function collectBlogFromList(){
@@ -1687,14 +1699,14 @@ $("agentSeoBtn").onclick=async function(){
   var kw=$("agentKeyword").value.trim();
   if(!title){toast("Enter a title first",true);return}
   this.disabled=true;
-  var p1='Write SEO fields for a blog titled: "'+title+'". Focus keyword: "'+kw+'". Excerpt: "'+excerpt+'". Language: '+agentState.language+'. Return ONLY valid JSON with keys: metaTitle (max 60 chars, keyword near start, format "Title | Sania Kundu"), metaDescription (140-160 chars, keyword once), excerpt (max 200 chars), slug (3-6 words, lowercase, hyphens, keyword, no stop words), tags (3-6 tags, lowercase, 1-3 words each), altText (1 short sentence, 5-15 words). No clickbait.';
+  var p1='Write SEO fields for a blog titled: "'+title+'". Focus keyword: "'+kw+'". Excerpt: "'+excerpt+'". Language: '+agentState.language+'. Return ONLY valid JSON with keys: metaTitle (max 60 chars, keyword near start, format "Title | Sania Kundu"), metaDescription (max 150 chars, hard limit 155, keyword once), excerpt (max 200 chars), slug (3-6 words, lowercase, hyphens, keyword, no stop words), tags (3-6 tags, lowercase, 1-3 words each), altText (1 short sentence, 5-15 words). No clickbait.';
   var result=await agentCallAI(p1,"You are an SEO expert. Return only valid JSON.");
   this.disabled=false;
   if(result){
     var parsed=agentParseJson(result);
     if(parsed){
       if(parsed.metaTitle){agentState.metaTitle=parsed.metaTitle;$("agentMetaTitle").value=parsed.metaTitle;agentCounter("agentMetaTitleCounter",60);}
-      if(parsed.metaDescription){agentState.metaDesc=parsed.metaDescription;$("agentMetaDesc").value=parsed.metaDescription;agentCounter("agentMetaDescCounter",160);}
+      if(parsed.metaDescription){agentState.metaDesc=seoDesc155(parsed.metaDescription);$("agentMetaDesc").value=agentState.metaDesc;agentCounter("agentMetaDescCounter",155);}
       if(parsed.excerpt){agentState.excerpt=parsed.excerpt;$("agentExcerpt").value=parsed.excerpt;agentCounter("agentExcerptCounter",200);}
       if(parsed.slug){agentState.slug=parsed.slug;$("agentSlug").value=parsed.slug;agentCounter("agentSlugCounter",999);}
       if(Array.isArray(parsed.tags)){agentTags=parsed.tags;agentRenderTags();}
@@ -1714,7 +1726,7 @@ $("agentSeoBtn").onclick=async function(){
     if(field==="Title"){prompt="Generate 3 blog title options (40-65 chars) for keyword \""+kw+"\" in "+lang+". Include keyword. No clickbait. Return JSON array of strings.";}
     else if(field==="Slug"){prompt="Generate a slug (3-6 words, lowercase, hyphens, keyword) for \""+title+"\". Return only the slug text.";}
     else if(field==="MetaTitle"){prompt="Generate SEO meta title (max 60 chars) for \""+title+"\". Keyword: \""+kw+"\". Format: Title | Sania Kundu. Return only the title.";}
-    else if(field==="MetaDesc"){prompt="Generate SEO meta description (140-160 chars) for \""+title+"\". Keyword: \""+kw+"\". Return only the description.";}
+    else if(field==="MetaDesc"){prompt="Generate SEO meta description (maximum 150 characters, hard limit 155) for \""+title+"\". Keyword: \""+kw+"\". Return only the description.";}
     else if(field==="Excerpt"){prompt="Write excerpt (max 200 chars) for blog \""+title+"\". Return only the excerpt.";}
     else if(field==="Alt"){prompt="Write image alt text (1 short sentence, 5-15 words) for cover image of blog \""+title+"\". Return only the sentence.";}
     else if(field==="Tags"){prompt="Generate 3-6 tags (lowercase, 1-3 words) for blog about \""+kw+"\". Return JSON array of strings.";}
@@ -1728,7 +1740,7 @@ $("agentSeoBtn").onclick=async function(){
       if(field==="Title"){var ts=agentParseJson(result);if(Array.isArray(ts)&&ts[0]){$("agentTitle").value=ts[0];agentState.title=ts[0];agentCounter("agentTitleCounter",65);}}
       else if(field==="Slug"){$("agentSlug").value=result.trim();agentState.slug=result.trim();agentCounter("agentSlugCounter",999);}
       else if(field==="MetaTitle"){$("agentMetaTitle").value=result.trim();agentState.metaTitle=result.trim();agentCounter("agentMetaTitleCounter",60);}
-      else if(field==="MetaDesc"){$("agentMetaDesc").value=result.trim();agentState.metaDesc=result.trim();agentCounter("agentMetaDescCounter",160);}
+      else if(field==="MetaDesc"){$("agentMetaDesc").value=seoDesc155(result.trim());agentState.metaDesc=$("agentMetaDesc").value;agentCounter("agentMetaDescCounter",155);}
       else if(field==="Excerpt"){$("agentExcerpt").value=result.trim();agentState.excerpt=result.trim();agentCounter("agentExcerptCounter",200);}
       else if(field==="Alt"){$("agentAltText").value=result.trim();agentState.altText=result.trim();}
       else if(field==="Tags"){var ts=agentParseJson(result);if(Array.isArray(ts)){agentTags=ts;agentRenderTags();}}
