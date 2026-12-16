@@ -6,8 +6,33 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://saniakundu.vercel.app/about</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/projects</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/services</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/contact</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://saniakundu.vercel.app/blog</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/ai-image-generator-tutorial</loc>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/build-simple-website</loc>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/local-seo-small-business</loc>
   </url>
 </urlset>
