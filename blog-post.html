@@ -239,6 +239,16 @@ header nav li a:hover,header nav li a.on{color:var(--cyan);background:rgba(108,1
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
+// Redirect old query-param URLs to canonical pretty URL (/blog/:slug)
+(function(){
+  var params=new URLSearchParams(window.location.search);
+  var slug=params.get("slug");
+  if(slug){
+    var canonical="/blog/"+encodeURIComponent(slug);
+    window.location.replace(canonical);
+  }
+})();
+
 function $(id){return document.getElementById(id)}
 function show(el){el.classList.remove("hidden")}
 function hide(el){el.classList.add("hidden")}
@@ -386,7 +396,7 @@ function renderPost(post){
 }
 
 function renderShareButtons(post){
-  var url=absoluteUrl("/blog-post.html?slug="+encodeURIComponent(post.slug));
+  var url=absoluteUrl("/blog/"+encodeURIComponent(post.slug));
   var title=encodeURIComponent(post.title);
   var text=encodeURIComponent("Read '"+post.title+"' by Sania Kundu");
   var wrap=$("shareButtons");
@@ -474,7 +484,7 @@ function renderRelatedPosts(post){
     img.appendChild(im)
     var body=document.createElement("div");body.className="related-body";
     if(Array.isArray(p.categories)&&p.categories.length){var cat=document.createElement("span");cat.className="related-cat";cat.textContent=p.categories.join(" · ");body.appendChild(cat)}
-    var a=document.createElement("a");a.href="blog-post.html?slug="+encodeURIComponent(p.slug);a.className="related-title-link";a.textContent=p.title||"Related post";body.appendChild(a);
+    var a=document.createElement("a");a.href="/blog/"+encodeURIComponent(p.slug);a.className="related-title-link";a.textContent=p.title||"Related post";body.appendChild(a);
     if(p.date){var dt=document.createElement("span");dt.className="related-date";dt.textContent=fmtDate(p.date);body.appendChild(dt)}
     card.appendChild(img);card.appendChild(body);grid.appendChild(card);
   });
@@ -489,14 +499,14 @@ function renderNavPosts(post){
   var next=currentIdx<allPosts.length-1?allPosts[currentIdx+1]:null;
   if(!prev&&!next){hide(nav);return}
   if(prev){
-    var prevEl=document.createElement("a");prevEl.href="blog-post.html?slug="+encodeURIComponent(prev.slug);prevEl.className="nav-post";
+    var prevEl=document.createElement("a");prevEl.href="/blog/"+encodeURIComponent(prev.slug);prevEl.className="nav-post";
     prevEl.innerHTML='<span class="nav-label">Previous post</span><h3 class="nav-title">'+(prev.title||"Previous post")+'</h3>';
     nav.appendChild(prevEl);
   }else{
     var empty=document.createElement("div");empty.className="nav-post";empty.style.visibility="hidden";nav.appendChild(empty);
   }
   if(next){
-    var nextEl=document.createElement("a");nextEl.href="blog-post.html?slug="+encodeURIComponent(next.slug);nextEl.className="nav-post";
+    var nextEl=document.createElement("a");nextEl.href="/blog/"+encodeURIComponent(next.slug);nextEl.className="nav-post";
     nextEl.innerHTML='<span class="nav-label">Next post</span><h3 class="nav-title">'+(next.title||"Next post")+'</h3>';
     nav.appendChild(nextEl);
   }else{
@@ -506,7 +516,7 @@ function renderNavPosts(post){
 }
 
 function updateJSONLD(post){
-  var url=absoluteUrl("/blog-post.html?slug="+encodeURIComponent(post.slug));
+  var url=absoluteUrl("/blog/"+encodeURIComponent(post.slug));
   var jsonld={
     "@context":"https://schema.org",
     "@type":"BlogPosting",
@@ -549,10 +559,27 @@ function showError(msg){
 }
 
 async function init(){
+  var slug=getSlug();
+  if(!slug){showError("No post specified.");return}
+
+  // If page was prerendered, skip Supabase fetch and just run UI enhancements
+  var preContent=$("postContent");
+  var preTitle=$("postTitle");
+  if(preContent&&preContent.innerHTML.trim()&&preTitle&&preTitle.textContent!== "Post Title"&&window.__PRERENDERED_POST__){
+    var loader=$("blogPostLoader");
+    if(loader)loader.remove();
+    Array.from(document.getElementById("postMain").children||[]).forEach(function(c){c.style.display=""});
+    var post=window.__PRERENDERED_POST__;
+    renderShareButtons(post);
+    buildTOC();
+    renderRelatedPosts(post);
+    renderNavPosts(post);
+    updateJSONLD(post);
+    return;
+  }
+
   showLoading();
   try{
-    var slug=getSlug();
-    if(!slug){showError("No post specified.");return}
     var post=await loadPost(slug);
     if(!post){showError("Post not found.");return}
     renderPost(post);

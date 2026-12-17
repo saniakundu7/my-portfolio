@@ -7,18 +7,22 @@
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/about</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/projects</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/services</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/contact</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
@@ -27,12 +31,38 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://saniakundu.vercel.app/blog/ai-image-generator-tutorial</loc>
+    <loc>https://saniakundu.vercel.app/blog/website-for-local-business</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/freelancing-students-beginner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/ai-content-generator-blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/blog/build-simple-website</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://saniakundu.vercel.app/blog/local-seo-small-business</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/ai-image-generator-tutorial</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saniakundu.vercel.app/blog/whatsapp-marketing-small-business</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
