@@ -340,11 +340,16 @@ function generatePostHtml(template, post, siteUrl) {
     tagsDiv
   );
 
-  // Inject prerendered data for client-side JS enhancements
+  // Inject prerendered data before the inline script block (which calls init()),
+  // so init() takes the prerendered branch instead of falling through to Supabase.
   const prerenderedData = buildPrerenderedData(post);
   const dataScript = `<script>window.__PRERENDERED_POST__=${prerenderedData};</script>`;
-  // Insert before the closing </body> tag, after the existing inline scripts
-  html = html.replace("</body>", `${dataScript}\n</body>`);
+  html = html.replace(
+    '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script>\nvar SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";\nvar sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);',
+    '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n' +
+      dataScript +
+      '\n<script>\nvar SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";\nvar sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);'
+  );
 
   return html;
 }
