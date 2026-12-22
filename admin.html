@@ -403,12 +403,12 @@ tr:nth-child(even) td{background:var(--panel2)}
 
         <div class="itemCard" style="margin-top:14px">
           <div style="font-weight:700;color:var(--cyan)">🤖 Auto-Publish Blog Agent</div>
-          <p class="muted small" style="margin:6px 0 10px">ON karne par agent <strong>har doosre din subah 8:30 baje (IST)</strong> tumhari neeche wali settings ke hisaab se ek naya blog khud likhkar publish karega — pehle wale topics repeat nahi karega, cover image Pixabay se lega, aur Blogger + portfolio dono par post hoga. Language, Target Reader aur Experience Notes Step 1 wale hi use honge — ek baar bhar kar Save kar do.</p>
+          <p class="muted small" style="margin:6px 0 10px">ON karne par agent <strong>har doosre din subah 8:30 baje (IST)</strong> tumhari neeche wali settings ke hisaab se ek naya blog khud likhkar publish karega — pehle wale topics repeat nahi karega, cover image Pixabay se lega, aur portfolio (/blog) par post hoga. Language, Target Reader aur Experience Notes Step 1 wale hi use honge — ek baar bhar kar Save kar do.</p>
           <label style="display:flex;align-items:center;gap:8px;font-weight:600">
             <input type="checkbox" id="autoBlogEnabled" checked> Auto-publish ON (har doosre din ek blog)
           </label>
           <label style="margin:8px 0 0 24px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)">
-            <input type="checkbox" id="autoBlogSaveAsDraft"> Pehle draft mein save karo (portfolio/Blogger par public nahi hoga)
+            <input type="checkbox" id="autoBlogSaveAsDraft"> Pehle draft mein save karo (portfolio par public nahi hoga)
           </label>
           <div style="margin:10px 0 4px;font-weight:600">Categories (jinme se roz ek rotate hoga)</div>
           <div class="row" style="gap:14px;flex-wrap:wrap">
@@ -425,8 +425,8 @@ tr:nth-child(even) td{background:var(--panel2)}
           <div style="font-size:12px;color:var(--mute);margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
             <strong>Settings guide (3 lines):</strong><br>
             1️⃣ <strong>Auto-publish ON/OFF</strong> — controls only scheduled cron runs (har doosre din 8:30 IST).<br>
-            2️⃣ <strong>Save as draft (auto settings)</strong> — cron runs save as draft instead of publishing to portfolio/Blogger.<br>
-            3️⃣ <strong>Save as draft (editor)</strong> — manual "Publish Blog" saves as portfolio draft, skips Blogger; unchecked publishes to both.
+            2️⃣ <strong>Save as draft (auto settings)</strong> — cron runs save as draft instead of publishing to portfolio.<br>
+            3️⃣ <strong>Save as draft (editor)</strong> — manual "Publish Blog" saves as portfolio draft; unchecked publishes to portfolio.
           </div>
           <div class="status" id="autoBlogStatus" style="margin-top:8px" role="status"></div>
         </div>
@@ -1959,8 +1959,6 @@ $("autoBlogPublishNowBtn").onclick=async function(){
     if(!res.ok||!data.ok)throw new Error(data.error||"Publish failed");
     if(data.skipped){autoBlogStatus(data.reason,true);return}
     var parts=["✅ Published: "+data.title];
-    if(data.blogger&&data.blogger.ok)parts.push("Blogger: "+data.blogger.url);
-    else if(data.blogger&&data.blogger.error)parts.push("Blogger error: "+data.blogger.error);
     if(data.site&&data.site.ok)parts.push("Portfolio blog par live hai: "+data.siteUrl);
     else if(data.site&&data.site.error)parts.push("Portfolio note: "+data.site.error);
     autoBlogStatus(parts.join(" | "));
@@ -1980,7 +1978,7 @@ $("autoBlogStatusBtn").onclick=async function(){
     if(!res.ok||!data.ok)throw new Error(data.error||"Status check failed");
     var c=data.configured;
     var mark=function(v){return v?"✓":"✗ MISSING"};
-    autoBlogStatus("Agent "+(data.settings.enabled?"ON":"OFF")+" | Groq: "+mark(c.groq)+" | Pixabay: "+mark(c.pixabay)+" | Blogger: "+mark(c.blogger)+" | Portfolio write (SUPABASE_SERVICE_ROLE_KEY): "+mark(c.supabaseWrite)+" | Email: "+mark(c.brevo)+" | Existing posts: "+data.existingPosts+" | Language: "+data.settings.language);
+    autoBlogStatus("Agent "+(data.settings.enabled?"ON":"OFF")+" | Groq: "+mark(c.groq)+" | Pixabay: "+mark(c.pixabay)+" | Portfolio write (SUPABASE_SERVICE_ROLE_KEY): "+mark(c.supabaseWrite)+" | Email: "+mark(c.brevo)+" | Existing posts: "+data.existingPosts+" | Language: "+data.settings.language);
   }catch(e){autoBlogStatus("Status failed: "+e.message,true)}
   finally{this.disabled=false}
 };

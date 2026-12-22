@@ -624,53 +624,6 @@ async function fetchPixabayImage(keyword, altText, blogCategory, title, tags) {
   return { image: "", imageError: "No relevant Pixabay image found" };
 }
 
-async function publishToBlogger(post, html) {
-  const blogId = process.env.BLOG_ID;
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
-  if (!blogId || !clientId || !clientSecret || !refreshToken) {
-    return { ok: false, error: "Blogger env vars missing (BLOG_ID / GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REFRESH_TOKEN)" };
-  }
-  const tokenRes = await fetchJson(
-    "https://oauth2.googleapis.com/token",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-      }).toString(),
-    },
-    10000
-  );
-  if (!tokenRes.res.ok || !tokenRes.data || !tokenRes.data.access_token) {
-    return { ok: false, error: "Google token refresh failed: " + ((tokenRes.data && tokenRes.data.error_description) || tokenRes.res.status) };
-  }
-  const accessToken = tokenRes.data.access_token;
-  let content = html;
-  if (post.image) {
-    content =
-      '<p><img src="' + post.image + '" alt="' + String(post.altText || post.title).replace(/"/g, "&quot;") + '" style="max-width:100%;height:auto;" /></p>\n' + html;
-  }
-  const labels = [...new Set([post.categories[0], ...(post.tags || [])].filter(Boolean))];
-  const { res, data } = await fetchJson(
-    "https://www.googleapis.com/blogger/v3/blogs/" + encodeURIComponent(blogId) + "/posts?isDraft=false",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
-      body: JSON.stringify({ kind: "blogger#post", title: post.title, content: content, labels: labels }),
-    },
-    15000
-  );
-  if (!res.ok) {
-    return { ok: false, error: "Blogger publish failed (" + res.status + "): " + ((data && data.error && data.error.message) || "unknown error") };
-  }
-  return { ok: true, id: data.id, url: data.url };
-}
-
 async function saveBlogItems(items, adminToken) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!serviceKey && !adminToken) {
@@ -678,7 +631,7 @@ async function saveBlogItems(items, adminToken) {
       ok: false,
       skipped: true,
       error:
-        "SUPABASE_SERVICE_ROLE_KEY Vercel me missing hai. Vercel Settings > Environment Variables me Supabase Dashboard (Settings > API > service_role) ki key add karke redeploy karo, phir post portfolio /blog par bhi auto dikhega. Blogger par publish ho gaya hai.",
+        "SUPABASE_SERVICE_ROLE_KEY Vercel me missing hai. Vercel Settings > Environment Variables me Supabase Dashboard (Settings > API > service_role) ki key add karke redeploy karo, phir post portfolio /blog par bhi auto dikhega.",
     };
   }
   const body = JSON.stringify([
@@ -710,7 +663,7 @@ async function publishToSupabase(post, existingPosts, adminToken) {
   return saveBlogItems([...existingPosts, post], adminToken);
 }
 
-async function notifyByEmail(post, { status, reason, link, bloggerResult }) {
+async function notifyByEmail(post, { status, reason, link }) {
   const apiKey = process.env.BREVO_API_KEY;
   const fromEmail = process.env.FROM_EMAIL;
   if (!apiKey || !fromEmail) return { ok: false, skipped: true };
@@ -724,7 +677,6 @@ async function notifyByEmail(post, { status, reason, link, bloggerResult }) {
     reasonHtml +
     "<p><strong>Category:</strong> " + post.categories.join(", ") + "</p>" +
     "<p><strong>Link:</strong> <a href=\"" + siteLink + "\">" + siteLink + "</a></p>" +
-    (bloggerResult && bloggerResult.url ? "<p><strong>Blogger:</strong> <a href=\"" + bloggerResult.url + "\">" + bloggerResult.url + "</a></p>" : "") +
     "<p>" + (post.excerpt || "") + "</p>";
   try {
     const { res } = await fetchJson(
@@ -784,7 +736,6 @@ export default async function handler(req, res) {
         configured: {
           groq: !!process.env.GROQ_API_KEY,
           pixabay: !!process.env.PIXABAY_API_KEY,
-          blogger: !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN),
           supabaseWrite: !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY),
           brevo: !!(process.env.BREVO_API_KEY && process.env.FROM_EMAIL),
           cronSecret: !!process.env.CRON_SECRET,
@@ -825,12 +776,11 @@ export default async function handler(req, res) {
     if (!process.env.GROQ_API_KEY) {
       return res.status(500).json({ ok: false, error: "GROQ_API_KEY Vercel me configured nahi hai." });
     }
-    const hasBlogger = !!(process.env.BLOG_ID && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN);
     const hasSupabaseWrite = !!(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
-    if (!hasBlogger && !hasSupabaseWrite && !dryRun) {
+    if (!hasSupabaseWrite && !dryRun) {
       return res.status(500).json({
         ok: false,
-        error: "Publish destination configured nahi hai. Blogger ke liye BLOG_ID + GOOGLE_* vars, ya portfolio ke liye SUPABASE_SERVICE_ROLE_KEY add karo.",
+        error: "Publish destination configured nahi hai. Portfolio ke liye SUPABASE_SERVICE_ROLE_KEY add karo.",
       });
     }
 
@@ -952,16 +902,11 @@ export default async function handler(req, res) {
       });
     }
 
-    const blogger = shouldPublish
-      ? (hasBlogger ? await publishToBlogger(post, cleanContent) : { ok: false, skipped: true, error: "Blogger env vars missing" })
-      : { ok: false, skipped: true, error: "Saved as draft; Blogger publish skipped" };
-    if (blogger.ok && blogger.url) post.bloggerUrl = blogger.url;
-
     const site = await publishToSupabase(post, existingPosts, auth.via === "admin" ? auth.token : "");
 
     const statusLabel = shouldPublish ? "published" : "draft";
     const link = shouldPublish ? (SITE_URL + "/blog/" + post.slug) : (SITE_URL + "/admin.html");
-    const email = await notifyByEmail(post, { status: statusLabel, reason: publishReason, link: link, bloggerResult: blogger });
+    const email = await notifyByEmail(post, { status: statusLabel, reason: publishReason, link: link });
 
     const siteOk = site.ok;
     if (siteOk) {
@@ -995,7 +940,6 @@ export default async function handler(req, res) {
       excerpt: post.excerpt,
       tags: post.tags,
       siteUrl: SITE_URL + "/blog/" + post.slug,
-      blogger: blogger,
       site: site,
       email: email,
     });

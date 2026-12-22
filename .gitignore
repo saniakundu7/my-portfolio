@@ -1,5 +1,6 @@
 .vercel
 .env*
+!.env.example
 backfill-blog-images.js
 admin (1).html
 portfolio.zip
