@@ -12,9 +12,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" id="canonicalLink" href="https://saniakundu.vercel.app/blog-post.html">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:title" id="ogTitle" content="Blog Post | Sania Kundu">
 <meta property="og:description" id="ogDesc" content="Read the latest blog post by Sania Kundu.">
@@ -194,10 +194,10 @@ header nav li a:hover,header nav li a.on{color:var(--cyan);background:rgba(108,1
 </head>
 <body>
 <header><nav>
-<a class="logo" href="index.html"><b><</b> Sania <b>/></b></a>
+<a class="logo" href="/index.html"><b><</b> Sania <b>/></b></a>
 <button class="navToggle" id="navToggle" aria-label="Open menu">☰</button>
 <ul id="navList">
-<li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#services">Services</a></li><li><a class="on" href="blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li>
+<li><a href="/index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#projects">Projects</a></li><li><a href="index.html#services">Services</a></li><li><a class="on" href="/blog.html">Blog</a></li><li><a href="index.html#contact">Contact</a></li>
 </ul></nav></header>
 
 <main>
@@ -205,7 +205,7 @@ header nav li a:hover,header nav li a.on{color:var(--cyan);background:rgba(108,1
 <div class="blog-post-layout" id="blogPostLayout">
 <article class="post-main" id="postMain">
 <div class="post-header">
-<nav class="post-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="blog.html">Blog</a><span>/</span><span id="breadcrumbTitle">Post Title</span></nav>
+<nav class="post-breadcrumb" aria-label="Breadcrumb"><a href="/index.html">Home</a><span>/</span><a href="/blog.html">Blog</a><span>/</span><span id="breadcrumbTitle">Post Title</span></nav>
 <div class="post-categories" id="postCategories" aria-label="Categories"></div>
 <h1 class="post-title" id="postTitle">Post Title</h1>
 <div class="post-meta" id="postMeta"></div>
@@ -555,7 +555,7 @@ function showLoading(){
 function showError(msg){
   var main=$("postMain");
   if(!main)return;
-  main.innerHTML='<div class="error"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><p>'+(msg||"Post not found.")+'</p><a href="blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';
+  main.innerHTML='<div class="error"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><p>'+(msg||"Post not found.")+'</p><a href="/blog.html" style="margin-top:16px;display:inline-block">← Back to blog</a></div>';
 }
 
 async function init(){
