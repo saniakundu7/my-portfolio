@@ -343,7 +343,48 @@ header nav{animation:navDrop .8s .1s cubic-bezier(.2,.7,.2,1) both}
 
 <section id="latest-blog"><div class="wrap">
 <div class="head"><span class="tag">Latest from my blog</span><h2>Latest <span>from my blog</span></h2></div>
-<div class="blog-grid" id="latestBlogGrid" role="list" aria-label="Latest blog posts"></div>
+<div class="blog-grid" id="latestBlogGrid" role="list" aria-label="Latest blog posts">
+<article class="blog-card" role="listitem">
+  <div class="blog-card-img"><img src="https://rjmkuescftmslqchvrbx.supabase.co/storage/v1/object/public/portfolio/blog/simple-guide-to-adding-an-ai-chatbot-on-a-small-bu-1797479955850.jpeg" alt="Launch an AI Chatbot for Small Business" loading="lazy"></div>
+  <div class="blog-card-body">
+    <div class="blog-card-cat">Career</div>
+    <a class="blog-card-title" href="/blog/ai-chatbot-small-business">Launch an AI Chatbot for Small Business – Simple Guide</a>
+    <div class="blog-card-date">17 December 2026</div>
+    <p class="blog-card-excerpt">A friendly, step‑by‑step guide to adding an AI chatbot to a small business website.</p>
+    <a class="blog-card-link" href="/blog/ai-chatbot-small-business">Read post</a>
+  </div>
+</article>
+<article class="blog-card" role="listitem">
+  <div class="blog-card-img"><img src="https://rjmkuescftmslqchvrbx.supabase.co/storage/v1/object/public/portfolio/blog/c165cd5e-de61-4a71-8025-e30f3e4617fe-1797399170141.webp" alt="WhatsApp Marketing for Small Business" loading="lazy"></div>
+  <div class="blog-card-body">
+    <div class="blog-card-cat">Digital Marketing</div>
+    <a class="blog-card-title" href="/blog/whatsapp-marketing-small-business">WhatsApp Marketing for Small Business</a>
+    <div class="blog-card-date">16 December 2026</div>
+    <p class="blog-card-excerpt">A practical guide for Indian students and small business owners to start WhatsApp marketing.</p>
+    <a class="blog-card-link" href="/blog/whatsapp-marketing-small-business">Read post</a>
+  </div>
+</article>
+<article class="blog-card" role="listitem">
+  <div class="blog-card-img"><img src="https://rjmkuescftmslqchvrbx.supabase.co/storage/v1/object/public/portfolio/blog/sania-kundu-demonstrating-an-ai-image-generator-fo-1797235889462.jpeg" alt="AI Image Generator Tutorial" loading="lazy"></div>
+  <div class="blog-card-body">
+    <div class="blog-card-cat">AI</div>
+    <a class="blog-card-title" href="/blog/ai-image-generator-tutorial">AI Image Generator Tutorial</a>
+    <div class="blog-card-date">14 December 2026</div>
+    <p class="blog-card-excerpt">Learn a practical AI image generator tutorial to create custom visuals for your website.</p>
+    <a class="blog-card-link" href="/blog/ai-image-generator-tutorial">Read post</a>
+  </div>
+</article>
+<article class="blog-card" role="listitem">
+  <div class="blog-card-img"><img src="https://rjmkuescftmslqchvrbx.supabase.co/storage/v1/object/public/portfolio/blog/c165cd5e-de61-4a71-8025-e30f3e4617fe-1797093904894.webp" alt="Local SEO for Small Businesses" loading="lazy"></div>
+  <div class="blog-card-body">
+    <div class="blog-card-cat">Digital Marketing</div>
+    <a class="blog-card-title" href="/blog/local-seo-small-business">Local SEO for Small Businesses: Guide</a>
+    <div class="blog-card-date">12 December 2026</div>
+    <p class="blog-card-excerpt">Learn practical local SEO techniques to get found online.</p>
+    <a class="blog-card-link" href="/blog/local-seo-small-business">Read post</a>
+  </div>
+</article>
+</div>
 <div class="btns" style="justify-content:center;margin-top:18px"><a class="btn" href="/blog">View all posts</a></div>
 </div></section>
 
@@ -682,10 +723,10 @@ if(bl&&Array.isArray(bl.items)){
     }
    var textDiv=document.createElement("div");textDiv.className="blog-feat-text";
    if(Array.isArray(first.categories)&&first.categories.length){var cat=document.createElement("div");cat.className="blog-feat-cat";cat.textContent=first.categories.join(" · ");textDiv.appendChild(cat)}
-   var a=document.createElement("a");a.href=first.slug?"#blog/"+first.slug:"#blog";a.className="blog-feat-title";a.textContent=first.title||"Blog post";textDiv.appendChild(a);
+   var a=document.createElement("a");a.href=first.slug?"/blog/"+first.slug:"#blog";a.className="blog-feat-title";a.textContent=first.title||"Blog post";textDiv.appendChild(a);
    var date=document.createElement("span");date.className="blog-feat-date";date.textContent=first.date||"";textDiv.appendChild(date);
    if(first.excerpt){var ex=document.createElement("p");ex.className="blog-feat-excerpt";ex.textContent=first.excerpt;textDiv.appendChild(ex)}
-   var lnk=document.createElement("a");lnk.href=first.slug?"#blog/"+first.slug:"#blog";lnk.className="blog-feat-link";lnk.textContent="Read post";textDiv.appendChild(lnk);
+   var lnk=document.createElement("a");lnk.href=first.slug?"/blog/"+first.slug:"#blog";lnk.className="blog-feat-link";lnk.textContent="Read post";textDiv.appendChild(lnk);
    feat.appendChild(imgDiv);feat.appendChild(textDiv);bg.appendChild(feat);
    if(posts.length>1){
     var grid=document.createElement("div");grid.className="blog-grid";
@@ -705,10 +746,10 @@ if(bl&&Array.isArray(bl.items)){
       }
      var body=document.createElement("div");body.className="blog-card-body";
      if(Array.isArray(p.categories)&&p.categories.length){var cat2=document.createElement("div");cat2.className="blog-card-cat";cat2.textContent=p.categories.join(" · ");body.appendChild(cat2)}
-     var a2=document.createElement("a");a2.href=p.slug?"#blog/"+p.slug:"#blog";a2.className="blog-card-title";a2.textContent=p.title||"Blog post";body.appendChild(a2);
+     var a2=document.createElement("a");a2.href=p.slug?"/blog/"+p.slug:"#blog";a2.className="blog-card-title";a2.textContent=p.title||"Blog post";body.appendChild(a2);
      var date2=document.createElement("span");date2.className="blog-card-date";date2.textContent=p.date||"";body.appendChild(date2);
      if(p.excerpt){var ex2=document.createElement("p");ex2.className="blog-card-excerpt";ex2.textContent=p.excerpt;body.appendChild(ex2)}
-     var lnk2=document.createElement("a");lnk2.href=p.slug?"#blog/"+p.slug:"#blog";lnk2.className="blog-card-link";lnk2.textContent="Read post";body.appendChild(lnk2);
+     var lnk2=document.createElement("a");lnk2.href=p.slug?"/blog/"+p.slug:"#blog";lnk2.className="blog-card-link";lnk2.textContent="Read post";body.appendChild(lnk2);
      card.appendChild(imgDiv2);card.appendChild(body);grid.appendChild(card);
     }
     bg.appendChild(grid);

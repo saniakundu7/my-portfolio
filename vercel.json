@@ -11,7 +11,24 @@
     { "source": "/api/cron", "destination": "/api/cron.js" },
     { "source": "/api/blog-agent", "destination": "/api/blog-agent.js" }
   ],
-  "redirects": [],
+  "redirects": [
+    {
+      "source": "/blog-post",
+      "has": [
+        { "type": "query", "key": "slug", "value": "(?<slug>[a-z0-9-]+)" }
+      ],
+      "destination": "/blog/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/blog/blog-post",
+      "has": [
+        { "type": "query", "key": "slug", "value": "(?<slug>[a-z0-9-]+)" }
+      ],
+      "destination": "/blog/:slug",
+      "permanent": true
+    }
+  ],
   "crons": [
     { "path": "/api/blog-agent", "schedule": "0 3 * * *" }
   ],
