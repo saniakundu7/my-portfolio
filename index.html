@@ -265,7 +265,7 @@ header nav{animation:navDrop .8s .1s cubic-bezier(.2,.7,.2,1) both}
 </div>
 <div class="stage">
 <div class="orbit"></div>
-<div class="ring"><label class="photo" title="Click to change your photo" id="ph"><img src="profile.webp" alt="Profile photo"><input type="file" accept="image/*" id="file" hidden></label></div>
+<div class="ring"><label class="photo" title="Click to change your photo" id="ph"><img src="profile.webp" alt="Profile photo" fetchpriority="high" width="640" height="853" srcset="profile-mobile.webp 560w, profile.webp 640w" sizes="(max-width:760px) 280px, 320px"><input type="file" accept="image/*" id="file" hidden></label></div>
 <div class="spin"><span class="ico t">✦</span><span class="ico l">🎙️</span><span class="ico r">🤖</span><span class="ico b">🧠</span></div>
 <div class="chip a"><b>Brain Buzz</b>Puzzle game</div>
 <div class="chip c"><b>Digital marketing</b>Made faster with AI</div>
@@ -447,7 +447,7 @@ if(!rm){
 }
 var PIC="profile.webp";
 (function(){var ph=document.getElementById("ph"),ap=document.getElementById("ap"),h=document.getElementById("hint");
-  var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.loading="lazy";im.decoding="async";im.style.objectPosition="50% 28%";
+  var im=document.createElement("img");im.alt="Sania Kundu, web developer from Kaithal";im.src=PIC;im.fetchpriority="high";im.decoding="async";im.width=640;im.height=853;im.srcset="profile-mobile.webp 560w, profile.webp 640w";im.sizes="(max-width:760px) 280px, 320px";im.style.objectPosition="50% 28%";
   ph.firstChild.nodeValue="";ph.appendChild(im);if(h)h.remove();
   ap.style.backgroundImage="url("+PIC+")";ap.style.backgroundPosition="50% 20%";})();
 var SUPABASE_URL="https://rjmkuescftmslqchvrbx.supabase.co",SUPABASE_ANON_KEY="sb_publishable_CfC4B-dBj3KFzCpR4BHhXA_6ZPyZBkI";
